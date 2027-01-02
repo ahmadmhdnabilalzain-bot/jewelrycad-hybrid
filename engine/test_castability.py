@@ -26,6 +26,19 @@ def steps(m):
     return f['transitions']['abrupt_count'], f['reasons']
 
 
+# a hole in the delivered file is named, whoever closes it (trimesh's split fills a one-triangle hole unasked)
+ball = trimesh.creation.icosphere(subdivisions=3, radius=4.0).triangles
+for t, n in ((ball, 0), (ball[1:], 3)):
+    r = analyse(t, kind='pendant', scale=1.0, max_points=100_000)[0]
+    said = [x for x in r['checks']['print']['reasons'] if 'open edges' in x]
+    assert r['repair']['open_edges_as_read'] == n and bool(said) == bool(n), (n, r['repair'], said)
+print('ok a one-triangle hole in the file is named')
+
+# dropped fragments are counted with their volume: under 4 faces closes no body, so it is 0 mm3
+r = analyse(np.concatenate([ball, ball[:1] + 9.0]), kind='pendant', scale=1.0, max_points=100_000)[0]
+assert '1 debris triangles/fragments dropped (under 4 faces each: 0 mm3 of metal)' in r['checks']['print']['reasons'], r
+print('ok dropped debris is counted with its volume')
+
 # 0. an abrupt step is a thin section on a thick one, never the thick one's own corner (a bevel along a bar)
 for deg in (60, 70, 80):
     bevel = trimesh.creation.extrude_polygon(Polygon([(0, 0), (6, 0), (6 - 3 / np.tan(np.radians(deg)), 3), (0, 3)]), 8.0)
@@ -189,9 +202,12 @@ assert C.grade_patch('thickness', 'plate', 'tip', 0.05, 1.0)[:2] == ('warn', 'ti
 rep, _ = analyse(web(0.14), kind='pendant', scale=1.0, max_points=600_000)
 th = rep['checks']['thickness']
 webs = [l for l in th['locations'] if l.get('kind') == 'web']
-assert th['verdict'] == 'warn' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+# the web itself still grades warn (EE1 carries a thinner one), but it is a true wall of 10 mm2: refused. A designer
+# file that somebody cast is evidence, not our floor
+assert th['verdict'] == 'fail' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+assert any(r.startswith('walls under 0.25 mm') for r in th['reasons']), th['reasons']
 assert any('EE1' in r for r in th['reasons']) and abs(webs[0]['thickness_mm'] - 0.14) < 0.02, th['reasons']
-print('ok 0.14 web: thickness warn,', th['reasons'][0])
+print('ok 0.14 web: refused, the web graded warn;', th['reasons'][0])
 rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
 assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
 print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
@@ -259,6 +275,16 @@ a, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000)
 b, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, closed=True)
 assert strip(a) == strip(b), (a['verdict'], b['verdict'])
 print('ok closed=True: exact weld first, the same report')
+
+# a thin wall is told with its place: without it N6's (the floor under a post hole) took a script to find
+slab = trimesh.creation.box((12, 12, 2.0)).apply_translation([0, 0, 0])
+pit = trimesh.creation.cylinder(radius=1.5, height=2.0, sections=64).apply_translation([3.0, -2.0, 0.35])   # its floor: 0.35 mm
+note = [n for n in analyse(trimesh.boolean.difference([slab, pit], engine='manifold').triangles, kind='pendant', scale=1.0,
+                           max_points=400_000)[0]['risky'] if n.startswith('RISKY')]
+assert len(note) == 2 and ' mm at [' in note[1], note                  # how many, then the places of the one kind
+place = np.array([float(v) for v in note[1].split(' mm at [')[1].split(']')[0].split(',')])
+assert np.linalg.norm(place - [3.0, -2.0, -0.825]) < 0.4, note
+print('ok a thin wall is told with its place')
 
 # 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
 # every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give

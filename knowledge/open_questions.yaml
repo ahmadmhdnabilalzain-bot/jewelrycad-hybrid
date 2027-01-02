@@ -1,0 +1,6530 @@
+# Questions the pool answers only weakly, or not at all. One place: go through it with the founder or a caster.
+# `row` is a decision key or a csv id; question and proposal come from the row unless written here.
+# Closing one: put the answer in the pool with its source, set status to `answered by <row>`, add the question as the
+# agent asked it under `asked`; the test then checks that `ask` finds that row. `tools/pool_gaps.py --list` prints them.
+questions:
+- row: channel_wall
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a caster's word for a grooved channel
+  times: 0
+  improvised: ''
+  status: answered by channel_wall
+  asked: "How thick is a channel wall (rail)?"
+- row: flush_setting_metal
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: answered by flush_setting_metal
+  asked: "How much metal under and round a flush-set stone?"
+- row: gallery_and_culet
+  matters: stone lost
+  kind: ring
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: answered by gallery_and_culet
+  asked: "Where do the gallery rails and the culet sit?"
+- row: channel_stone_placing
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: answered by channel_stone_placing
+  asked: "Where do stones sit in a channel and how close?"
+- row: seat_size_against_the_stone
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word on how much metal to leave
+  times: 0
+  improvised: ''
+  status: answered by seat_size_against_the_stone
+  asked: "Is a seat drawn larger or smaller than the stone?"
+- row: stone_corners_and_brittle
+  matters: stone lost
+  kind: ring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: answered by stone_corners_and_brittle
+  asked: "What holds a stone with corners or points, or a soft or brittle one?"
+- row: melee_sizes
+  matters: stone lost
+  kind: pave
+  to_close: two makers' size charts that agree, or the founder's supplier's chart
+  times: 0
+  improvised: ''
+  status: answered by melee_sizes
+  asked: "How big is a melee or calibrated stone of a given carat weight, sieve number or nominal size?"
+- row: stone_takes_no_heat_or_bath
+  matters: stone lost
+  kind: any stone setting
+  to_close: a gem laboratory or setter source, stone by stone
+  times: 0
+  improvised: ''
+  status: answered by stone_takes_no_heat_or_bath
+  asked: "Which stones stand no heat, ultrasonic, steam or rhodium bath?"
+- row: hollow_or_solid
+  matters: breaks
+  kind: bangle, sculpted
+  to_close: a caster's word on the thinnest hollow wall
+  times: 0
+  improvised: ''
+  status: answered by hollow_or_solid
+  asked: "When is a part hollowed, what wall, and where do the holes go?"
+- row: openwork_inner_walls
+  matters: looks
+  kind: openwork
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: answered by openwork_inner_walls
+  asked: "How deep may an opening be, and how are its inside walls finished?"
+- row: name_cut_out_floors
+  matters: breaks
+  kind: name necklace
+  to_close: one test cast, or a caster's word
+  times: 0
+  improvised: ''
+  status: answered by name_cut_out_floors
+  asked: "How thin may a letter stroke and a letter's opening be on a name cut out of sheet?"
+- row: raised_and_engraved_letters
+  matters: looks
+  kind: ring, pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: answered by raised_and_engraved_letters
+  asked: "How wide, how high or deep, and how far apart are raised or engraved letters?"
+- row: printed_pattern_minimums
+  matters: breaks
+  kind: any
+  to_close: 'the founder''s caster and printer: their smallest wall, claw and hole'
+  times: 0
+  improvised: ''
+  status: answered by printed_pattern_minimums
+  asked: "What are the smallest wall, claw and hole a printed resin pattern or a casting bureau takes?"
+- row: cast_apart_and_locate
+  matters: does not fit
+  kind: any
+  to_close: a caster's word on clearances between parts
+  times: 0
+  improvised: ''
+  status: open
+- row: engraving_and_text
+  matters: looks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: answered by engraving_and_text
+  asked: "How fine can engraving, raised detail and lettering be?"
+- row: brooch_pin_place
+  matters: does not fit
+  kind: brooch
+  to_close: worn test of a built brooch
+  times: 0
+  improvised: ''
+  status: answered by brooch_pin_place
+  asked: "Where on the back does a brooch pin go, and which way does the catch open?"
+- row: child_small_parts
+  matters: does not fit
+  kind: child's piece
+  to_close: the safety standard of the country of sale, opened and read
+  times: 0
+  improvised: ''
+  status: open
+- row: unseen_side_choice
+  matters: looks
+  kind: any
+  to_close: 'the founder''s word: what to assume when only the front is seen'
+  times: 0
+  improvised: ''
+  status: open
+- row: unseen_side_told
+  matters: looks
+  kind: any
+  to_close: the founder's word on the wording to the customer
+  times: 0
+  improvised: ''
+  status: open
+- row: earlobe_and_drop
+  matters: does not fit
+  kind: earring
+  to_close: the founder's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_tube_and_huggie
+  matters: does not fit
+  kind: earring
+  to_close: a maker's catalogue
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_pin_parts
+  matters: breaks
+  kind: brooch
+  to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: passing_clearances
+  matters: does not fit
+  kind: pendant, necklace
+  to_close: measured on bought chains and clasps
+  times: 0
+  improvised: ''
+  status: open
+- row: hinge_pin_rivet
+  matters: breaks
+  kind: bangle, locket
+  to_close: a bench jeweller's word
+  times: 0
+  improvised: ''
+  status: answered by hinge_pin_rivet
+  asked: "How long is a hinge pin cut before riveting?"
+- row: bangle_inside
+  matters: does not fit
+  kind: bangle
+  to_close: the founder's size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_anklet_length
+  matters: does not fit
+  kind: bracelet, anklet
+  to_close: the founder's size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: line_link_pitch
+  matters: does not fit
+  kind: bracelet
+  to_close: measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: us_size_to_bore
+  matters: does not fit
+  kind: ring
+  to_close: ISO 8653 or a maker chart, opened
+  times: 0
+  improvised: ''
+  status: answered by us_size_to_bore
+  asked: "What inside diameter is a US ring size?"
+- row: sign_must_not_change
+  matters: looks
+  kind: any
+  to_close: the founder's word
+  times: 0
+  improvised: ''
+  status: open
+- row: CD-044
+  question: How far must two joined parts overlap so they cast as one piece?
+  proposal: at least 0.15 mm
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: answered by CD-044
+  asked: "How far must two joined parts overlap so they cast as one piece?"
+- row: AL001
+  question: How small a gap between two cast parts stays open?
+  proposal: 0.2 mm at least, else it fills and is drilled later
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: answered by gap_that_stays_open
+  asked: "How small a gap between two cast parts stays open?"
+- row: FCW-110
+  question: How thick is a brooch pin stem?
+  proposal: 0.6 mm on a light brooch up to 1.5 mm on a heavy one
+  matters: breaks
+  kind: brooch
+  to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_head_size
+  matters: looks
+  improvised: ''
+  status: answered by signet_head_size
+  asked: "How wide and thick is a man's signet ring head?"
+- row: cut_down_setting
+  matters: looks
+  improvised: ''
+  status: answered by cut_down_setting
+  asked: "What is a cut down setting?"
+- row: sprue_on_a_ring
+  matters: looks
+  improvised: ''
+  status: answered by sprue_on_a_ring
+  asked: "How thick must the sprue be and where on a ring?"
+- row: tie_bar_first
+  matters: looks
+  kind: tie bar
+  to_close: "the founder, on real tie bar orders"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_back
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing of a tie clip and a tack"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_weight
+  matters: looks
+  kind: tie bar
+  to_close: "a weighed tie bar from the workshop"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_worn
+  matters: looks
+  kind: tie bar
+  to_close: "a worn photo from the founder"
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_refuse
+  matters: breaks
+  kind: tie bar
+  to_close: "the workshop's returns on tie bars"
+  times: 0
+  improvised: ''
+  status: open
+- row: sprue_long_thin_piece
+  matters: breaks
+  kind: tie bar
+  to_close: "the caster's word on long thin pieces"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is the face bar of a tie clip?"
+  proposal: ''
+  matters: breaks
+  kind: tie bar
+  to_close: "a maker's drawing or a measured tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does the jaw of a tie clip open, and how hard must it grip?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a bought clip measured: jaw gap and pull"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Is a tie bar built flat or curved, and can it carry stones without catching the tie?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "worn test of a built tie bar"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a monogram laid out on a tie bar, and what finish do the face and back get?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "an engraver's guide opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What are the head and post sizes of a tie tack?"
+  proposal: ''
+  matters: does not fit
+  kind: tie bar
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tie chain with a button loop built?"
+  proposal: ''
+  matters: looks
+  kind: tie bar
+  to_close: "a museum or maker record with sizes"
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_first
+  matters: looks
+  kind: "bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: charm_and_dangle_rings
+  matters: breaks
+  kind: "bracelet, anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_polish_safe
+  matters: breaks
+  kind: "chain"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_first
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_stays_back
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_first
+  matters: looks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_build
+  matters: breaks
+  kind: "anklet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: nickel_against_skin
+  matters: does not fit
+  kind: "earring, anklet, bracelet"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a bracelet, necklace or anklet for a child or a baby?"
+  proposal: ''
+  matters: does not fit
+  kind: "child's piece"
+  to_close: "a children size chart from a maker, opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a rigid cuff or bangle be and still be comfortable?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest wire for an open link bracelet, necklace or anklet chain that will not break?"
+  proposal: ''
+  matters: breaks
+  kind: "chain"
+  to_close: "a maker chart of break load by wire"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which size of lobster clasp and jump ring fits a bracelet of a given width and weight?"
+  proposal: ''
+  matters: breaks
+  kind: "bracelet"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a gold chain weigh per centimetre by style and width?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a chain maker's catalogue"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is an extender chain on a necklace or bracelet?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "a maker's page opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a tennis necklace or riviere sized and graduated?"
+  proposal: ''
+  matters: does not fit
+  kind: "necklace"
+  to_close: "designer files or a maker record"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are two necklaces layered so they do not tangle?"
+  proposal: ''
+  matters: looks
+  kind: "necklace"
+  to_close: "a bench jeweller's advice"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are the small bells of an anklet made so that they ring?"
+  proposal: ''
+  matters: looks
+  kind: "anklet"
+  to_close: "a bell maker's page"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where does the clasp or hinge go so a bracelet suits a right handed wearer?"
+  proposal: ''
+  matters: does not fit
+  kind: "bracelet"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_first
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_back_choice
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_face_mirror
+  matters: looks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_enamel_cells
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_refuse
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_first
+  matters: looks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_as_pendant
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_refuse
+  matters: breaks
+  kind: "brooch"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_first
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_weight_calc
+  matters: looks
+  kind: "bangle"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_first
+  matters: looks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_sits_upright
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_drops_free
+  matters: does not fit
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_refuse
+  matters: breaks
+  kind: "earring"
+  to_close: "a bench jeweller's or standard's page opened, or a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide is a French cuff buttonhole, so what part of a cufflink passes it?"
+  proposal: ''
+  matters: does not fit
+  kind: "cufflinks"
+  to_close: "a shirt maker's or findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must a cufflink post be not to bend, and how heavy may a pair be?"
+  proposal: ''
+  matters: breaks
+  kind: "cufflinks"
+  to_close: "a findings maker's drawing and weighed pairs"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a trembling (en tremblant) flower made?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a museum conservation or bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How high may a brooch stand off the cloth, and how thin may a flower petal be?"
+  proposal: ''
+  matters: breaks
+  kind: "brooch"
+  to_close: "a worn test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size is a lapel pin, its post and clutch?"
+  proposal: ''
+  matters: does not fit
+  kind: "brooch"
+  to_close: "a findings maker's table"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How springy is a torque or expanding bangle, and how is it sized?"
+  proposal: ''
+  matters: breaks
+  kind: "bangle"
+  to_close: "a maker's page or a bench test"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a cast bangle kept round, and what sprues does it take?"
+  proposal: ''
+  matters: does not fit
+  kind: "bangle"
+  to_close: "the caster's word"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a clip-on earring grip without pain?"
+  proposal: ''
+  matters: does not fit
+  kind: "earring"
+  to_close: "a findings maker's data sheet"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a screw back post threaded, for a child or a heavy stud?"
+  proposal: ''
+  matters: stone lost
+  kind: "earring"
+  to_close: "a findings maker's drawing"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does a jhumka hang and what carries its weight?"
+  proposal: ''
+  matters: breaks
+  kind: "earring"
+  to_close: "a museum record or a bench article opened"
+  times: 0
+  improvised: ''
+  status: open
+- row: size_by_kind
+  matters: does not fit
+  kind: ring, pendant, earring, bracelet, anklet, brooch, cufflinks, tie bar
+  to_close: the wearer measured, or usual sizes by kind from a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: head_wall
+  matters: stone lost
+  kind: halo, cluster, shared prong and tension heads
+  to_close: a caster's word, and these walls measured on more designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: thickness_of_a_style
+  matters: breaks
+  kind: any piece of a named style
+  to_close: museum pieces of the style with recorded thickness, or a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: motif_depth_and_wall
+  matters: breaks
+  kind: motifs, engraving and patterns
+  to_close: a caster's word on the finest wall and line, or measured designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_gauge
+  matters: breaks
+  kind: necklace, bracelet, anklet
+  to_close: a supplier's gauge table by chain type, or bought chains measured
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a 6.5 mm round solitaire with four claws, how far should the pavilion point stay above the inside of the shank?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count S01: nothing fits; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much narrower should a solitaire shank get just under the head than at the bottom, for a 1 carat stone on a size 6 ring?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count S02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "At what angle do the claws of a six claw solitaire lean in from the gallery to the girdle of a 7 mm stone?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count S03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a 5 mm princess solitaire, how thick is the V claw metal that wraps each corner?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count S05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide a gap should be left under a solitaire head so a straight wedding band can sit flush against it?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count S07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a cathedral solitaire, how high up the head do the shoulders meet it for a 6.5 mm stone?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count S09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a 10 x 8 mm emerald cut solitaire kept from leaning and turning on the finger: what bottom width and shank weight?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count S10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "On a 2 mm wide band, what is the largest pave stone that still leaves enough metal at both edges?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a full eternity ring of 2 mm stones, how much gap must stay between neighbouring girdles so the ring does not crack when worn?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count P02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far down the sides of the finger should pave go on a half eternity so it can still be resized by two sizes?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count P03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For U-cut pave on a 1.8 mm shank, how deep and how wide is the U cut between two stones?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the number of stones chosen for a size 7 full eternity of 2.5 mm rounds so the last one closes evenly?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count P05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a three row pave band 4 mm wide, how much are the rows offset from each other and what stays between rows?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count P06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What claw diameter for shared claws between 3 mm stones in an eternity ring?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must the band be under 1.3 mm pave so the seats and holes do not break through the inside?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count P08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where stones of a pave field grade in size from 1.5 to 1.0 mm, how much may two neighbours differ before the eye sees a step?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count P09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What holds the end stone of a pave row where the row stops on a tapering shoulder?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What taper in degrees should the outside of a bezel have on a 6 mm round so it looks light but sets well?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide are the openings of a half bezel on a 7 mm round, in degrees of the girdle left bare?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Under a bezel set cabochon, how wide should the seat ledge be and should the back be open?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "On a men's oval signet of 14 x 12 mm, how thick is the table so it can be hand engraved 0.5 mm deep?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count B05: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a heavy signet ring hollowed from the back: what wall under the engraved face and at the sides?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count B06: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should a signet table be flat or domed, and by how much is a domed one crowned over 13 mm?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B08: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What border width is left round an intaglio on a cushion signet face?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a flush set 2.5 mm stone in a signet band, how thick must the band be and how far below the surface does the table sit?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B10: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a pierced scroll band, what is the thinnest a scroll arm may be where it curls free of the others?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How large a touching area do two scrolls need where they meet so the joint does not break?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How should a scroll taper from its root to its eye: what ratio of width?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How small can a pierced hole be in a 1.2 mm thick plate and still cast and polish clean?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a filigree pendant of 30 mm, what wire is the outer frame and what wire the inner curls?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O06: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should openwork walls be bevelled or straight through, and by what angle are they opened to the back?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a dome of openwork over a finger stopped from snagging clothing and hair?"
+  proposal: ''
+  matters: does not fit
+  kind: openwork and scroll pieces
+  to_close: "pool count O08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much of the surface of an openwork bangle may be open before it bends in wear?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For milgrain along the edge of a scroll, what bead diameter and spacing?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a lion head ring 18 mm wide, how deep must the carving around the eyes be to read at arm's length?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest an ear tip or horn tip of a ring figure may be so it survives wear?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count H03: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far may a sculpted head stand above the finger on a ring worn every day?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is fur texture cut on a panther ring: groove width, depth and direction?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a serpent wrapping twice round the finger, what body diameter at the neck and at the tail tip?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are stone eyes of 1.5 mm set into a sculpted animal head: bezel, beads or gypsy?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count H07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where do the shoulders of a figural ring meet the band so there is no step against the neighbouring fingers?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much should a small human face on a ring be exaggerated in relief compared with true proportions?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a sculpted ring head be across the knuckle before the fingers cannot close?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the usual height of a solitaire pendant with its bail for a 6 mm stone?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N02: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick should a 25 mm coin style disc pendant be so it does not feel cheap or bend?"
+  proposal: ''
+  matters: breaks
+  kind: pendant
+  to_close: "pool count N03: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside size must a bail have to take a 3 mm curb chain with its clasp?"
+  proposal: ''
+  matters: does not fit
+  kind: pendant
+  to_close: "pool count N04: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much may a large pendant weigh before it pulls a 1.5 mm chain out of shape?"
+  proposal: ''
+  matters: breaks
+  kind: pendant
+  to_close: "pool count N05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the back of a pave heart pendant finished behind the stones?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What width and depth do the side walls of a photo locket of 22 mm need to take two pictures?"
+  proposal: ''
+  matters: does not fit
+  kind: pendant
+  to_close: "pool count N08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a cross pendant 30 mm tall, where on the upright does the crossbar sit and how thick are the arms?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How deep and how far from the post end is the notch for a butterfly back cut?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a huggie of 12 mm inside diameter, what tube cross section and where does the hinge sit?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where is the post placed behind a 9 mm stud so the face does not tip forward on the lobe?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How large an inner diameter and wire thickness for a plain 30 mm hoop that keeps its shape?"
+  proposal: ''
+  matters: breaks
+  kind: earring
+  to_close: "pool count E06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What basket height for a 5 mm round stud so it sits close to the ear but takes a back?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should the two earrings of a figural pair be mirrored, and which way does each face?"
+  proposal: ''
+  matters: looks
+  kind: earring
+  to_close: "pool count E09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a lever back and where does its hinge go for a 15 mm drop?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What wire diameter and link length for an 18k curb chain 50 cm long that carries a 4 gram pendant?"
+  proposal: ''
+  matters: breaks
+  kind: necklace
+  to_close: "pool count C01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does the link size graduate from centre to clasp in a graduated collar?"
+  proposal: ''
+  matters: looks
+  kind: necklace
+  to_close: "pool count C02: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much gap must two neighbouring station links have so a necklace lies flat on the neck curve?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size of lobster clasp suits a 4 mm wide chain?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a rigid front section of a necklace curved so it follows the collarbone?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C06: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a tennis necklace of 3 mm stones, how long is each link and how much play at the joint?"
+  proposal: ''
+  matters: breaks
+  kind: necklace
+  to_close: "pool count C07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where do the chains attach on a centre motif 60 mm wide so it does not flip over?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a 45 cm cable chain of 1 mm wire weigh in 18k?"
+  proposal: ''
+  matters: looks
+  kind: necklace
+  to_close: "pool count C10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside width and depth for an oval bangle for a 16 cm wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G01: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much clearance per side between hinge knuckles when the bangle is cast in two halves?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G05: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What play in degrees does each joint of a link bracelet need to wrap the wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the weight of a heavy bracelet clasp balanced so the face stays on top of the wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the largest ratio of thick to thin section next to each other before porosity appears?"
+  proposal: ''
+  matters: breaks
+  kind: any
+  to_close: "pool count F04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside radius should a concave corner have so a polishing tool reaches it?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which surfaces of a two tone ring are plated or polished before the parts are joined?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is rhodium plating on white gold and does it change the fit of parts?"
+  proposal: ''
+  matters: does not fit
+  kind: any
+  to_close: "pool count F07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What surface finish is given inside a ring shank, and how is a comfort fit dome measured?"
+  proposal: ''
+  matters: does not fit
+  kind: any
+  to_close: "pool count F08: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How deep must a hallmark area be and how large a flat for the stamps inside a 2 mm shank?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "At what layer height and orientation is a ring resin printed so the polished faces stay smooth?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F10: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_largest_stone_for_band
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on stone size against band width for U cut and shared prong, or designer files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_gap_between_stones
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word, or girdle gaps measured on designer eternity files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_resize_coverage
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a bench jeweller who sizes eternity rings, on the margin at the joint
+  times: 0
+  improvised: ''
+  status: open
+- row: u_cut_and_french_pave
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: U and French cuts measured on designer files, or a setter's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: shared_prong_size
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on shared prongs for 2 to 3 mm stones
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_band_thickness_under_stone
+  matters: breaks
+  kind: ring (pave and eternity)
+  to_close: a caster's and setter's word on metal under the culet, or measured files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_band_width
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer eternity bands measured, width against stone
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_field_ends
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer files with a half pave shoulder, the end measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_wear_and_choice
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's or repairer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_weight
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: weights of cast designer eternity rings
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_setting_access_and_order
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a setter's word on the free room beside a wall
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_inside_and_finish
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: a caster's word on web between azures
+  times: 0
+  improvised: ''
+  status: open
+- row: head_across_fingers
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller or a wearing test; hand measurements
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_eyes
+  matters: stone lost
+  kind: sculpted head
+  to_close: a setter, or a designer file with stone eyes measured
+  times: 0
+  improvised: ''
+  status: open
+- row: carved_pupil
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or engraver
+  times: 0
+  improvised: ''
+  status: open
+- row: nose_and_mouth_cut
+  matters: looks
+  kind: sculpted head
+  to_close: a caster; designer heads with open mouths measured
+  times: 0
+  improvised: ''
+  status: open
+- row: teeth_and_fangs
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; broken figural pieces seen by a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_tip_floor
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; wear returns on figural rings
+  times: 0
+  improvised: ''
+  status: open
+- row: mane_locks
+  matters: looks
+  kind: sculpted head
+  to_close: designer lion heads measured, or a chaser
+  times: 0
+  improvised: ''
+  status: open
+- row: feather_shape
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or a designer wing measured
+  times: 0
+  improvised: ''
+  status: open
+- row: human_face_exaggeration
+  question: How much are the features of a small human face deepened or enlarged compared with true proportions so that
+    they read?
+  matters: looks
+  kind: head.figurative, human face
+  to_close: a medal engraver or sculptor; designer files with faces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: smallest_detail_seen
+  matters: looks
+  kind: sculpted head
+  to_close: a printed and cast test strip looked at at arm's length
+  times: 0
+  improvised: ''
+  status: open
+- row: head_balance
+  matters: does not fit
+  kind: sculpted head
+  to_close: a wearing test on a cast piece
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_underside
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller's standard for comfort edges
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_finish
+  matters: looks
+  kind: sculpted head
+  to_close: a finisher; the customer for matte or bright
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_max_opening
+  matters: does not fit
+  kind: openwork
+  to_close: a bench jeweller; snag returns
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_taper
+  matters: looks
+  kind: openwork
+  to_close: designer scroll files measured along their length
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_spiral
+  matters: looks
+  kind: openwork
+  to_close: a designer or chaser; scroll files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_bevel
+  matters: looks
+  kind: openwork
+  to_close: a polisher or a pierced-work maker
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_milgrain
+  matters: looks
+  kind: openwork
+  to_close: a tool maker table of millgrain numbers in mm
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_backing
+  matters: does not fit
+  kind: openwork
+  to_close: a jeweller's practice for comfort liners
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_crush_strength
+  matters: breaks
+  kind: openwork
+  to_close: a sample squeezed; a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_finish
+  matters: looks
+  kind: openwork
+  to_close: a finisher
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_grammar
+  question: By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of
+    a scroll pattern)?
+  matters: looks
+  kind: openwork, scroll
+  to_close: a designer; ornament handbooks with measured plates
+  times: 0
+  improvised: ''
+  status: open
+- row: choker_by_neck
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the customer's measurement; a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_link_proportions
+  matters: looks
+  kind: necklace and chain
+  to_close: a chain maker; bought curb and figaro chains measured
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_grams
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the chain supplier's gram weights
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_unit_gap
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller who made line necklaces; a printed test
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_graduation
+  matters: looks
+  kind: necklace and chain
+  to_close: designer graduated necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: station_spacing
+  matters: looks
+  kind: necklace and chain
+  to_close: designer station necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: centre_piece_attach
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; a hang test on a print
+  times: 0
+  improvised: ''
+  status: open
+- row: extender_and_ends
+  matters: looks
+  kind: necklace and chain
+  to_close: a finisher or supplier
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_weight_total
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; wearing tests
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_box_rope_weights
+  question: What do box, snake, rope and wheat chains weigh per length and width?
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: chain makers weight tables (Italian machine-chain makers or suppliers)
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does a setter lean the pusher beside a wall?"
+  proposal: "30 degrees from the stone's axis, our judgement (engine/bench/setter.py LEAN_DEG)"
+  matters: stone lost
+  kind: any stone setting
+  to_close: "who can answer: setter. On rg154 the count of beads no pusher reaches hangs on this angle"
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_claw_count
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word on when six claws replace four
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_claw_tip
+  matters: looks
+  kind: ring (solitaire)
+  to_close: claw tips measured on designer solitaire files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_v_claw
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word, or V claws measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_height
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: designer solitaire files, table height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_shank_taper
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer solitaire files measured under the head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_cathedral_shoulder
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer cathedral files, meeting height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_stability
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: a jeweller's word on top heavy rings, with stone size and shank weight
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_to_shank
+  matters: breaks
+  kind: ring (solitaire)
+  to_close: a caster's word on the joint section of a head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_weight
+  matters: looks
+  kind: ring (solitaire)
+  to_close: weights of cast designer solitaires
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_style_full_or_half
+  matters: looks
+  kind: head.bezel
+  to_close: the setter names which stones get a half bezel and the widest open arc
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_half_opening
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter gives the covered arc that holds a stone of each shape
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_on_pointed_stone
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter or caster gives the extra metal at a bezel point
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_cabochon
+  matters: does not fit
+  kind: head.bezel
+  to_close: a measured cabochon bezel file or the setter
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_open_or_closed_back
+  matters: looks
+  kind: head.bezel
+  to_close: the caster says which closed backs cast clean
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_ring_resize
+  matters: breaks
+  kind: ring
+  to_close: the setter says how many sizes a bezel ring takes
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_wear
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter names the wall for daily wear by stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_engraving_depth
+  matters: looks
+  kind: ring.signet
+  to_close: an engraver gives the depth of a hand cut and a lasered seal
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_face_finish
+  matters: looks
+  kind: ring.signet
+  to_close: a measured plain signet or the client
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_inlaid_stone
+  matters: does not fit
+  kind: ring.signet
+  to_close: a setter gives the pocket clearance for an inlaid flat stone
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_finger_and_direction
+  question: Which finger is a signet ring worn on, and which way does the crest face?
+  matters: looks
+  kind: ring.signet
+  to_close: a book of seal ring custom or a signet maker says which finger and which way the crest faces
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_scale_from_photo
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_size
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_size
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_weight_two_grades
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hollow_back
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_back_face
+  matters: looks
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_post_position
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_omega_fit
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_clip_unpierced
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_tube
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_drop_space
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hang_face
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_mirror
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_match
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_climber
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cuff_gap
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_jacket
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_head
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pearl_drop
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_skin_edges
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stamp
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cast_and_print
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bench_order
+  matters: stone lost
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_scale_from_photo
+  matters: does not fit
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_thickness
+  matters: breaks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_weight_two_grades
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_back_face
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_choice
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_facing
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_hang_level
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_no_flip
+  matters: looks
+  kind: pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_rest_on_chest
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_name_letters
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_coin_frame
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_setting_access
+  matters: stone lost
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_stamp
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bench_order
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_quench_wait
+  matters: looks
+  kind: casting and finishing
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_surface_texture
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_quality_check
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_scale_from_photo
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_cuff_gap
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_drape
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_weight_two_grades
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_inside_finish
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_id_and_charm
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_stamp
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_bench_order
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: hook_clasp_load
+  question: What pull must a clasp hook or catch hold before it opens?
+  proposal: 20 N, an assumption with no source
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: a pull test on a cast hook, or a jeweller's standard
+  times: 0
+  improvised: ''
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
+- row: openwork_nodes
+  matters: breaks
+  kind: openwork
+  to_close: measured on our own openwork meshes and one cast
+  times: 0
+  improvised: ''
+  status: answered by openwork_nodes
+  asked: 'A lattice or openwork: how do you finish the point where many bars meet?'
+- row: clasp_tongue_and_end_ring
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
+  times: 0
+  improvised: ''
+  status: answered by clasp_tongue_and_end_ring
+  asked: 'Box clasp: how thick is the tongue, and how thick the ring at the chain end?'
+- row: ear_post
+  matters: breaks
+  kind: earring
+  to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
+  times: 0
+  improvised: ''
+  status: answered by ear_post
+  asked: 'Earring posts in 21k and 22k: what thickness do you buy?'
+- row: clasp_safety
+  matters: breaks
+  kind: necklace, bracelet, brooch
+  to_close: the founder's choice of clasps
+  times: 0
+  improvised: ''
+  status: answered by clasp_safety
+  asked: Which clasps do you want on necklaces and bracelets, and do pieces of value get a second catch?
+- row: earring_weight
+  matters: does not fit
+  kind: earring
+  to_close: the founder's word from customers who wear them
+  times: 0
+  improvised: ''
+  status: answered by earring_weight
+  asked: How heavy an earring do your customers accept?
+- row: hook_and_lever_back
+  matters: does not fit
+  kind: earring
+  to_close: the founder's supplier's findings catalogue
+  times: 0
+  improvised: ''
+  status: answered by hook_and_lever_back
+  asked: Which ear hooks and lever backs do you fit, and what are their sizes?
+- row: style_of_a_living_people
+  matters: looks
+  kind: any
+  to_close: the founder's word on wording; a lawyer for the US rule
+  times: 0
+  improvised: ''
+  status: answered by style_of_a_living_people
+  asked: What do you call a piece made in the style of a living people's jewellery?
+- row: old_work_casting_cannot_copy
+  matters: looks
+  kind: any
+  to_close: the founder's word on what to offer the customer
+  times: 0
+  improvised: ''
+  status: answered by old_work_casting_cannot_copy
+  asked: When an old technique cannot be cast (lace platinum, woven strap), what do you offer instead?
+- row: bangle_size_chart
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by bangle_size_chart
+  asked: What size chart do you use for bangles, bracelets and anklets?
+- row: earring_drop_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by earring_drop_length
+  asked: How long an earring do they wear?
+- row: sacred_sign_unchanged
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by sacred_sign_unchanged
+  asked: May a sacred word, cross or family sign ever be changed to fit a piece?
+- row: child_metal_limits
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by child_metal_limits
+  asked: Which safety standard applies to children's pieces where you sell?
+- row: clasp_pull_force
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
+- row: comfort_fit_dome
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by comfort_fit_dome
+  asked: 'A comfort fit band: how deep is the dome inside?'
+- row: stack_ring_gap
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by stack_ring_gap
+  asked: 'A wedding band against an engagement ring: how much gap do you accept?'
+- row: ring_head_wear_height
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by ring_head_wear_height
+  asked: How tall may a ring head stand before customers complain that it catches?
+- row: pear_drop_swing
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by pear_drop_swing
+  asked: How do you hang a pear drop so it swings freely?
+- row: child_chain_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: expanding_bangle_size
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: hallmark_order
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_size_tolerance
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_inside_out_stones
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bead_on_wire
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_medallion_relief
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_hinge_catch_place
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_resize
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_matte_order
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_two_weights
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: claw_diameter_soft_gold
+  matters: stone lost
+  improvised: ''
+  status: answered by claw_diameter_soft_gold
+  asked: How thick is a small stone's claw (prong) in 22k or 21k?
+- row: bezel_height
+  matters: stone lost
+  improvised: ''
+  status: answered by bezel_height
+  asked: How high does a bezel wall stand over the girdle?
+- row: baguette_bar_and_invisible
+  matters: stone lost
+  improvised: ''
+  status: answered by baguette_bar_and_invisible
+  asked: How close are baguettes in bars, and how is an invisible setting drawn?
+- row: micro_pave_and_matching
+  matters: stone lost
+  improvised: ''
+  status: answered by micro_pave_and_matching
+  asked: What counts as micro pave, and how closely must stones match?
+- row: sprues_and_supports
+  matters: looks
+  improvised: ''
+  status: answered by sprues_and_supports
+  asked: Do I draw sprues and print supports in the file?
+- row: pattern_to_metal_weight
+  matters: breaks
+  status: answered by pattern_to_metal_weight
+  asked: How many grams of gold or platinum does one gram of wax or resin pattern need?
+  improvised: ''
+- row: shrinkage_by_route
+  matters: does not fit
+  status: answered by shrinkage_by_route
+  asked: How much does a piece shrink from the model to the casting, and who scales the file?
+  improvised: ''
+- row: casting_file_format
+  matters: breaks
+  status: answered by casting_file_format
+  asked: Which file do casting houses want, and in what state?
+  improvised: ''
+- row: separate_part_gap
+  matters: does not fit
+  status: answered by separate_part_gap
+  asked: How much gap is drawn where parts cast apart are joined?
+  improvised: ''
+- row: wax_printed_minimums
+  matters: breaks
+  status: answered by wax_printed_minimums
+  asked: What are the thinnest features of a wax-jet printed pattern?
+  improvised: ''
+- row: wax_injected_minimums
+  matters: breaks
+  status: answered by wax_injected_minimums
+  asked: What are the thinnest features of wax injected into a rubber mould?
+  improvised: ''
+- row: mould_undercuts
+  matters: breaks
+  status: answered by mould_undercuts
+  asked: Which shapes cannot come out of a rubber mould, and what is done then?
+  improvised: ''
+- row: polishing_allowance
+  matters: breaks
+  status: answered by polishing_allowance
+  asked: How much metal does finishing take off, and what does that mean for thin parts?
+  improvised: ''
+- row: platinum_casting
+  matters: breaks
+  status: answered by platinum_casting
+  asked: Which platinum alloy is cast, and how thick are platinum walls and claws?
+  improvised: ''
+- row: tension_set_thickness
+  matters: stone lost
+  status: answered by tension_set_thickness
+  asked: How thick is the shank of a tension set ring, and in which metal?
+  improvised: ''
+- row: photo_scale_and_stone_shape
+  matters: does not fit
+  status: answered by photo_scale_and_stone_shape
+  asked: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+  improvised: ''
+- row: file_checks_before_sending
+  matters: does not fit
+  status: answered by file_checks_before_sending
+  asked: What must the file pass before it goes to print or casting?
+  improvised: ''
+- row: signet_crest_facing
+  matters: looks
+  status: answered by signet_crest_facing
+  asked: Does the crest or initial on a signet face the wearer or away?
+  improvised: ''
+- row: gulf_gold_colour
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_fineness_mark
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_pieces
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_weight
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_light_big_work
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_unit_choker
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_drops_and_fringe
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_coins
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_set
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hand_ornament
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_head_piece
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hollow_bead
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_child_gold
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_fineness
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bangle_types
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hasir_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_kelepce
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_make
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_rose_cut
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_silver_top
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_tughra
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_coins
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bridal_gold
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_text_source
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_sacred_placement
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_dots_held
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_letter_order
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_seal_mirror
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_geometry_construction
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strapwork_border
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arabesque
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_hand_eye
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_crescent
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_mens_ring_metal
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_ring_stone
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_tasbih
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_gram_split
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_width
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_earring_weight
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_strand
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ottoman_finish
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_bail
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strap_width
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_script_choice
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_vowel_marks
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_24k
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_belt
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_nose_and_foot
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_ring
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_finish
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hasir_ends
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ottoman_earring
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_long_text
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_calligraphy_bail
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_hamsa_size
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arch_motif
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_finish
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_unit_size
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_stones_and_daily
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_twist
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_kelepce_size
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_name_transliteration
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_pattern_on_round
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_amulet_case
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arabic_digits
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_beads_cast_or_raised
+  matters: stone lost
+  kind: ring, pendant, earring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_on_a_flexing_part
+  matters: stone lost
+  kind: ring, bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claws_for_fragile_and_active
+  matters: stone lost
+  kind: ring, bracelet, pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mixed_stones_level
+  matters: does not fit
+  kind: ring, pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: customer_stones_measured
+  matters: does not fit
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: heart_and_square_claws
+  matters: stone lost
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lab_grown_same_seat
+  matters: does not fit
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_on_a_ring
+  matters: stone lost
+  kind: ring, pendant, earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claw_colour_under_coloured_stones
+  matters: looks
+  kind: any stone setting
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cluster_reads_round
+  matters: looks
+  kind: ring, pendant, earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: letters_overlap
+  matters: breaks
+  kind: name pendant, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: name_cast_or_cut
+  matters: breaks
+  kind: name pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stones_on_letters
+  matters: stone lost
+  kind: name pendant, ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lettering_vertical_and_loops
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: dot_of_latin_letter
+  matters: breaks
+  kind: name pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: handwriting_to_pendant
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: two_names_one_pendant
+  matters: looks
+  kind: pendant, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: inside_inscription_size
+  matters: looks
+  kind: ring, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: arabic_one_line_or_stacked
+  matters: looks
+  kind: pendant, ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: calligraphy_circle_holds
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: text_on_a_worn_ring
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_joint_plate
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_pin_point
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_weight_on_fabric
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_split_into_parts
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_back_finish
+  matters: looks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_catch_choice
+  matters: stone lost
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_free_standing_parts
+  matters: breaks
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_worn_on_hat_or_scarf
+  matters: does not fit
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_safety_chain
+  matters: stone lost
+  kind: brooch
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_for_target_weight
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: link_section_against_stretch
+  matters: breaks
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bracelet_allowance_by_width
+  matters: does not fit
+  kind: bracelet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: links_per_tree
+  matters: does not fit
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hinged_bangle_keeps_shape
+  matters: breaks
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_width_small_wrist
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: dangling_drop_on_stud
+  matters: does not fit
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_keeps_facing_front
+  matters: looks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chunky_hoop_hollow_fill
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_flat_thickness
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stud_three_or_four_claws
+  matters: stone lost
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chandelier_tiers_level
+  matters: looks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: earring_back_for_child
+  matters: breaks
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: locket_make_method
+  matters: does not fit
+  kind: locket
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: locket_hinge_and_opening
+  matters: looks
+  kind: locket
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pendant_size_men_women
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: thinnest_arm_of_a_cross
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bail_for_existing_chain
+  matters: does not fit
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_on_a_pendant
+  matters: breaks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wide_band_size
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wide_band_over_knuckle
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sizing_beads_insert
+  matters: does not fit
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stacking_band_floor
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: three_stone_proportion
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: halo_distance_snag
+  matters: stone lost
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: look_of_tension
+  matters: stone lost
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bypass_keeps_shape
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cathedral_arm_strength
+  matters: breaks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: back_of_one_photo_animal
+  matters: looks
+  kind: ring, pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mens_bezel_look
+  matters: looks
+  kind: ring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_fins
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: karat_order_questions
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: delivery_time_custom
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: render_to_piece_tolerance
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: setter_spec_sheet
+  matters: does not fit
+  kind: any stone setting
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: old_gold_reused
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: check_casting_before_setting
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mens_finish_scratch
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: satin_next_to_polish
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: blackened_recess_wear
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: antique_look_yellow_gold
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: porous_spot_repair
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: box_tongue_spring
+  matters: stone lost
+  kind: bracelet, necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: swivel_and_trembler_gap
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: unscrewing_parts
+  matters: stone lost
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flat_thin_plate_warping
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hollow_cast_core
+  matters: does not fit
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sharp_points_blunted
+  matters: breaks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: spread_ottoman_families
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turkish_bangle_weight
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: repousse_surface_in_cad
+  matters: looks
+  kind: any piece
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bib_panels
+  matters: does not fit
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_ring_chain_sizing
+  matters: does not fit
+  kind: hand ornament
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: quran_pendant_size
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: evil_eye_drawing
+  matters: looks
+  kind: pendant
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tie_bar_with_stones
+  matters: stone lost
+  kind: tie bar
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_heavy
+  matters: does not fit
+  kind: cufflinks
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: anklet_stays_on
+  matters: stone lost
+  kind: anklet
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: open_cuff_wall_vs_closed
+  matters: breaks
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bangle_over_stiff_thumb
+  matters: does not fit
+  kind: bangle
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stations_into_bought_chain
+  matters: breaks
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_chain_against_machine
+  matters: breaks
+  kind: necklace
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hollow_chunky_drop_sizing
+  matters: does not fit
+  kind: earring
+  to_close: a caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: monogram_order_and_interlace
+  matters: looks
+  kind: name pendant
+  to_close: a maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tennis_basket_base_metal
+  matters: breaks
+  kind: tennis bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cell_form
+  matters: breaks
+  kind: pendant, ring, cufflinks
+  to_close: an enameller's page on depth in gold, or a fired sample
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_and_later_repair
+  matters: breaks
+  kind: any enamelled piece
+  to_close: a repair workshop's word
+  times: 0
+  improvised: ''
+  status: open
+- row: relief_depth_survives_polish
+  matters: does not fit
+  kind: any carved piece
+  to_close: a measured polished casting
+  times: 0
+  improvised: ''
+  status: open
+- row: baby_earring_form
+  matters: breaks
+  kind: child earring
+  to_close: a paediatric or standards body's page
+  times: 0
+  improvised: ''
+  status: open
+- row: child_ring_or_not
+  matters: does not fit
+  kind: child ring
+  to_close: a children's size table and a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: chewed_piece_edges_and_thickness
+  matters: breaks
+  kind: child
+  to_close: a toy or jewellery safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_stones
+  matters: stone lost
+  kind: child
+  to_close: a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_pendant_weight_and_cord
+  matters: breaks
+  kind: child
+  to_close: ASTM F2923 opened
+  times: 0
+  improvised: ''
+  status: open
+- row: baby_bangle_that_grows
+  matters: breaks
+  kind: child bangle
+  to_close: a maker's page on baby bangles
+  times: 0
+  improvised: ''
+  status: open
+- row: character_charm_copyright
+  matters: not sorted
+  kind: any
+  to_close: a lawyer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_from_a_photo
+  matters: does not fit
+  kind: ring
+  to_close: a measured study of sizing from photos
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_bangle_inside
+  matters: does not fit
+  kind: bangle
+  to_close: a maker's oval size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: weight_told_to_customer
+  matters: not sorted
+  kind: any
+  to_close: the founder's or workshop's weight policy
+  times: 0
+  improvised: ''
+  status: open
+- row: size_told_to_customer
+  matters: does not fit
+  kind: any
+  to_close: the workshop's measured delivery record
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_pattern_all_round
+  matters: looks
+  kind: ring
+  to_close: a repair workshop's word on patterned shanks
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_stones_all_round
+  matters: stone lost
+  kind: ring
+  to_close: a setter's page opened
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_plain_stretch_in_a_new_design
+  matters: does not fit
+  kind: ring
+  to_close: a repair workshop's minimum plain arc
+  times: 0
+  improvised: ''
+  status: open
+- row: knife_edge_how_sharp
+  matters: looks
+  kind: ring
+  to_close: a maker's page on knife edge radius
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_wire_keeper
+  matters: breaks
+  kind: earring
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: wire_that_stays_in_the_ear
+  matters: breaks
+  kind: earring
+  to_close: a nickel release limit text and a supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pear_point_up_cap
+  matters: stone lost
+  kind: drop
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_cast_with_stock_hinge
+  matters: does not fit
+  kind: hoop
+  to_close: a bench test
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_twist_at_the_joint
+  matters: looks
+  kind: hoop
+  to_close: a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_chain_link_strength
+  matters: breaks
+  kind: cufflinks
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stone_setting
+  matters: stone lost
+  kind: cufflinks
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_monogram_wear
+  matters: looks
+  kind: cufflinks
+  to_close: an engraver's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stamp_place
+  matters: not sorted
+  kind: cufflinks
+  to_close: the assay office rule
+  times: 0
+  improvised: ''
+  status: open
+- row: peg_head_fit
+  matters: breaks
+  kind: ring
+  to_close: a findings supplier's peg head drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_replaceable_in_gold_work
+  matters: stone lost
+  kind: pearl
+  to_close: a pearl workshop's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_rows_crossing
+  matters: stone lost
+  kind: pave
+  to_close: a setter's page or a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: multi_row_line_links
+  matters: breaks
+  kind: bracelet
+  to_close: a maker's drawing of a multi row link
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_stones_across_line
+  matters: stone lost
+  kind: bracelet
+  to_close: a maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: line_snag_check
+  matters: looks
+  kind: stones
+  to_close: a workshop's finishing check
+  times: 0
+  improvised: ''
+  status: open
+- row: tiara_fit_and_fixing
+  matters: does not fit
+  kind: head piece
+  to_close: a tiara maker's page
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest tapered edge that fills in 18k by lost wax, and from which angle on is it an edge and not a wall?"
+  proposal: told on the sign-off under 0.12 mm and between 13 and 25 degrees; our judgement, no source
+  matters: breaks
+  kind: any cast piece
+  to_close: a caster's word, or wax and castings of a test wedge
+  times: 0
+  improvised: ''
+  status: open
+- question: "What burnout schedule does a printed or injected wax pattern take?"
+  proposal: "the wax maker's or caster's own; no figure on the sheet"
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which thin walls or claws of a wax pattern tear when it is pulled from a rubber mould?"
+  proposal: "no limit; walls 1.0 mm from the filling row"
+  matters: breaks
+  kind: any
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "What allowance on the girdle does a stone cast in place need in a wax pattern?"
+  proposal: "keep +0.03 mm: from resin, no wax figure found (one search, dental results only)"
+  matters: breaks
+  kind: any
+  to_close: a caster's word or a test casting
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_elastic_modulus
+  question: What is the elastic (Young's) modulus of 18k yellow and rose casting gold, as cast, cold worked and age hardened?
+  proposal: 85 GPa (engine/joints/catches.py E_GOLD, a textbook value with no source). It sets every strain limit, yield
+    divided by E. A 10 % wrong E moves the limit by about 10 %, so a spring near its limit passes or is refused wrongly.
+  matters: breaks
+  kind: any sprung clasp
+  to_close: an alloy maker's data sheet or a caster's test that states E for the alloy and its state
+  times: 0
+  improvised: ''
+  status: open
+- row: milanese_mesh_strap
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: karat_density_and_weight_factor
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: alloy_down_from_fine_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: green_and_other_gold_colours
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_age_hardening
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wax_or_resin_pattern
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: vacuum_or_centrifugal_thin_work
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: unsupported_thin_wire_span
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_blurred_low_resolution
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: workshop_casting_loss
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: job_sheet_photo_assumptions
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hook_and_eye_clasp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rope_chain_repair
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_bead_necklace_sizes
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: split_shank_proportions
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rolling_ring_band_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: puzzle_ring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chevron_band_fit
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: two_finger_ring_bores
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: poison_ring_lid
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: toe_ring_open
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ai_picture_impossible_details
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: floating_stone_or_unsupported_part
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: karat_colour_from_photo
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: solid_or_hollow_from_photo
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: threader_earring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_post_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: shirt_studs_matching
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_proof_solder
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cold_resin_or_fired_enamel
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: vermeil_and_plating_life
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: quote_custom_piece_lines
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: quote_margin_and_range
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: weight_price_per_ring_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_turkish
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_uk
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_gulf_saudi
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_system_unnamed
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_falcon_state_emblem
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_falcon_pendant
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_motifs_to_take_care
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_asymmetry_keep_or_mirror
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: changed_design_told_customer
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tiara_weight_all_day
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: maang_tikka_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: circlet_crown_sections
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hidden_repeats_count
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: carat_estimate_from_mm
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_coin_resat_ata_which
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_akarsu_necklace
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hurrem_ring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ajda_bangle_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_mega_bangle
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_mardin_midyat_telkari
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rivet_cold_join
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hinge_solder_without_seizing
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: coil_spring_making
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: leather_or_cord_end_cap
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hair_comb_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hairpin_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lapel_stick_pin_clutch
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brooch_back_assembly_order
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_stiffness_18k
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claw_bead_floor_21k_22k
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: invisible_cluster_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_coil_ring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sculpt_software_choice
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brand_design_copy
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fede_ring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: armlet_fit
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: magnetic_clasp_use
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: finger_size_changes
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: surprise_ring_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_breaks_in_setting
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: order_approval_and_deposit
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: warranty_offer
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: insurance_valuation
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: old_gold_valuation
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wedding_band_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: solid_bangle_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_style_strength
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_front_curve
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: toi_et_moi_heads
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: link_bracelet_last_join
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_glue_life
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: platinum_insert_in_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rose_gold_cracked
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: electroforming_earrings
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: filled_gold_disclosure
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claddagh_proportions
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: niello_on_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: portrait_likeness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: front_back_earring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: double_clip_brooch
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: convertible_diadem
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: armour_ring_joint
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_sweeper_balance
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flip_pendant_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: body_chain_break_safe
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: screw_barrel_clasp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lacy_pendant_loop
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_burnout
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "A claw cast upright over the stone's edge has a foot in the seat. How deep may the setter's bur follow it, how much wider than the stone does it cut, and how thin may the claw be left before it counts as cut through?"
+  proposal: as deep as the finished seat touches the stone and at most half the pavilion; 0.1 mm wider; under 0.1 mm is cut through; our judgement, no source (engine/bench/claws.py)
+  matters: stone lost
+  kind: claw-set stones
+  to_close: a setter's word, or a test claw cut at the bench
+  times: 1
+  improvised: glbr0031, 124 claws
+  status: open
+- row: hoop_click_fitting
+  question: Which bought gold click catch goes into a huggie or small hoop, and what are its length, height, width and post size?
+  proposal: a catch 1.4 x 1.4 x 2.0 mm for a 0.8 mm post in a seat open toward the ear (engine/cad/earring_hoop.py FIT_SIZE),
+    declared, not measured. Rio Grande's joint, catch and post set 695699GP is silver and publishes no joint or catch size.
+  matters: does not fit
+  kind: earring
+  to_close: a findings maker's drawing of a gold hoop catch, or one bought and measured
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_japan
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_china
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: diamond_look_stones
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: belt_buckle_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: buckle_ring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: palladium_white_gold_investment
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: solidus_before_soldering
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cathedral_or_peg_head
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: comfort_fit_extra_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gallery_or_bridge
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: jhumka_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: torque_collar_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: byzantine_against_curb_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_segments
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: trembler_spring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: shared_french_fishtail
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: opal_doublet_setting
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_for_weak_hands
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: shell_gold_saving
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: honeycomb_back
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rubber_mould_worth
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cold_enamel_life
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rhodium_thickness_life
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fingerprint_engraving
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mirror_flat_polish
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turkey_hallmark
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cut_from_blurry_photo
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bench_labour_prices
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: customer_stones_tracking
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_technique_by_metal_work
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_regional_styles
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cloisonne_wire
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_metal_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_dome_against_warp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_wearing_faces
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_flush_level
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cold_cells
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_plating_after
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_stones_and_organics
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_repair_cold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cleaning_care
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_painted_miniature
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_model_allowance
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_time_and_price
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_or_resin_how_told
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_scale_from_hand
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_scale_from_object
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_scale_clues_in_piece
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_close_range_distortion
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_shallow_focus
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_mirrored_or_retouched
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_depth_from_one_view
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_views_disagree
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_views_to_ask
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_seams_show_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_when_to_split
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_handmade_or_cast_tell
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_stone_against_metal_grain
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_illusion_and_cluster
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_pearl_bead_enamel_tell
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_old_print
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_black_and_white_reading
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_ai_picture_tells
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_lettering_unreadable
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_lost_earring_of_pair
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_several_references
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_not_seen_list
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_basse_taille_prep
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_pooling_and_edges
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_stone_size_from_ring_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_karat_and_stamp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_bridal_set
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_gold_pound
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_cartouche_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_hieroglyph_name
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_eye_and_scarab
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_finishes
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_antiquity_copies
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hayar_piece
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_hallmark
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_kundan_weight
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_kundan_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_map_pendant
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_flag_pendant
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_arabic_place_name
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_bridal_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_karats_and_stamps
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_head_and_neck
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_belt_weight
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_karats_marks
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nb_nubian_pieces
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nb_hanging_discs
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nb_bedouin_metal
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nb_coin_strings
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_wheat_ear_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_light_standard_heavy_band
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_heavy_solitaire
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_heavy_pendant
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_heavy_bangle
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_heavier_without_change
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_delivered_against_model
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_findings_grams
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_making_per_gram_or_piece
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_turkish_milyem
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_version_wear
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_quote_both_versions
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_price_validity
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_change_after_approval
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_stage_times
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_platinum_silver_factor
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_heavy_earrings
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_other_pieces
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_pieces
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_national_symbols
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lv_gold_coins
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_signs_and_fibula
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ym_filigree_granulation
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ott_granule_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_necklace_grams
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_eternity_cluster_grams
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_rush_season_cancel
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_chain_solid_or_hollow
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_relief_from_rubbing
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eg_nefertiti_profile
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nb_hollow_anklet
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_bigger_design_weight
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: route_to_the_pattern
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: export_mesh_fineness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: file_names_and_part_list
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: where_to_split_a_model
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: supports_off_before_or_after_cure
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wax_kinds_for_injection_and_carving
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wax_injection_faults
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wax_handling
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mould_cut_and_keys
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cold_mould_for_resin_master
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: scaled_file_by_route
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: how_many_sprues
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tree_layout
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mixed_thick_and_thin_on_a_tree
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: debubblizer_on_waxes
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: invest_platinum_palladium
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: platinum_burnout_peak
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: scrap_against_new_metal
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: divest_and_pickle
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: defect_inclusions
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: defect_rough_surface
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: defect_cracks_and_bending
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_round
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_oval_pear_marquise
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_cushion_radiant_asscher
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_princess
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_emerald_cut
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_trillion_heart_kite
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: depth_and_weight_baguette
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: uneven_baguettes
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rose_cut_seat
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: old_cut_seat
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: briolette_and_drop_mounting
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turquoise_beads
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bead_cap_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: kundan_build
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: polki_seat
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: halo_stone_size_by_centre
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: double_and_hidden_halo
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mixed_size_pave_layout
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: bar_setting_bars
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: illusion_setting
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: glued_settings
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: setters_room
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: setters_tools
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: order_of_setting_work
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: check_the_stones_are_tight
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: replace_stone_or_prong
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_wire_against_width_by_style
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_weight_per_cm_other_styles
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: toggle_clasp_bar_and_ring
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hook_s_and_adjustable_clasps
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: slider_and_bolo_adjustable
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hidden_clasp_in_a_link
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_eight_catch_size
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rigid_segments_round_a_curve
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rigid_segment_joins
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: expanding_bracelet_types
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wrap_around_build
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: body_chain_measurements
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: waist_chain_and_support_chain
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eyeglass_chain
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_end_caps_and_cord_ends
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lariat_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: length_allowance_by_width
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: temporary_ties_and_cut_points
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: shank_profile_choice
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: twisted_shank_build
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: plaited_shank_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: spinner_ring_build
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: puzzle_ring_gaps_and_wire
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: midi_ring_size
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: armour_ring_joints
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: band_widths_man_and_woman
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: heavy_ring_measures
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_relief_depth_levels
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: crest_drawing_from_customer
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: inside_text_length_by_size
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: recessed_letter_least_depth
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: open_ring_gap_and_spring
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_guard_and_enhancer
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: thumb_and_pinky_ring
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: two_tone_two_part_ring_join
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: hinged_shank_for_big_knuckle
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: trembler_spring_wire_and_mount
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_swivel_bar_size
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turban_jewel_sarpech
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: piercing_post_gauge_and_thread
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: nose_stud_and_ring
+  matters: does not fit
+  kind: any
+  to_close: "a second source for the nose stud post (0.8 to 1.0 mm, one forum post) and an opened page for hoop and stone sizes"
+  times: 0
+  improvised: ''
+  status: open
+- row: belly_lip_tongue_eyebrow_bars
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: plugs_and_tunnels
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: magnetic_locket_build
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: twist_open_locket
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: two_faced_fixed_pendant
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: belt_of_gold_links_build
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: children_ring_and_earring_sizes
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ball_joint_articulated
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: repair_a_sculpted_mesh
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: decimate_without_losing_detail
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: make_a_sculpt_castable
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: medals_watch_charms_orientation
+  matters: looks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: compact_or_pill_box
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: key_ring_and_bag_charm
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: spectacle_and_small_objects
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stones_in_the_stl
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cracked_on_cooling
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_match_old_colour
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_mangalsutra
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: in_navratna_order
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_name_of_god_daily
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_resize_up_charge
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_hinge_or_slip_on
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: photo_moving_or_fixed_parts
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_gap
+  matters: stone lost
+  kind: any
+  to_close: "a real setter's word on the gap: our check allows 0.05, Stuller's CAD guide asks 0.15 with pinpoint claws"
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_chain_per_cm
+  matters: not sorted
+  kind: any
+  to_close: a second source for Cuban grams per cm and the lightest that does not kink; one seller listing excerpt so far (5 mm solid 14k, about 0.8 g per cm)
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ajda_weight
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "How many grams is one burma bangle, thin to thick?"
+  proposal: ''
+  matters: not sorted
+  kind: bracelet
+  to_close: "a second independent source: only one price-listing site excerpt (9 to 50 g, 22k) so far"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How big and heavy is an Ayat al-Kursi pendant in solid gold?"
+  proposal: ''
+  matters: not sorted
+  kind: pendant
+  to_close: "a second independent source: one shop excerpt only (22k, 2 to 5 g, 21 to 30 mm high)"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How many grams and how wide is one wide Gulf bangle in 21k?"
+  proposal: ''
+  matters: not sorted
+  kind: bracelet
+  to_close: "two agreeing sources: one shop excerpt (8.5 to 10 g) and one listing of a set of four (about 13 g, 5 mm) disagree"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What gauges does a Turkish telkari workshop use for frame and fill wire?"
+  proposal: ''
+  matters: not sorted
+  kind: any
+  to_close: "open the MEGEP Telkari module (handover/night/region-pages.md); Ganoksin filigree gauges are used meanwhile"
+  times: 0
+  improvised: ''
+  status: open
+- row: pd950_pour_and_flask
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rings_per_flask
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_came_out_small
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flask_left_too_long
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: channel_cover_over_edge
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: channel_stone_rocking
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: half_drilled_drop_cap
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: room_for_the_setters_tools
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: clasp_for_heavy_22k_chain
+  matters: stone lost
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: body_chain_weak_link_place
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rope_chain_stiff_spot
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: box_tongue_lost_spring
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: twisted_shank_blank_length
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: puzzle_ring_resize
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: band_against_halo
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: spinner_polish_order
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: swivel_rivet_tightness
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: tikka_flipping
+  matters: does not fit
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flip_pendant_stop
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: buckle_prong_size
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: turban_jewel_upright
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: baby_bracelet_charms
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sterling_cuff_temper
+  matters: breaks
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_tola_mithqal
+  matters: not sorted
+  kind: any
+  to_close: "an opened Gulf or Iraqi shop or official page for the 5 g mithqal"
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_libyan_bracelets
+  matters: does not fit
+  kind: any
+  to_close: "a second source or a Libyan goldsmith for widths, fineness and how the cuff is closed"
+  times: 0
+  improvised: ''
+  status: open
+- row: set_lean
+  matters: stone lost
+  kind: any stone setting
+  to_close: "a setter's measure of a closed bezel and a bent claw on a real cabochon and a real brilliant"
+  times: 0
+  improvised: ''
+  status: open
+- row: support_wax_removal
+  matters: breaks
+  kind: any
+  question: "What bath, temperature and time take the support wax off the print of our printer?"
+  to_close: "the printer maker page for the printer in use, opened: bath, temperature, time, drying (Solidscape not found at all)"
+  times: 0
+  improvised: ''
+  status: open
+- row: polishing_wheel_speed
+  matters: does not fit
+  kind: any
+  question: "What surface speed for tripoli and for rouge on gold?"
+  to_close: "a wheel or compound maker table of surface speed by compound"
+  times: 0
+  improvised: ''
+  status: open
+- row: investment_dust_safety
+  matters: breaks
+  kind: any
+  question: "Which respirator class for the investment we use?"
+  to_close: "the safety data sheet of the investment in use: respirator class and exposure limit (HSE MN1 gives factor 40 for weighing silica powder)"
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_age_hardening
+  matters: breaks
+  kind: any
+  question: "At what temperature and time is 18k yellow hardened?"
+  to_close: "the alloy sheet of the 18k yellow casting alloy: ageing temperature and time"
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_pour_rose_22k_21k
+  matters: breaks
+  kind: any
+  question: "What pouring and flask temperature for 21k?"
+  to_close: "a 21k casting alloy sheet: pour and flask temperature"
+  times: 0
+  improvised: ''
+  status: open
+- row: pattern_to_metal_weight
+  matters: does not fit
+  kind: any
+  question: "How many grams of 21k gold for one gram of our build wax?"
+  to_close: "the density of the build wax in use and a weighed wax and casting pair, 21k too"
+  times: 0
+  improvised: ''
+  status: open
+- row: sprue_angle
+  matters: looks
+  kind: any
+  question: "At what angle are the sprues set on the tree: the 45 deg we use (Stuller) or the 10 to 20 deg of the Turkish MEGEP casting module?"
+  to_close: "the caster's own tree practice, or a test tree cast both ways"
+  times: 0
+  improvised: ''
+  status: open

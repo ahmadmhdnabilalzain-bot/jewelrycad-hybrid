@@ -126,7 +126,7 @@ def test_no_attempt_that_cannot_end_in_time():
     job = Job('late')
     with limits(build=50, stl=5):
         rep = job.go(job.runner(export=lambda kw: time.sleep(3)), lambda r: (['ring_id'], {}))
-    assert job.count('run') == 1 and 'the hour is nearly over' in rep['stopped'], rep
+    assert job.count('run') == 1 and 'the time is nearly over' in rep['stopped'], rep
 
 
 def test_no_step_begins_after_its_time():

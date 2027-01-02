@@ -1,0 +1,18 @@
+# Tie bar; rows are in knowledge/decisions/.
+kind: tie_bar
+for: [tie_bar]
+asked: 'tie (?:bar|clip|slide)'
+places:
+- decision: size, clip and back
+  axes: [length]
+  rows: [tie_bar_first, tie_bar_size, tie_bar_back, tie_clip_spring, tie_slide_strip]
+  state: weak
+- decision: weight, wear and what is refused
+  axes: [grams]
+  rows: [tie_bar_weight, tie_bar_worn, tie_bar_refuse]
+  state: weak
+- decision: stones on the bar
+  axes: [stone size]
+  rows: [tie_bar_with_stones]
+  state: weak
+- {decision: lapel and stick pin, axes: [detail], rows: [lapel_stick_pin_clutch], state: weak}

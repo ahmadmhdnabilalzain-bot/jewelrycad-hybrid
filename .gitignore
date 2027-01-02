@@ -13,3 +13,7 @@ jobs/
 !web/app/api/jobs/
 regression/
 .cache/
+*.checks/
+# a failing or trial sign-off, written beside the record (tools/sign_record.py)
+agent/pieces/*/sign_off.failed.json
+agent/pieces/*/sign_off.trial.json

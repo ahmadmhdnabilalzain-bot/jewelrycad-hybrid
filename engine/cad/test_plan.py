@@ -32,6 +32,22 @@ def test_settle_on_loop():
     assert 0.7 < moved < 2.0, moved
 
 
+def test_a_row_at_any_pitch_holds_every_stone():
+    """Beads at a pitch just past a shared pair were merged away from one stone of the two (shank_star: 253 deg bare);
+    a row's end stone had its pair toward its neighbour only (H3: 265 deg)."""
+    import seats
+    from cad import quality
+    from cad.types import StonePlacement
+    for d, pitch in ((1.1, 1.355), (1.0, 1.05), (1.3, 1.7)):
+        row = [StonePlacement("round", (d,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
+        beads = plan._close_sides(row, plan._shared_beads(row, karat=18), karat=18)
+        for s in row:
+            near = [q for q, _, _ in beads if np.linalg.norm(q - s.position) < d / 2 + seats.bead_diameter(d) / 2]
+            a = np.arctan2([q[1] - s.position[1] for q in near], [q[0] - s.position[0] for q in near])
+            gap = quality.max_angular_gap(a)
+            assert gap <= quality.STONE["hold_gap_deg"], (d, pitch, s.position[0], gap, len(near))
+
+
 def test_h3_motif():
     """H3, the butterfly: one cast body, watertight, every stone seated on the wire, the sketch's bar not built,
     and the caller's intent untouched."""
@@ -241,8 +257,8 @@ def test_halo_stands_on_an_open_gallery():
     between them; its legs meet the band in a fillet (CADLIB-14)."""
     from cad import blend, heads as H
     import manifold3d as m3d
-    bezel = H.bezel_head("round", 8.0, 8.0)
-    halo = H.halo_head("round", 8.0, 8.0, melee_d=1.2, gap=0.95, count=18)
+    bezel = H.bezel_head("round", 8.0, 8.0, karat=18)
+    halo = H.halo_head("round", 8.0, 8.0, melee_d=1.2, gap=0.95, count=18, karat=18)
     g = H.halo_gallery(halo, 5.0, H.HEAD_RULES["fit"] + bezel.meta["wall"], 1.0)
     whole = halo.shape + g.shape + bezel.shape
     assert len([q for q in whole.decompose() if q.volume() > 0.05]) == 1
@@ -270,4 +286,5 @@ if __name__ == "__main__":
     test_a_crown_stands_on_pulled_up_shoulders()
     test_h3_motif()
     test_h3_stones_stand_clear()
+    test_a_row_at_any_pitch_holds_every_stone()
     print("PASS")

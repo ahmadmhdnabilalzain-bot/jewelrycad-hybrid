@@ -1,0 +1,44 @@
+# The decisions a designer takes from photo to castable file for pendants, in order; rows are in knowledge/decisions/.
+kind: pendant
+for: [pendant, bail]
+asked: 'pendants?|lockets?|bails?|medallion'
+places:
+- {decision: real size from the photo, axes: [known part, chain], rows: [pend_scale_from_photo], state: weak}
+- {decision: height width and depth by type, axes: [type], rows: [pend_size_by_type, size_by_kind], state: weak}
+- {decision: leading element against the whole, axes: [shorter side], rows: [leader_size], state: closed}
+- {decision: depth of the body, axes: [type, size], rows: [pend_thickness], state: weak}
+- {decision: weight standard and light, axes: [size, karat], rows: [weight_by_kind, pend_weight_two_grades], state: weak}
+- {decision: hollowing wall and drain holes, axes: [karat, weight class], rows: [hollow_or_solid], state: closed}
+- {decision: the back and openings behind stones, axes: [stones, size], rows: [pend_back_face], state: weak}
+- {decision: which bail, axes: [shape, width, chain], rows: [pend_bail_choice, centre_piece_attach, brooch_as_pendant], state: weak}
+- {decision: wire and inside of a bail or ring, axes: [chain, weight], rows: [bail_and_jump_ring, passing_clearances], state: weak}
+- {decision: which way the loop faces, axes: [bail type], rows: [pend_bail_facing], state: weak}
+- {decision: how the bail joins the body, axes: [karat, bought or cast], rows: [pend_bail_join], state: closed}
+- {decision: closing a jump ring, axes: [chain wire], rows: [jump_ring_closing], state: closed}
+- {decision: hang level and lean, axes: [centre of mass], rows: [pend_hang_level], state: weak}
+- {decision: not flipping over, axes: [width to thickness, bail], rows: [pend_no_flip], state: weak}
+- {decision: chain width and strength, axes: [size, weight, wearer], rows: [chain_width_for_pendant, chain_strength], state: closed}
+- {decision: chain length with the pendant, axes: [neck, style], rows: [necklace_length_names], state: closed}
+- {decision: drops and dangles that move, axes: [count, weight], rows: [moving_clearance], state: closed}
+- {decision: pearl on a peg, axes: [pearl size], rows: [ear_pearl_drop], state: weak}
+- {decision: locket hinge and catch, axes: [size], rows: [pend_locket_hinge_catch, clasp_safety], state: weak}
+- {decision: cast hinges, axes: [length], rows: [pend_cast_hinge, hinge_wall_and_pin], state: closed}
+- {decision: name and letter pendants, axes: [letter height, script], rows: [pend_name_letters, name_cut_out_floors], state: weak}
+- {decision: thinnest wire and wall, axes: [karat, wear], rows: [thinnest_wire_and_wall], state: closed}
+- {decision: stones settable after the bail, axes: [setting, order], rows: [pend_setting_access, metal_left_for_the_setter], state: weak}
+- {decision: child and safety, axes: [age], rows: [child_small_parts, nickel_against_skin], state: weak}
+- {decision: feeder print tilt and polish allowance, axes: [mass, print], rows: [sprues_and_supports], state: weak}
+- {decision: bench order, axes: [joints, stones], rows: [casting_and_finishing], state: weak}
+- {decision: a sacred word or family sign when it does not fit, axes: [size], rows: [sacred_sign_unchanged], state: weak}
+- {decision: enamel cell depth, axes: [colours], rows: [cufflink_enamel_cells], state: weak}
+- {decision: a cabochon held, back open or closed: null, axes: [stone], rows: [bezel_cabochon, bezel_open_or_closed_back], state: weak}
+- {decision: overlap of letters, axes: [letter pairs], rows: [letters_overlap], state: weak}
+- {decision: name cast or cut, axes: [style, depth], rows: [name_cast_or_cut], state: weak}
+- {decision: thin necks, axes: [shape], rows: [thinnest_arm_of_a_cross], state: weak}
+- {decision: pend stamp, axes: [detail], rows: [pend_stamp], state: weak}
+- {decision: pend print and cast, axes: [detail], rows: [pend_print_and_cast], state: weak}
+- {decision: trade and rare builds of pendant, axes: [detail], rows: [electroforming_earrings, filled_gold_disclosure, front_back_earring], state: weak, only: [pendant.drop, pendant.geometric]}
+- {decision: other rare builds of pendant, axes: [detail], rows: [ear_sweeper_balance], state: weak, only: [earring]}
+- {decision: other rare builds of pendant, axes: [detail], rows: [flip_pendant_build, lacy_pendant_loop], state: weak, only: [pendant]}
+- {decision: shell gold saving, axes: [shared row], rows: [shell_gold_saving], state: weak, only: [pendant.locket]}
+- {decision: honeycomb back, axes: [shared row], rows: [honeycomb_back], state: weak, only: [pendant.locket]}

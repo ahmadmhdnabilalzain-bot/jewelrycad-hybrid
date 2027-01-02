@@ -18,6 +18,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "engine")]
+import preprocess  # noqa: E402
 
 COLOURS = ["#d81b60", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00897b"]
 GOLD = "#b8892b"
@@ -100,7 +101,6 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from PIL import Image
     ap = argparse.ArgumentParser()
     ap.add_argument("--intent", required=True)
     ap.add_argument("--photo")
@@ -113,7 +113,7 @@ def main():
     for ax in axs.ravel():
         ax.axis("off")
     if a.photo:
-        im = Image.open(a.photo).convert("RGB")
+        im = preprocess.open_photo(a.photo).convert("RGB")
         im.thumbnail((800, 800))
         axs[0, 0].imshow(im)
         axs[0, 0].set_title(f"{key}: the photo", fontsize=9)

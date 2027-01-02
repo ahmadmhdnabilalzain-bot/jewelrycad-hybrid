@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { COLOUR_LABEL, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
 import { sizeKind, sizeWanted } from "@/lib/sizes";
-import { GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS, type GoldColour, type Karat, type WeightVersion } from "@/lib/types";
+import { GOLD_COLOURS, KARATS, WEIGHT_VERSIONS, type GoldColour, type Karat, type WeightVersion } from "@/lib/types";
 import { Radio } from "../Radio";
 import { SizeInput, emptySize, sizeMissing, type SizeValue } from "../SizeInput";
 import { useAction, type StepProps } from "./useAction";
@@ -23,11 +23,12 @@ function WhatIsIt(props: StepProps) {
 
 function Order({ job, onJob }: StepProps) {
   const a = job.analysis!;
-  const [karat, setKarat] = useState<Karat>("18k");
-  const [colour, setColour] = useState<GoldColour | null>(null);
-  const [weight, setWeight] = useState<WeightVersion>("recommended");
-  const [stone, setStone] = useState<string | null>(a.stone_options.find((o) => o.recommended)?.stone_type ?? a.stone_options[0]?.stone_type ?? null);
-  const [variations, setVariations] = useState(false);
+  const before = job.choices; // set when the photo was read a second time
+  const [karat, setKarat] = useState<Karat>(before?.karat ?? "18k");
+  const [colour, setColour] = useState<GoldColour | null>(before?.gold_colour ?? null);
+  const [weight, setWeight] = useState<WeightVersion>(before?.weight_version ?? "recommended");
+  const [stone, setStone] = useState<string | null>((a.stone_options.find((o) => o.stone_type === before?.stone_type) ?? a.stone_options.find((o) => o.recommended) ?? a.stone_options[0])?.stone_type ?? null);
+  const [variations, setVariations] = useState(before?.variations ?? false);
   const [email, setEmail] = useState("");
   const kind = sizeKind(a.piece_type);
   const needsSize = sizeWanted(job, a.piece_type);
@@ -168,7 +169,7 @@ function PieceChoice({ job, onJob }: StepProps) {
       <div className="row">
         <select aria-label="What is it?" value={piece} onChange={(e) => setPiece(e.target.value)}>
           <option value="">It&apos;s a…</option>
-          {PIECE_TYPES.filter((p) => p !== "auto" && p !== job.analysis?.piece_type).map((p) => <option key={p} value={p}>{PIECE_LABEL[p]}</option>)}
+          {job.kinds.filter((p) => p !== "auto" && p !== job.analysis?.piece_type).map((p) => <option key={p} value={p}>{PIECE_LABEL[p]}</option>)}
         </select>
         <button type="button" className="btn btn-ghost" disabled={busy || !piece} onClick={() => run(`/api/jobs/${job.id}/piece`, { piece_type: piece })}>Look again</button>
       </div>

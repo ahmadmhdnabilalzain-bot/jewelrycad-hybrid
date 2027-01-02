@@ -64,3 +64,74 @@
   proof: round 5 judged the same piece by 0 of 3 readers, round 6 by 3 of 3
   element: engraving.bright_cut
   pieces: [CB11]
+- what: Claws at the smallest size the engine draws read too heavy beside the photo's
+  seen: three of three readers said same piece, and named the prongs as the worst point
+  cause: the casting floor is thicker than the claw on the photo
+  cure: keep the floor, never draw under it, and state the difference on the sheet
+  proof: claws 0.53 mm on the build, about 0.42 on the photo (rg154)
+  element: head.prong_4
+  pieces: [rg154]
+- what: Rope grooves are shallow enough for polishing to wipe them out, and resin printers refuse them
+  seen: groove depth measured on the built mesh, and the printer table read
+  cause: polishing takes off a large part of the groove's depth, and the groove bottoms are very narrow
+  cure: ask for a soft brush or short fine barrel finish, no felt or hard wheel; cast one first
+  proof: grooves 0.21 mm deep, polishing takes 0.1 to 0.15 mm; all seven resin printers said no (CB18)
+  element: twisted_wire.rope
+  pieces: [CB18]
+- what: Granules laid in even rows read as machine ruled
+  seen: a reader round by agent/JUDGE.md
+  cause: grains spaced by rule, where hand granulation sits unevenly
+  cure: shake the granules off the ruled rows and give the rim round beads
+  proof: all 3 of 3 readers named ruled rows in the early rounds (rehearsal_r3)
+  element: granulation
+  pieces: [rehearsal_r3]
+- what: A plain cut sheet reads as laser cut, and a honeycomb from a distance field failed the finish check
+  seen: a judge's reading and the sign-off finish check
+  cause: flat webs with no relief; field plates have poor facets
+  cure: cut the honeycomb as exact CAD (bench.pierced); give the webs relief where the photo has texture
+  proof: built as exact CAD it was castable with one 0.15 mm spot left at the rim (CB19)
+  element: openwork.pierced_sheet
+  pieces: [CB19]
+- what: Cuts on a lattice as long flutes, short polygons or random facets read as stripes, rubble or foil
+  seen: rounds of fresh readers
+  cause: the cut is what a reader sees first on a cut lattice, after arms and outline
+  cure: long lenses tapering at both ends, hollow ground, in rows turning alternately; measure a dozen on the photo
+  proof: 3 of 3 judges said same piece in the sixth round (CB11)
+  element: openwork.lattice
+  pieces: [CB11]
+- what: Signs clicked on a slanted crop came out wrong
+  seen: five judge rounds failed
+  cause: the slant was squeezed out by eye and no built sign was measured against its trace
+  cure: pull the face flat with bench.rectify and measure every sign
+  proof: 5 failed rounds before the face was rectified (rehearsal_r1)
+  element: relief.sigil
+  pieces: [rehearsal_r1]
+- what: A plait or braid with a strand count that does not fit the ring falls apart into several cords
+  seen: cords counted on the built band
+  cause: the number of separate cords is the common divisor of strands and bights
+  cure: check the counts with bench.wires.closes before modelling and change the bight pitch
+  proof: 10 bights of 3 strands made one cord; 9 made three cords
+  element: motif.knotwork
+  pieces: [world_patterns]
+  checked_by: engine/bench/test_wire_closing.py::test_a_plait_that_does_not_close_on_the_ring_is_refused_with_the_nearest_counts_that_do
+- what: A generated 3D form gave the head of a different animal
+  seen: the form's head had an open mouth that the photo's animal does not have
+  cause: a form made from one photo guesses the animal
+  cure: use the form for camera and volume only; sculpt the head from places solved on the photo
+  proof: after the new head, 3 of 3 readers said same piece (CB21)
+  element: motif.animal
+  pieces: [CB21]
+- what: A notch in the milgrain of a collet cost a pattern printer
+  seen: the machine table read on the written files
+  cause: milgrain beads leave narrow notches and fine edges that a printer cannot resolve
+  cure: close narrow notches in the milgrain and thicken the finest edge
+  proof: the Form 4 printer said no until the collet notch and the finest neck-scale edge are fixed (CB22)
+  element: milgrain
+  pieces: [CB22]
+- what: A plain band passed the wall check with far less metal left over its lightening scoop
+  seen: a ray from the inside of the finger to the seen face, on the lighter mesh
+  cause: the sign-off's wall measure does not see an open scoop
+  cure: measure from the scoop's surface to the seen face and refuse it under the wall floor
+  proof: the check read 1.256 mm where 0.72 mm was left (1.3 mm band, 6.6 % taken out)
+  element: shank.plain
+  pieces: [example_band]

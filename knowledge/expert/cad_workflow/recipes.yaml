@@ -164,7 +164,7 @@ recipes:
       - {id: repeat, op: object_on_curve, after: [link, clasp], set: {count: {value: "N = round((L - clasp_len) / pitch)", src: [G_NONRING], basis: measured}}}
       - {id: check, op: check_geometry, set: {gap_min: {value: 0.3, src: [CONV], basis: measured}}}
     hidden: ["light hole 0.35-0.5 x stone", "tab/bar stock length cut at the bench", ">= 0.3 clearance if cast assembled"]
-    deliver: {stl: "links + clasp as separate bodies in an exploded grid", 3dm_only: [gems, assembled_preview]}
+    deliver: {stl: "links + clasp as separate bodies in an exploded grid (the default here: cast in place with engine/joints/tennis.py only when the caster accepts interlocked parts; online bureaus refuse them)", 3dm_only: [gems, assembled_preview]}
     pairs: [glbr0031, glbr0013, glbr0020]
 
   pendant_with_bail:

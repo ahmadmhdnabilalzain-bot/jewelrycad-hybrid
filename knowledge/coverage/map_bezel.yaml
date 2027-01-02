@@ -1,0 +1,119 @@
+# The decisions a designer takes for a bezel, collet or tube setting, photo to castable file, in order; rows are in knowledge/decisions/.
+kind: bezel
+for: [head.bezel, setting.bezel_tube]
+asked: 'bezel|collet|rub(?:bed)?[- ]?over'
+places:
+- decision: full, half or partial bezel
+  axes: [stone shape, stone hardness]
+  rows: [bezel_style_full_or_half]
+  state: weak
+- decision: open side and covered arc of a half bezel
+  axes: [stone shape, stone size]
+  rows: [bezel_half_opening]
+  state: weak
+- decision: wall thickness at base and lip
+  axes: [stone size, karat]
+  rows: [bezel_wall]
+  state: closed
+- decision: wall height over the girdle
+  axes: [crown height, stone size]
+  rows: [bezel_height, set_lean]
+  state: weak
+- decision: lip profile and taper
+  axes: [stone size]
+  rows: [bezel_lip_shape]
+  state: closed
+- decision: seat, ledge and hole inside
+  axes: [stone size and shape]
+  rows: [bezel_seat_and_ledge]
+  state: closed
+- decision: total head height
+  axes: [stone size]
+  rows: [bezel_total_height]
+  state: closed
+- decision: outside diameter and footprint
+  axes: [stone size]
+  rows: [bezel_outer_diameter]
+  state: closed
+- decision: outside taper to the foot
+  axes: [style]
+  rows: [bezel_outside_taper]
+  state: closed
+- decision: points and corners
+  axes: [stone shape]
+  rows: [bezel_on_pointed_stone]
+  state: weak
+- decision: cabochon and flat stones
+  axes: [stone height, stone size]
+  rows: [bezel_cabochon]
+  state: weak
+- decision: open or closed back
+  axes: [stone, piece type]
+  rows: [bezel_open_or_closed_back]
+  state: weak
+- decision: milgrain edge
+  axes: [wall width]
+  rows: [bezel_milgrain_edge]
+  state: closed
+- decision: joint to the band
+  axes: [band width, head height]
+  rows: [bezel_on_band_joint]
+  state: closed
+- decision: room for the setter and closing
+  axes: [stone size, shape]
+  rows: [bezel_closing_the_metal]
+  state: closed
+- decision: flush or gypsy seat
+  axes: [stone size, band thickness]
+  rows: [flush_stone_seat, flush_setting_metal]
+  state: closed
+- decision: wear
+  axes: [wear, stone hardness]
+  rows: [bezel_wear]
+  state: weak
+- decision: weight
+  axes: [stone size, metal]
+  rows: [bezel_head_weight]
+  state: closed
+- decision: resizing
+  axes: [finger size]
+  rows: [bezel_ring_resize]
+  state: weak
+- decision: scale and stone shape from the photo
+  axes:
+  - finger size
+  rows:
+  - photo_scale_and_stone_shape
+  state: weak
+- decision: finish and the metal it takes
+  axes:
+  - metal
+  rows:
+  - polishing_allowance
+  state: weak
+- decision: checks before the file leaves
+  axes:
+  - every
+  rows:
+  - file_checks_before_sending
+  state: weak
+- decision: band width and thickness
+  axes:
+  - metal
+  - finger size
+  rows:
+  - shank_thickness
+  - solitaire_shank_taper
+  state: closed
+- decision: which way a long stone lies, east-west
+  axes:
+  - stone shape
+  rows:
+  - solitaire_stone_direction
+  state: closed
+- decision: heavy look against strength
+  axes: [stone size]
+  rows: [mens_bezel_look]
+  state: weak
+- {decision: trade and rare builds of bezel, axes: [detail], rows: [pearl_glue_life], state: weak}
+- {decision: opal doublet setting, axes: [shared row], rows: [opal_doublet_setting], state: weak, only: [shank.channel]}

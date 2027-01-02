@@ -1,0 +1,2870 @@
+{
+"AG-01": {
+"sev": "P0",
+"slice": "01_agent",
+"commits": [
+"b7ea7b79d0d042f7df804a62c075964e3f069f18"
+],
+"code": [
+"b7ea7b79d0d042f7df804a62c075964e3f069f18"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_lighter_version_of_another_shape_is_not_delivered"
+]
+}
+},
+"CC-01": {
+"sev": "P0",
+"slice": "05_cad_core",
+"commits": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d",
+"a2aeb17863637bd27c83d2989fc3cfef2fd6ece3",
+"aa8872814a13003145c9722abf9a9eea5d06cb2d",
+"a7d77a51bd3a9d68eeec7efe2385529f38e96834",
+"4d395713a4ec20dcd20d4f97a1a38b2884aacec1",
+"6af4799937f0f2e1ee6efc6c82367d3196a83d38"
+],
+"code": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d",
+"a2aeb17863637bd27c83d2989fc3cfef2fd6ece3",
+"aa8872814a13003145c9722abf9a9eea5d06cb2d",
+"a7d77a51bd3a9d68eeec7efe2385529f38e96834",
+"4d395713a4ec20dcd20d4f97a1a38b2884aacec1",
+"6af4799937f0f2e1ee6efc6c82367d3196a83d38"
+],
+"tests": {
+"engine/cad/test_quality.py": [
+"test_beads_on_one_side_hold_nothing",
+"test_retention_is_counted_round_the_stone"
+],
+"engine/cad/test_shank_designs.py": [
+"test_a_row_junction_has_a_bead_on_each_side",
+"test_the_cluster_posts_stay_out_from_round_its_stones"
+],
+"engine/cad/test_band_field.py": [
+"test_no_stone_is_held_at_two_points_only"
+]
+},
+"tip": "ca8dff84aab3aa28d6d22949e2b71531f9ba8053"
+},
+"CS-01": {
+"sev": "P0",
+"slice": "04_castable",
+"commits": [
+"6a5c686b4d3b5c533ef005e9dc05530db038d447",
+"28087dc91a90ea97ef769c8503c27c9041fce1c7"
+],
+"code": [
+"6a5c686b4d3b5c533ef005e9dc05530db038d447",
+"28087dc91a90ea97ef769c8503c27c9041fce1c7"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_hung_piece_with_no_ordered_size_is_not_signed_off",
+"test_a_pendant_is_held_to_the_ordered_size_bail_or_not",
+"test_an_earring_pair_is_held_to_the_ordered_length",
+"test_separate_castings_that_nothing_joins_are_refused_for_every_kind",
+"test_the_two_of_a_pair_need_not_hold_each_other"
+]
+}
+},
+"CS-02": {
+"sev": "P0",
+"slice": "04_castable",
+"commits": [
+"4a13215708749d94436ba7239d8adf20dcff6975",
+"c174af4fdfcdebb6ea4191e37972d03a6916c876",
+"cddda4313cbeb59f293d336ad82905dc6c09a0bd",
+"d5a9067d5a0af2ee5220d21be1008b8f895771a5",
+"25eaeef9a253123cc2c3513c59ecd3dd5022109c",
+"4a15816477b93585f85921b0f860f11bcd977bfc",
+"ed245dc762c8c1f73f7170995be10798c0b06075",
+"0ea3d045afe469ff16e5c2cf63548a3cceb34353",
+"1874edcdcc21172f30b273b650ed360cde00dc18",
+"8e89bc2e9469ced71c78126d8d85a05a9bda73f1"
+],
+"code": [
+"4a13215708749d94436ba7239d8adf20dcff6975",
+"c174af4fdfcdebb6ea4191e37972d03a6916c876",
+"cddda4313cbeb59f293d336ad82905dc6c09a0bd",
+"25eaeef9a253123cc2c3513c59ecd3dd5022109c",
+"4a15816477b93585f85921b0f860f11bcd977bfc",
+"ed245dc762c8c1f73f7170995be10798c0b06075",
+"0ea3d045afe469ff16e5c2cf63548a3cceb34353",
+"1874edcdcc21172f30b273b650ed360cde00dc18",
+"8e89bc2e9469ced71c78126d8d85a05a9bda73f1"
+],
+"tests": {
+"engine/test_final_check.py": [],
+"engine/test_castability.py": [],
+"engine/bench/test_sign_off_complete.py": [
+"test_castability_is_judged_on_the_written_file_not_the_built_mesh"
+]
+},
+"tip": "82eca4f247ed74bb333bc3f8dc917344ebe67475"
+},
+"CS-03": {
+"sev": "P0",
+"slice": "04_castable",
+"commits": [
+"f6bab66cfbb0337270aedecae14df58e53a74e84",
+"70b237bd2a3432af74cf50920f843afebe448ca4",
+"ffcd6cf464289cf1714ab261aba2e5aad13e788d",
+"69cdbdb3e2ae48711afdaf5b1b242e8557ebcbb7"
+],
+"code": [
+"f6bab66cfbb0337270aedecae14df58e53a74e84",
+"70b237bd2a3432af74cf50920f843afebe448ca4",
+"ffcd6cf464289cf1714ab261aba2e5aad13e788d",
+"69cdbdb3e2ae48711afdaf5b1b242e8557ebcbb7"
+],
+"tests": {
+"engine/test_bench_stone_plan.py": [
+"test_a_red_stone_in_a_zirconia_order_is_said_to_be_planned_as_a_natural_ruby",
+"test_a_refusal_names_the_stone_the_distance_and_the_way",
+"test_a_set_after_stone_must_sit_on_its_seat",
+"test_a_stone_that_names_its_kind_keeps_it",
+"test_beads_over_the_girdle_are_the_burs_to_cut"
+],
+"engine/bench/test_in_solid.py": []
+}
+},
+"FF-01": {
+"sev": "P0",
+"slice": "06_cad_freeform",
+"commits": [
+"233e52548e41c82fb48e57b32a76964a48c30c5a",
+"63dff5b7e0d47115990714782edec24c76eec1f3"
+],
+"code": [
+"233e52548e41c82fb48e57b32a76964a48c30c5a",
+"63dff5b7e0d47115990714782edec24c76eec1f3"
+],
+"tests": {
+"engine/cad/test_freeform_piece.py": [
+"test_only_what_was_measured_is_claimed_as_built"
+],
+"engine/cad/test_pendant_build.py": [
+"test_a_figure_that_is_not_the_sketchs_shape_is_refused"
+]
+}
+},
+"FF-02": {
+"sev": "P0",
+"slice": "06_cad_freeform",
+"commits": [
+"e7fe20600b9da8f9d9c455f46f244865778622d4"
+],
+"code": [
+"e7fe20600b9da8f9d9c455f46f244865778622d4"
+],
+"tests": {
+"engine/cad/test_freeform_piece.py": [
+"test_a_non_ring_general_body_is_compared_with_its_placed_sketch",
+"test_whole_ring_with_a_stone"
+]
+}
+},
+"SP-01": {
+"sev": "P0",
+"slice": "08_seats_pave",
+"commits": [
+"a70a7a88602af9962e6d188b2502257b8284595d"
+],
+"code": [
+"a70a7a88602af9962e6d188b2502257b8284595d"
+],
+"tests": {
+"engine/test_inlays_claws.py": []
+}
+},
+"SP-02": {
+"sev": "P0",
+"slice": "08_seats_pave",
+"commits": [
+"9fa35d94c485d27bbffafe97abaab7339d152b20"
+],
+"code": [
+"9fa35d94c485d27bbffafe97abaab7339d152b20"
+],
+"tests": {
+"engine/test_pave_groups.py": [
+"test_field_says_it_is_set_after_casting"
+]
+}
+},
+"TD-01": {
+"sev": "P0",
+"slice": "12_tools_docs",
+"commits": [
+"d5a88bd845c63ad7ebf3240b18b72e0e8d53a257"
+],
+"code": [
+"d5a88bd845c63ad7ebf3240b18b72e0e8d53a257"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_a_yes_that_no_reader_wrote_is_not_judged",
+"test_mismatches_and_judgement"
+]
+}
+},
+"WN-01": {
+"sev": "P0",
+"slice": "07_cad_worn",
+"commits": [
+"6a5c686b4d3b5c533ef005e9dc05530db038d447",
+"28087dc91a90ea97ef769c8503c27c9041fce1c7",
+"f895263ec75bfec34175e6e18721c550715d132b"
+],
+"code": [
+"6a5c686b4d3b5c533ef005e9dc05530db038d447",
+"28087dc91a90ea97ef769c8503c27c9041fce1c7"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_hung_piece_with_no_ordered_size_is_not_signed_off",
+"test_a_pendant_is_held_to_the_ordered_size_bail_or_not",
+"test_an_earring_pair_is_held_to_the_ordered_length",
+"test_separate_castings_that_nothing_joins_are_refused_for_every_kind",
+"test_the_two_of_a_pair_need_not_hold_each_other"
+],
+"engine/bench/test_quick_check.py": []
+}
+},
+"AG-02": {
+"sev": "P1",
+"slice": "01_agent",
+"commits": [
+"8459a9eb9acb3752ca1623c86193d2f9af4b051c",
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9"
+],
+"code": [
+"8459a9eb9acb3752ca1623c86193d2f9af4b051c",
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9"
+],
+"tests": {
+"engine/test_jeweller.py": [],
+"engine/test_handed_over.py": [],
+"engine/test_jeweller_handover.py": [
+"test_a_ring_with_a_stone_is_handed_over_in_two_weights"
+]
+},
+"tip": "32021b09e6f56343285ed2009ea0499620b01ac5"
+},
+"AG-03": {
+"sev": "P1",
+"slice": "01_agent",
+"commits": [
+"8d04743e196824f98037ecf1bb3096d51143a6df"
+],
+"code": [
+"8d04743e196824f98037ecf1bb3096d51143a6df"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_photo_with_a_background_is_cut_out_once_for_agent_and_checker",
+"test_the_agent_stays_at_its_bench"
+],
+"engine/test_jeweller_handover.py": [
+"test_a_ring_with_a_stone_is_handed_over_in_two_weights"
+]
+}
+},
+"AG-04": {
+"sev": "P1",
+"slice": "01_agent",
+"commits": [
+"8408bcc69a997b0cb0c80e3d47b1b4dd55694859"
+],
+"code": [
+"8408bcc69a997b0cb0c80e3d47b1b4dd55694859"
+],
+"tests": {
+"engine/bench/test_brooch_signoff.py": [
+"test_a_brooch_too_heavy_for_cloth_fails",
+"test_a_brooch_without_its_catch_or_its_record_fails",
+"test_a_good_brooch_is_castable"
+]
+}
+},
+"AG-05": {
+"sev": "P1",
+"slice": "01_agent",
+"commits": [
+"7af3c064371c3fdfdace5a33475c47b35c076c63"
+],
+"code": [
+"7af3c064371c3fdfdace5a33475c47b35c076c63"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge",
+"test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once"
+]
+}
+},
+"BF-01": {
+"sev": "P1",
+"slice": "02_bench_form",
+"commits": [
+"0f7e38bff7bdb6d4dd295fdfc07a1eb1ca7c04c7",
+"606c164b7649c6d1f0d7a0eb939bc63485d32e73",
+"5c64ad32c0591d20d131b577e9250f27aacbe350",
+"ca5754b6955bbc42f83cb9b201c62f9e811c846f"
+],
+"code": [
+"0f7e38bff7bdb6d4dd295fdfc07a1eb1ca7c04c7",
+"ca5754b6955bbc42f83cb9b201c62f9e811c846f"
+],
+"tests": {
+"engine/bench/test_fit_photo.py": [
+"test_a_head_of_other_proportions_than_its_photo_is_refused"
+],
+"engine/bench/test_break_through.py": [
+"test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool"
+],
+"engine/bench/test_heads.py": [
+"test_a_bent_head_still_builds",
+"test_a_hidden_twin_takes_the_mirrored_move",
+"test_a_traced_line_that_no_species_reads_is_refused",
+"test_fit_finds_the_head_and_bends_to_a_moved_click",
+"test_wrong_input_names_what_is_wrong"
+]
+},
+"tip": "5c64ad32c0591d20d131b577e9250f27aacbe350"
+},
+"BF-03": {
+"sev": "P1",
+"slice": "02_bench_form",
+"commits": [
+"c825e12e14806de649df10809f0eed876b8aa406"
+],
+"code": [
+"c825e12e14806de649df10809f0eed876b8aa406"
+],
+"tests": {
+"engine/bench/test_warp.py": [
+"test_a_part_is_made_deeper_by_mm_and_stays_one_clean_body",
+"test_a_push_that_leaves_too_thin_a_wall_is_refused"
+]
+}
+},
+"BF-04": {
+"sev": "P1",
+"slice": "02_bench_form",
+"commits": [
+"712de8f191547febb652ace8e7a34f6cbee55cbc",
+"31da49d1352fcb7d9e367315043ff64449d0ec66",
+"b49be93beeae9fe3989386efb615e05e3afd47cc",
+"e422383538b9814a463031a621ebfa579776d92f"
+],
+"code": [
+"712de8f191547febb652ace8e7a34f6cbee55cbc",
+"31da49d1352fcb7d9e367315043ff64449d0ec66",
+"b49be93beeae9fe3989386efb615e05e3afd47cc",
+"e422383538b9814a463031a621ebfa579776d92f"
+],
+"tests": {
+"engine/bench/test_fit_photo.py": [
+"test_a_filled_hole_and_a_missing_middle_are_errors",
+"test_a_form_of_wrong_proportions_is_stretched_back",
+"test_a_view_the_outline_cannot_settle_is_refused_without_marks",
+"test_inner_landmarks_settle_which_side_is_seen",
+"test_the_camera_is_found_with_no_clicks",
+"test_the_right_form_passes_and_a_stretched_one_is_refused_in_mm"
+]
+}
+},
+"CC-02": {
+"sev": "P1",
+"slice": "05_cad_core",
+"commits": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d",
+"e1043372bf7860edf0b90914799fa53e8a98874b"
+],
+"code": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d"
+],
+"tests": {
+"engine/cad/test_quality.py": [
+"test_beads_on_one_side_hold_nothing",
+"test_retention_is_counted_round_the_stone"
+],
+"engine/cad/test_heads.py": [
+"test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre",
+"test_beads_hold_melee_and_large_stones",
+"test_claw_heads_meet_the_printer_detail_bar"
+]
+}
+},
+"CC-03": {
+"sev": "P1",
+"slice": "05_cad_core",
+"commits": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d",
+"9ceb08b4351b7ca584c20e838d8bce1befb4e404",
+"344a3468fcc7f8b13c8e8d167348ffcdd018f51b",
+"e1043372bf7860edf0b90914799fa53e8a98874b",
+"1ebd5e171e00fe255dee0bb32921b3ca2ebd7e8d",
+"a1b64c856c6154afb07c495f396f7248d1e1e32f"
+],
+"code": [
+"02fe897b7b5014fa2c3932f200b98a2b8d38047d",
+"9ceb08b4351b7ca584c20e838d8bce1befb4e404",
+"344a3468fcc7f8b13c8e8d167348ffcdd018f51b",
+"1ebd5e171e00fe255dee0bb32921b3ca2ebd7e8d"
+],
+"tests": {
+"engine/cad/test_quality.py": [
+"test_beads_on_one_side_hold_nothing",
+"test_retention_is_counted_round_the_stone"
+],
+"engine/cad/test_row_head.py": [
+"test_a_bar_past_the_finger_is_refused",
+"test_large_stones_held"
+],
+"engine/cad/test_heads.py": [
+"test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre",
+"test_beads_hold_melee_and_large_stones",
+"test_claw_heads_meet_the_printer_detail_bar"
+],
+"engine/cad/test_shank_designs.py": [
+"test_an_outer_claw_tapers_as_it_bends_over_the_girdle",
+"test_the_row_beads_are_round_in_close_up",
+"test_the_smoothed_fillet_has_no_pits",
+"test_the_star_row_stones_stand_one_pitch_apart"
+]
+}
+},
+"CC-04": {
+"sev": "P1",
+"slice": "05_cad_core",
+"commits": [
+"de02b72c3f13b491ef5fdf5d7157da4560139420",
+"6158204ba9f89b28e5908856434f206305a02438"
+],
+"code": [
+"de02b72c3f13b491ef5fdf5d7157da4560139420",
+"6158204ba9f89b28e5908856434f206305a02438"
+],
+"tests": {
+"engine/cad/test_heads.py": [
+"test_a_pave_field_one_stone_wide_is_built"
+],
+"engine/cad/test_pave_field.py": [
+"test_single_row_strips"
+]
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
+},
+"CC-05": {
+"sev": "P1",
+"slice": "05_cad_core",
+"commits": [
+"281871fbf49685a0296de2b2342ca19beb2aa2fd",
+"a3e902d7fcc7c041f525a711e30eb8e07f35eea7"
+],
+"code": [
+"281871fbf49685a0296de2b2342ca19beb2aa2fd",
+"a3e902d7fcc7c041f525a711e30eb8e07f35eea7"
+],
+"tests": {
+"engine/cad/test_row_head.py": [
+"test_the_agent_page",
+"test_the_agents_pages_run"
+]
+},
+"tip": "52558366844b4c4bc6640a869a6b266c9ff5faba"
+},
+"CC-06": {
+"sev": "P1",
+"slice": "05_cad_core",
+"commits": [
+"62c4eed538f6528093def561282bb28bb6e67fc9",
+"69cdbdb3e2ae48711afdaf5b1b242e8557ebcbb7"
+],
+"code": [
+"62c4eed538f6528093def561282bb28bb6e67fc9",
+"69cdbdb3e2ae48711afdaf5b1b242e8557ebcbb7"
+],
+"tests": {
+"engine/bench/test_in_solid.py": [
+"test_a_claim_for_something_the_reading_does_not_list_is_said",
+"test_a_signet_delivered_as_a_bare_band_is_refused_by_name",
+"test_an_engraving_and_a_hammered_skin_are_cuts_that_must_be_there",
+"test_enamel_and_a_bench_finish_must_be_declared",
+"test_every_copy_of_an_element_must_be_there",
+"test_openwork_must_be_pierced"
+],
+"engine/test_jeweller.py": [
+"test_a_forged_camera_never_leaves_the_sandbox",
+"test_an_element_the_finished_file_does_not_hold_refuses_the_piece"
+]
+}
+},
+"CS-04": {
+"sev": "P1",
+"slice": "04_castable",
+"commits": [
+"4e81bfc7389a42e2a3000379db4b0272b99a145f"
+],
+"code": [
+"4e81bfc7389a42e2a3000379db4b0272b99a145f"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed"
+],
+"engine/test_bench.py": [
+"test_a_pendant_that_hangs_askew_or_takes_no_chain_is_stopped",
+"test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one"
+]
+}
+},
+"CS-05": {
+"sev": "P1",
+"slice": "04_castable",
+"commits": [
+"3a65d07725f8d825aea9fb7f9f21065416d3202a"
+],
+"code": [
+"3a65d07725f8d825aea9fb7f9f21065416d3202a"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_wall_under_what_a_casting_service_takes_is_noted",
+"test_soft_gold_is_told_to_the_factory"
+]
+}
+},
+"CS-06": {
+"sev": "P1",
+"slice": "04_castable",
+"commits": [
+"23fbe16a87817ab259482729ff59c24b7ff3c68e"
+],
+"code": [
+"23fbe16a87817ab259482729ff59c24b7ff3c68e"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_slit_inside_one_casting_that_metal_would_fill_is_noted"
+]
+}
+},
+"CS-07": {
+"sev": "P1",
+"slice": "04_castable",
+"commits": [
+"875c508d7fdcfc7edc330ad33cd69a829505ff8d",
+"e1043372bf7860edf0b90914799fa53e8a98874b"
+],
+"code": [
+"875c508d7fdcfc7edc330ad33cd69a829505ff8d"
+],
+"tests": {
+"engine/cad/test_heads.py": [
+"test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre",
+"test_beads_hold_melee_and_large_stones",
+"test_claw_heads_meet_the_printer_detail_bar"
+]
+}
+},
+"CS-08": {
+"sev": "P1",
+"slice": "04_castable",
+"commits": [
+"234a118d43cfd51bf0bb6f438590c0babf250a69"
+],
+"code": [
+"234a118d43cfd51bf0bb6f438590c0babf250a69"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_the_alloy_filed_is_the_alloy_weighed"
+]
+}
+},
+"FF-03": {
+"sev": "P1",
+"slice": "06_cad_freeform",
+"commits": [
+"ba7e0c14b0ed3b8f04a95445c1e98bc0a40ebfd0",
+"31812e13c254095ce264ac8dedb06f111e5451e9"
+],
+"code": [
+"ba7e0c14b0ed3b8f04a95445c1e98bc0a40ebfd0",
+"31812e13c254095ce264ac8dedb06f111e5451e9"
+],
+"tests": {
+"engine/bench/test_general.py": [
+"test_a_closed_opening_is_named_and_a_kept_one_is_not",
+"test_a_pendant_comes_back_in_the_photos_pose_and_the_orders_size",
+"test_the_command_writes_no_stl_for_a_refused_build"
+]
+}
+},
+"FF-04": {
+"sev": "P1",
+"slice": "06_cad_freeform",
+"commits": [
+"0a2753bfe68884df9c1a0d2c09f26edae1e73921",
+"085dca021ab5c9ba33bb0321a771b81e35b4274f"
+],
+"code": [
+"0a2753bfe68884df9c1a0d2c09f26edae1e73921",
+"085dca021ab5c9ba33bb0321a771b81e35b4274f"
+],
+"tests": {
+"engine/cad/test_freeform_function.py": [
+"test_a_hollow_under_the_head_stays_open",
+"test_the_fill_does_not_reach_for_a_head_above_a_band_that_is_there",
+"test_the_fill_keeps_a_split_shank_open",
+"test_the_fill_under_an_overhanging_head_is_as_wide_as_the_hoop"
+]
+}
+},
+"FF-05": {
+"sev": "P1",
+"slice": "06_cad_freeform",
+"commits": [
+"db77920020f4d90688d80be6dc6cc9b0236b6842",
+"e090b5380c1e6e71f4ea561fb2cd4f349d8e28ce",
+"168eb8277999deee01d232d4d01802c9694dc3c1"
+],
+"code": [
+"db77920020f4d90688d80be6dc6cc9b0236b6842",
+"e090b5380c1e6e71f4ea561fb2cd4f349d8e28ce",
+"168eb8277999deee01d232d4d01802c9694dc3c1"
+],
+"tests": {
+"engine/cad/test_freeform.py": [
+"test_a_chain_stays_links",
+"test_a_sketch_that_would_be_thickened_away_is_refused_with_where_and_how_much",
+"test_a_wire_lattice_keeps_its_openings"
+],
+"engine/cad/test_freeform_function.py": [
+"test_a_round_wire_shank_that_meets_the_floor_is_not_squared"
+],
+"engine/cad/test_freeform_walls.py": [
+"test_a_kept_hole_is_not_plugged_by_the_film_across_it"
+]
+}
+},
+"FF-06": {
+"sev": "P1",
+"slice": "06_cad_freeform",
+"commits": [
+"97731a89da83a1828f481c682601b942860c84a0",
+"46f54efb44c15726b1da34f495cd77c826068c5e",
+"8e1577817595bb71c504def5ca7ddfdde1e47a9f",
+"f7bc8793d185f5d0d84ff2588d38a9f8995217d4"
+],
+"code": [
+"97731a89da83a1828f481c682601b942860c84a0",
+"46f54efb44c15726b1da34f495cd77c826068c5e",
+"8e1577817595bb71c504def5ca7ddfdde1e47a9f",
+"f7bc8793d185f5d0d84ff2588d38a9f8995217d4"
+],
+"tests": {
+"engine/cad/test_freeform.py": [
+"test_a_dense_seamed_sketch_is_read_light_and_stays_closed"
+]
+}
+},
+"FF-07": {
+"sev": "P1",
+"slice": "06_cad_freeform",
+"commits": [
+"ba7e0c14b0ed3b8f04a95445c1e98bc0a40ebfd0",
+"75017db265ea1befa61588f1ba1d5ead9253122e",
+"e714d25bf3894763f382f6b92499fd27647e635e",
+"d7b2af0f47471b9c12fe3520e429e175fc922c15",
+"2de2ee816f438b467d71dbf047e683af5f4e4893"
+],
+"code": [
+"ba7e0c14b0ed3b8f04a95445c1e98bc0a40ebfd0",
+"75017db265ea1befa61588f1ba1d5ead9253122e",
+"e714d25bf3894763f382f6b92499fd27647e635e",
+"d7b2af0f47471b9c12fe3520e429e175fc922c15",
+"2de2ee816f438b467d71dbf047e683af5f4e4893"
+],
+"tests": {
+"engine/bench/test_general.py": [
+"test_a_form_it_would_ruin_is_refused",
+"test_surface_the_form_never_had_is_refused_with_its_area_and_place",
+"test_the_body_comes_out_posed_and_sized"
+],
+"engine/bench/test_fit_photo.py": [
+"test_a_form_that_is_not_the_photos_shape_gets_no_camera"
+]
+}
+},
+"JB-01": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"code": [
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"tests": {
+"engine/test_handed_over.py": []
+}
+},
+"JB-02": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9",
+"ea125ad2727823a1aca83bcb60e61d64e3be590f",
+"8e44891c4b84d046b31bdf9433f6c20aaba4d83a"
+],
+"code": [
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9",
+"ea125ad2727823a1aca83bcb60e61d64e3be590f",
+"8e44891c4b84d046b31bdf9433f6c20aaba4d83a"
+],
+"tests": {
+"engine/test_handed_over.py": [],
+"engine/test_jeweller.py": [
+"test_a_hand_over_owes_both_weights_and_signs_for_every_file",
+"test_a_lighter_version_of_another_shape_is_not_delivered",
+"test_the_checker_rebuilds_and_measures_for_itself",
+"test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn"
+],
+"engine/test_jeweller_play.py": [
+"test_a_session_builds_hands_over_and_gets_the_same_folder"
+]
+}
+},
+"JB-03": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"8124df01d7377531339a313192b01464573c2c56"
+],
+"code": [
+"8124df01d7377531339a313192b01464573c2c56"
+],
+"tests": {
+"engine/test_handed_over.py": []
+},
+"tip": "ea125ad2727823a1aca83bcb60e61d64e3be590f"
+},
+"JB-04": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"8097d829e0773205ed9251a56115c39e77c31c65",
+"165abd2867d50ef8d7f5226e13dcb083bcf65937",
+"a3a00358ff517cabb59316049bde4ac58513832a",
+"d026f5eb8622a4ed065e026b628f41cfbc07007e"
+],
+"code": [
+"8097d829e0773205ed9251a56115c39e77c31c65",
+"165abd2867d50ef8d7f5226e13dcb083bcf65937",
+"d026f5eb8622a4ed065e026b628f41cfbc07007e"
+],
+"tests": {
+"engine/test_handed_over.py": []
+}
+},
+"JB-05": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"3607f6d0dbf0efd05d06b54bb4e5495f39086363",
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2",
+"57adf9ad23a9f568e4605c1081b61ba4a3f69ae9",
+"e49f8a2132e0f818b9b76e487bdf71ffbeb4b290"
+],
+"code": [
+"3607f6d0dbf0efd05d06b54bb4e5495f39086363",
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2",
+"e49f8a2132e0f818b9b76e487bdf71ffbeb4b290"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_model_that_keeps_talking_is_stopped_at_the_time_limit"
+],
+"engine/test_handed_over.py": [
+"test_a_mistyped_setting_is_not_taken_for_off"
+]
+},
+"tip": "130e2fe36ad113eb5f41676ff65e9aebfd7e1b85"
+},
+"JB-06": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"f1d06baf065e728cf187790c1523213c93fb9207"
+],
+"code": [
+"f1d06baf065e728cf187790c1523213c93fb9207"
+],
+"tests": {
+"engine/test_handed_over.py": []
+}
+},
+"JB-07": {
+"sev": "P1",
+"slice": "09_job",
+"commits": [
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"code": [
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"tests": {
+"engine/test_handed_over.py": [
+"test_a_mistyped_setting_is_not_taken_for_off"
+]
+}
+},
+"PC-01": {
+"sev": "P1",
+"slice": "14_pieces",
+"commits": [
+"ae756441cc5084cebe5be47566600ea0abd93a25"
+],
+"code": [
+"ae756441cc5084cebe5be47566600ea0abd93a25"
+],
+"tests": {
+"tools/test_sign_record.py": [
+"test_any_other_second_parameter_is_refused_before_anything_is_built",
+"test_every_hand_built_piece_keeps_the_contract"
+]
+}
+},
+"PC-02": {
+"sev": "P1",
+"slice": "14_pieces",
+"commits": [
+"514b3a8b9bc21925df6792b3384ec0cbbf63647c"
+],
+"code": [
+"514b3a8b9bc21925df6792b3384ec0cbbf63647c"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_mismatches_and_judgement"
+],
+"tools/test_sign_record.py": [
+"test_a_verdict_with_no_known_shape_is_kept_but_not_tied",
+"test_the_verdict_is_bound_to_the_shape_not_to_the_scripts"
+]
+}
+},
+"PC-03": {
+"sev": "P1",
+"slice": "14_pieces",
+"commits": [
+"2b1c3cfe0ec33b492ff76eb63524a339f7e325e7"
+],
+"code": [
+"2b1c3cfe0ec33b492ff76eb63524a339f7e325e7"
+],
+"tests": {
+"engine/test_bench_finished.py": [
+"test_a_pair_is_done_only_with_both_sides",
+"test_a_verdict_is_counted_only_for_the_shape_it_was_given_for",
+"test_the_museum_pieces_are_in_the_table",
+"test_the_public_table_is_read_from_the_records",
+"test_the_score_of_the_hard_set_comes_from_the_blocks"
+]
+}
+},
+"PC-04": {
+"sev": "P1",
+"slice": "14_pieces",
+"commits": [
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"code": [
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_a_verdict_read_on_painted_pictures_is_no_yes"
+]
+}
+},
+"PC-05": {
+"sev": "P1",
+"slice": "14_pieces",
+"commits": [
+"ecc25373e8b2d68e14b398aae56fbb5694a691b7",
+"d209809ffcd84be5459cdbd3583f3685cbbc9ee3",
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"code": [
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_a_verdict_read_on_painted_pictures_is_no_yes"
+]
+}
+},
+"PS-01": {
+"sev": "P1",
+"slice": "03_bench_photo_stones",
+"commits": [
+"f7eab5e4e42f37e7aceb32588da3968ee5800060"
+],
+"code": [
+"f7eab5e4e42f37e7aceb32588da3968ee5800060"
+],
+"tests": {
+"engine/bench/test_pave.py": [
+"test_a_clicked_stone_moved_past_what_it_gives_is_a_problem"
+]
+}
+},
+"PS-02": {
+"sev": "P1",
+"slice": "03_bench_photo_stones",
+"commits": [
+"f7eab5e4e42f37e7aceb32588da3968ee5800060"
+],
+"code": [
+"f7eab5e4e42f37e7aceb32588da3968ee5800060"
+],
+"tests": {
+"engine/bench/test_pave.py": [
+"test_a_clicked_stone_left_out_is_a_problem"
+]
+}
+},
+"PS-03": {
+"sev": "P1",
+"slice": "03_bench_photo_stones",
+"commits": [
+"96b504d239c66817ae0426336d4c4a383821f9ec",
+"eeecbe2f996229ac6515ee0e6ff246037b5a226d",
+"55283e151ab68f680ab21a8d58b2d26bfdcb9313",
+"b1e479413765760fb1e765680f09cf73b5ecec4f",
+"ffd6d4e9fd9ca2015fe50ab46518ecde807f86ac"
+],
+"code": [
+"96b504d239c66817ae0426336d4c4a383821f9ec",
+"eeecbe2f996229ac6515ee0e6ff246037b5a226d",
+"55283e151ab68f680ab21a8d58b2d26bfdcb9313",
+"b1e479413765760fb1e765680f09cf73b5ecec4f",
+"ffd6d4e9fd9ca2015fe50ab46518ecde807f86ac"
+],
+"tests": {
+"engine/bench/test_flat_camera.py": [],
+"engine/bench/test_link_cameras.py": []
+}
+},
+"RJ-01": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"e49f8a2132e0f818b9b76e487bdf71ffbeb4b290",
+"73c8b356f2e7cad58e895f29aa946dd6b9f878af",
+"ee4e3910706acbf6069677e4e58ce8cc01d17a84"
+],
+"code": [
+"e49f8a2132e0f818b9b76e487bdf71ffbeb4b290",
+"73c8b356f2e7cad58e895f29aa946dd6b9f878af"
+],
+"tests": {
+"engine/test_handed_over.py": [],
+"engine/test_render.py": [],
+"engine/test_render_schedule.py": [
+"test_the_catalogue_has_one_large_hero"
+],
+"engine/test_render_inlays.py": []
+}
+},
+"RJ-02": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"eda616c23a1893d510affd366cfa1ad35b05a3f8",
+"9867613934c0bfc7b3621b7cbb689e55ac415929",
+"f451df5ed65ac0703f03495b75f564b08498ed29"
+],
+"code": [
+"eda616c23a1893d510affd366cfa1ad35b05a3f8",
+"9867613934c0bfc7b3621b7cbb689e55ac415929",
+"f451df5ed65ac0703f03495b75f564b08498ed29"
+],
+"tests": {
+"engine/test_render_inlays.py": [
+"test_an_inlay_has_the_colour_of_its_material",
+"test_the_3dm_gives_back_its_inlays",
+"test_the_inlays_stay_with_a_deferred_render"
+],
+"engine/bench/test_judging.py": [
+"test_the_pictures_are_drawn_from_the_written_file"
+],
+"engine/test_job.py": []
+}
+},
+"RJ-03": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"a6d9169b10349fc46a0b56e5cecac4eaf1abf535",
+"aeda194cdd4ee8bbce5e593f0625ea63f8cdcaf6"
+],
+"code": [
+"a6d9169b10349fc46a0b56e5cecac4eaf1abf535",
+"aeda194cdd4ee8bbce5e593f0625ea63f8cdcaf6"
+],
+"tests": {
+"engine/test_card_design_match.py": [
+"test_a_named_fault_fails_the_job",
+"test_a_reader_that_refuses_stops_delivery",
+"test_two_readers_of_the_card_pass_the_delivered_pictures"
+]
+}
+},
+"RJ-04": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"64a8bad72ff080b82af836720bea6a210118c17e",
+"e8334cb055343af202899427fac88ea7c92e23f7",
+"1730e8779e2c8a9e74d77749069e2725362ae594"
+],
+"code": [
+"64a8bad72ff080b82af836720bea6a210118c17e",
+"1730e8779e2c8a9e74d77749069e2725362ae594"
+],
+"tests": {
+"engine/bench/test_judge_cases.py": [
+"test_a_fault_that_has_nothing_to_act_on_is_refused",
+"test_a_plated_area_whose_element_is_cut_away_goes_with_it",
+"test_every_front_fault_shows_from_the_photo_camera_and_the_back_one_does_not",
+"test_the_cases_are_named_and_packed_so_that_nothing_tells_the_answer"
+],
+"engine/bench/test_judging.py": [
+"test_a_worst_thing_that_no_element_carries_refuses_the_reading"
+]
+}
+},
+"RJ-05": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"bb006135fe228306e2fbae713ff8c17d601bcd5d"
+],
+"code": [
+"bb006135fe228306e2fbae713ff8c17d601bcd5d"
+],
+"tests": {
+"engine/test_reader_wire.py": [
+"test_not_known_reads_back_as_none",
+"test_reader_schema_is_within_the_documented_limits"
+]
+}
+},
+"RJ-06": {
+"sev": "P1",
+"slice": "10_read_judge_render",
+"commits": [
+"72f3b1f14674ab837c17b95369ae69e094a9133c",
+"260eac3c13e3325c3edf5d78585a3f45ac0879fc",
+"2bb5d5fc1c005394af4d98b36cd70fb61aa8ac46"
+],
+"code": [
+"72f3b1f14674ab837c17b95369ae69e094a9133c",
+"260eac3c13e3325c3edf5d78585a3f45ac0879fc",
+"2bb5d5fc1c005394af4d98b36cd70fb61aa8ac46"
+],
+"tests": {
+"engine/cad/test_compare.py": [
+"test_the_judge_is_told_which_tiles_are_the_photo"
+],
+"engine/test_model_answer.py": [
+"test_a_cut_off_answer_is_asked_for_again_with_more_room",
+"test_a_refusal_is_not_asked_again",
+"test_two_unusable_answers_are_one_typed_error"
+]
+},
+"tip": "7dd1ab0e7d154495e7fec6a43631b9ecc4f6c726"
+},
+"SF-01": {
+"sev": "P1",
+"slice": "11_surface",
+"commits": [
+"4383e73ffd9679fb69341e455dc9739d8fb931d4"
+],
+"code": [
+"4383e73ffd9679fb69341e455dc9739d8fb931d4"
+],
+"tests": {
+"engine/test_bench_words.py": [
+"test_a_word_that_is_not_the_built_one_is_named",
+"test_engraved_word_reads_back_from_the_plate",
+"test_metal_that_cannot_hold_the_word_is_refused",
+"test_raised_word_reads_back_from_a_ring"
+]
+}
+},
+"SF-02": {
+"sev": "P1",
+"slice": "11_surface",
+"commits": [
+"f0609aa4ec3518528ef199d8fbbbc3ecc98ada7c",
+"8127d3bb8680a27b4fd0ca11bbe83a3e533d92b2",
+"130618bea96a6bf9618b02dfff7b5fc2020fcbde",
+"fa781fbe3aaf6ab59bd7795b815bbccb75391830",
+"98494387471f78ffc18aa0afb0974aa50ba220ca"
+],
+"code": [
+"f0609aa4ec3518528ef199d8fbbbc3ecc98ada7c",
+"8127d3bb8680a27b4fd0ca11bbe83a3e533d92b2",
+"130618bea96a6bf9618b02dfff7b5fc2020fcbde",
+"fa781fbe3aaf6ab59bd7795b815bbccb75391830",
+"98494387471f78ffc18aa0afb0974aa50ba220ca"
+],
+"tests": {
+"engine/bench/test_detail.py": [
+"test_a_busy_surface_is_read_in_seconds",
+"test_a_coarse_photo_says_what_it_cannot_resolve_and_builds_none_of_it",
+"test_a_filled_motif_comes_back_as_its_outline",
+"test_a_letter_with_an_opening_keeps_it",
+"test_a_line_under_the_casting_floor_is_hand_engraving_and_is_not_built",
+"test_a_milgrain_row_gives_pitch_and_count",
+"test_a_reading_is_saved_and_loaded_for_build_py",
+"test_a_soft_line_on_uneven_metal_is_traced_smooth",
+"test_bare_gold_gives_no_line",
+"test_blotches_are_not_offered_for_building",
+"test_blotches_give_no_shape_to_build",
+"test_crossing_hatch_lines_come_back_whole",
+"test_lines_are_traced_in_mm_from_a_band",
+"test_lines_are_traced_in_mm_from_a_slanted_flat_face",
+"test_the_strokes_build_a_closed_relief"
+]
+},
+"tip": "5415f9e2c5a259ba3652e2d675833d1a33969769"
+},
+"SF-03": {
+"sev": "P1",
+"slice": "11_surface",
+"commits": [
+"82a10b99194a82a2cce5a9ea6fb4a3494573d721"
+],
+"code": [
+"82a10b99194a82a2cce5a9ea6fb4a3494573d721"
+],
+"tests": {
+"engine/test_fine_detail.py": []
+}
+},
+"SP-03": {
+"sev": "P1",
+"slice": "08_seats_pave",
+"commits": [
+"523f5ba1b6561b6163a0c086dd9e4bb55b476718"
+],
+"code": [
+"523f5ba1b6561b6163a0c086dd9e4bb55b476718"
+],
+"tests": {
+"engine/test_surface_pave.py": []
+}
+},
+"SP-04": {
+"sev": "P1",
+"slice": "08_seats_pave",
+"commits": [
+"743a2e3a33bcf1d9f9a338dff157a6c283d446d8"
+],
+"code": [
+"743a2e3a33bcf1d9f9a338dff157a6c283d446d8"
+],
+"tests": {
+"engine/test_pave_groups.py": [
+"test_count_refit_never_moves_a_stone_against_the_count"
+]
+}
+},
+"SP-05": {
+"sev": "P1",
+"slice": "08_seats_pave",
+"commits": [
+"5bd0ac05ad69aa0ed2abe6f74ddb9675819098e3",
+"08460fe643f8695a8ea90d9ae4b8b13e7175122c",
+"81e6599d1b0389c03a15b946a8b9d0a895d22782",
+"c0437bd1054234bfbcbb51c43c3917a189001833",
+"791521e8d3702d1a15c24d1d11c7cff610b390f4",
+"072b2b390d98bc94662cfe9894a02fa3f635b350"
+],
+"code": [
+"5bd0ac05ad69aa0ed2abe6f74ddb9675819098e3",
+"81e6599d1b0389c03a15b946a8b9d0a895d22782"
+],
+"tests": {
+"engine/test_parts.py": [
+"test_drop_stones_sit_in_their_seats"
+],
+"engine/test_seat_fit.py": [
+"test_every_exported_cut_has_a_seat_that_takes_it"
+],
+"engine/test_lattice.py": [],
+"engine/test_wedge_cut.py": [
+"test_seat_takes_the_stone"
+],
+"engine/test_single_seats.py": [
+"test_a_seat_faces_the_way_the_stone_does",
+"test_every_cut_gets_a_seat"
+],
+"engine/test_job.py": []
+}
+},
+"TD-02": {
+"sev": "P1",
+"slice": "12_tools_docs",
+"commits": [
+"8c17eb0d2e5d25a9e90e318742208eaa6b0ac111"
+],
+"code": [
+"8c17eb0d2e5d25a9e90e318742208eaa6b0ac111"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_a_piece_above_5_g_needs_its_second_weight"
+]
+}
+},
+"TD-03": {
+"sev": "P1",
+"slice": "12_tools_docs",
+"commits": [
+"9362f757a370430551dc9791f5309dbcfb8e1434"
+],
+"code": [
+"9362f757a370430551dc9791f5309dbcfb8e1434"
+],
+"tests": {
+"tools/test_proof_score.py": []
+}
+},
+"TD-04": {
+"sev": "P1",
+"slice": "12_tools_docs",
+"commits": [
+"b7e9cce8c57ecb1599ecf1fe5ac63b3c0106c59d"
+],
+"code": [
+"b7e9cce8c57ecb1599ecf1fe5ac63b3c0106c59d"
+],
+"tests": {
+"tools/test_bench_exam.py": []
+}
+},
+"TD-06": {
+"sev": "P1",
+"slice": "12_tools_docs",
+"commits": [
+"e4066aa43c6006b1b04e9be6c27bbf9a7c3f0a7b",
+"089ec67450ae3e0d7b33839c656eba414e863605"
+],
+"code": [
+"e4066aa43c6006b1b04e9be6c27bbf9a7c3f0a7b",
+"089ec67450ae3e0d7b33839c656eba414e863605"
+],
+"tests": {
+"engine/test_jeweller_play.py": [
+"test_a_refused_photo_leaves_a_job_that_can_be_counted",
+"test_a_start_names_its_photo_and_its_clock_cannot_be_reset"
+],
+"tools/test_proof_jobs.py": []
+}
+},
+"TD-08": {
+"sev": "P1",
+"slice": "12_tools_docs",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"WB-01": {
+"sev": "P1",
+"slice": "13_web",
+"commits": [
+"5fa1d1cfa116c38b28637906561d7c49403c2c34"
+],
+"code": [],
+"tests": {
+"engine/test_agent_shapes.py": []
+}
+},
+"WB-02": {
+"sev": "P1",
+"slice": "13_web",
+"commits": [
+"6b886b9b8d0bdbfadc1bb1e13e147387a5ffc03d",
+"41ba737a54a7a9584f2a5eac423866bc283e4fa7"
+],
+"code": [
+"6b886b9b8d0bdbfadc1bb1e13e147387a5ffc03d",
+"41ba737a54a7a9584f2a5eac423866bc283e4fa7"
+],
+"tests": {}
+},
+"WB-03": {
+"sev": "P1",
+"slice": "13_web",
+"commits": [
+"ac0138844801b2933a9507ee1c83f4a7048bc0c2",
+"81a4d715b1a3fb65de666b587e8a49b6809ae63a"
+],
+"code": [
+"ac0138844801b2933a9507ee1c83f4a7048bc0c2",
+"81a4d715b1a3fb65de666b587e8a49b6809ae63a"
+],
+"tests": {}
+},
+"WB-04": {
+"sev": "P1",
+"slice": "13_web",
+"commits": [
+"703d6a6ee3bbce9393b1e39e016b4dca981b8238",
+"4cd2dc0d1f2f5f98887cf94ecbbb7e4a926ebb72",
+"1d3f578ac05e9cd7009061b75bf447caf354ad1b",
+"52267643a62ba19ff1abe6d72ffc9ab7d0f7d322"
+],
+"code": [
+"703d6a6ee3bbce9393b1e39e016b4dca981b8238",
+"1d3f578ac05e9cd7009061b75bf447caf354ad1b"
+],
+"tests": {},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
+},
+"WN-02": {
+"sev": "P1",
+"slice": "07_cad_worn",
+"commits": [
+"e9b76fa7fb0fb8352fa4cb44ef7c60eb321396f8",
+"b70cb523aa6b0c1f1f16f519d139d48b55962203",
+"f793b8fc3a67128823b888df2bf2376f54bdbb33",
+"303cacfd25325234c8eed5cee936778ad001fb22",
+"9f7b38e0fc8f52b6abc7b49bb13e5e0d2693e268",
+"544912cc412cc26c63f3529c5de8f2e1fc0a42c5",
+"74eacac095ed917282c3c9f20d11489765ee8625"
+],
+"code": [
+"e9b76fa7fb0fb8352fa4cb44ef7c60eb321396f8",
+"b70cb523aa6b0c1f1f16f519d139d48b55962203",
+"f793b8fc3a67128823b888df2bf2376f54bdbb33",
+"303cacfd25325234c8eed5cee936778ad001fb22",
+"74eacac095ed917282c3c9f20d11489765ee8625"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_length_is_measured_on_the_assembly_not_taken_from_the_script"
+],
+"engine/bench/test_sign_off_written.py": [
+"test_a_chain_is_measured_from_the_written_file_and_a_short_one_fails",
+"test_a_chain_laid_straight_is_measured_end_to_end_with_its_play_and_clasp",
+"test_a_ring_ordered_as_a_chain_is_refused_by_name"
+],
+"engine/cad/test_bracelet_chain.py": [],
+"tools/test_bench_exam.py": [
+"test_mismatches_and_judgement"
+]
+},
+"tip": "1a3852151d98a664ba5bad30e989c1ebf7f5085b"
+},
+"WN-03": {
+"sev": "P1",
+"slice": "07_cad_worn",
+"commits": [
+"9de7322ea31f78deb43888bd5a92e6989103fec3",
+"4c982eeaa4d5597e03959ea881473943b20240e6"
+],
+"code": [
+"9de7322ea31f78deb43888bd5a92e6989103fec3",
+"4c982eeaa4d5597e03959ea881473943b20240e6"
+],
+"tests": {
+"engine/cad/test_bracelet_line.py": [],
+"engine/cad/test_bracelet_chain.py": []
+}
+},
+"WN-04": {
+"sev": "P1",
+"slice": "07_cad_worn",
+"commits": [
+"a1193aacc865f780f5e406d43de1fe220b7660a8",
+"af802c4f37a217b4b957adab9d9aee0ef92d6427",
+"8408bcc69a997b0cb0c80e3d47b1b4dd55694859"
+],
+"code": [
+"a1193aacc865f780f5e406d43de1fe220b7660a8",
+"af802c4f37a217b4b957adab9d9aee0ef92d6427",
+"8408bcc69a997b0cb0c80e3d47b1b4dd55694859"
+],
+"tests": {
+"engine/test_bench_brief.py": [
+"test_a_brooch_is_its_own_kind_of_order"
+],
+"engine/bench/test_pin_catch.py": [
+"test_a_plain_record_is_enough_to_check_the_finished_casting",
+"test_the_record_check_fails_each_way_of_being_wrong"
+],
+"engine/bench/test_brooch_signoff.py": [
+"test_a_brooch_too_heavy_for_cloth_fails",
+"test_a_brooch_without_its_catch_or_its_record_fails",
+"test_a_good_brooch_is_castable"
+]
+}
+},
+"WN-05": {
+"sev": "P1",
+"slice": "07_cad_worn",
+"commits": [
+"3db9a6f447eca2b63544e15c357f206d0761ab14",
+"94e0d79066f675cc7d438e101132963e941c740a",
+"4594185c338b0d216c79e5f66dba4cb0918829c7"
+],
+"code": [
+"3db9a6f447eca2b63544e15c357f206d0761ab14",
+"94e0d79066f675cc7d438e101132963e941c740a",
+"4594185c338b0d216c79e5f66dba4cb0918829c7"
+],
+"tests": {
+"engine/cad/test_pendant_types.py": [],
+"engine/cad/test_locket.py": [
+"test_a_locket_opens_shuts_and_has_room_inside",
+"test_a_locket_that_does_not_work_is_named",
+"test_both_halves_are_castable",
+"test_the_file_for_the_caster_lays_the_lid_clear_of_the_case",
+"test_the_job_pictures_and_judges_the_locket_shut"
+]
+}
+},
+"WN-06": {
+"sev": "P1",
+"slice": "07_cad_worn",
+"commits": [
+"a9d91178d5f34a085130c25f08e6c2db43a97593"
+],
+"code": [
+"a9d91178d5f34a085130c25f08e6c2db43a97593"
+],
+"tests": {
+"engine/cad/test_earrings.py": [
+"test_the_hoop_catch_survives_finishing"
+]
+}
+},
+"AG-06": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"a6a901f7d724bc235436d4bebd4c6a26cef1a38f"
+],
+"code": [
+"a6a901f7d724bc235436d4bebd4c6a26cef1a38f"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on"
+]
+}
+},
+"AG-07": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"19706c8c978c67453ab85e5a8010ef283499c7fd"
+],
+"code": [
+"19706c8c978c67453ab85e5a8010ef283499c7fd"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own"
+]
+}
+},
+"AG-08": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"3204093b45823b3e9bd2925e22ab5167023d8371"
+],
+"code": [
+"3204093b45823b3e9bd2925e22ab5167023d8371"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn"
+]
+}
+},
+"AG-09": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"66cfa292517287bbd7f919ca3b903fe30d6d8f35"
+],
+"code": [
+"66cfa292517287bbd7f919ca3b903fe30d6d8f35"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script"
+]
+}
+},
+"AG-10": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"15d25c4ddf51e2ebde97be726421e44e885e601f"
+],
+"code": [
+"15d25c4ddf51e2ebde97be726421e44e885e601f"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_the_handbook_is_whole_and_steady"
+]
+}
+},
+"AG-12": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"AG-13": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"5267decef36899a08427463b50ef4a61bc72ce33"
+],
+"code": [
+"5267decef36899a08427463b50ef4a61bc72ce33"
+],
+"tests": {}
+},
+"AG-14": {
+"sev": "P2",
+"slice": "01_agent",
+"commits": [
+"0b2246051c33afed7fa58e3e4a32eec545cfcd3b"
+],
+"code": [
+"0b2246051c33afed7fa58e3e4a32eec545cfcd3b"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job"
+]
+}
+},
+"BF-02": {
+"sev": "P2",
+"slice": "02_bench_form",
+"commits": [
+"301793f228c015cda487d694e0b56466efc37017"
+],
+"code": [
+"301793f228c015cda487d694e0b56466efc37017"
+],
+"tests": {
+"engine/bench/test_heads.py": [
+"test_a_traced_line_that_no_species_reads_is_refused"
+]
+}
+},
+"BF-05": {
+"sev": "P2",
+"slice": "02_bench_form",
+"commits": [
+"0b2b894185e0bfa63f77079240040d40a9de83a2"
+],
+"code": [
+"0b2b894185e0bfa63f77079240040d40a9de83a2"
+],
+"tests": {
+"engine/test_bench_form.py": [
+"test_a_one_sided_cloud_is_refused_in_mm"
+]
+}
+},
+"BF-06": {
+"sev": "P2",
+"slice": "02_bench_form",
+"commits": [
+"52980bee77380ee106194a83eae6c591688c654c"
+],
+"code": [
+"52980bee77380ee106194a83eae6c591688c654c"
+],
+"tests": {
+"engine/test_bench_heightmap.py": [
+"test_every_pale_scale_of_a_photo_is_one_form_and_dark_ground_is_none",
+"test_the_same_scales_on_a_photo_of_any_size"
+]
+}
+},
+"BF-07": {
+"sev": "P2",
+"slice": "02_bench_form",
+"commits": [
+"bd058ae8a9cc9684f7419a9e65e0ccdc70d6334d",
+"ca5754b6955bbc42f83cb9b201c62f9e811c846f",
+"5c64ad32c0591d20d131b577e9250f27aacbe350",
+"42bbd37a090eac122b02b1152608b0bf786dd0b3"
+],
+"code": [
+"bd058ae8a9cc9684f7419a9e65e0ccdc70d6334d",
+"ca5754b6955bbc42f83cb9b201c62f9e811c846f"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [],
+"engine/bench/test_break_through.py": [
+"test_a_photo_that_cannot_be_used_fails_the_piece_and_names_the_tool"
+],
+"engine/bench/test_fit_photo.py": [
+"test_a_head_of_other_proportions_than_its_photo_is_refused"
+],
+"engine/bench/test_heads.py": [
+"test_a_bent_head_still_builds",
+"test_a_hidden_twin_takes_the_mirrored_move",
+"test_a_traced_line_that_no_species_reads_is_refused",
+"test_fit_finds_the_head_and_bends_to_a_moved_click",
+"test_wrong_input_names_what_is_wrong"
+],
+"tools/test_proof_score.py": []
+},
+"tip": "b23c626a753b6ef7a89a8b69ca615a25b8e12806"
+},
+"BF-08": {
+"sev": "P2",
+"slice": "02_bench_form",
+"commits": [
+"701877d44fafa17f8a12ca9e8bb6f4448fd76287",
+"606c164b7649c6d1f0d7a0eb939bc63485d32e73"
+],
+"code": [
+"701877d44fafa17f8a12ca9e8bb6f4448fd76287"
+],
+"tests": {
+"engine/test_bench_cluster.py": [
+"test_a_flat_flower_of_eight_off_any_finger_is_fitted"
+]
+}
+},
+"CC-07": {
+"sev": "P2",
+"slice": "05_cad_core",
+"commits": [
+"519c9421803820e282ca86273293cf9712d68cba",
+"580b0d19fa33d675a45e873f18612ba74aaca1cc"
+],
+"code": [
+"519c9421803820e282ca86273293cf9712d68cba",
+"580b0d19fa33d675a45e873f18612ba74aaca1cc"
+],
+"tests": {
+"engine/cad/test_row_head.py": [
+"test_stepped_down_stones_are_said",
+"test_too_large_for_the_count"
+],
+"engine/cad/test_heads.py": [
+"test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count",
+"test_sizes_that_cannot_be_made_are_refused"
+]
+},
+"tip": "95abc5a66a6f69a4178152879a3e6de63a7d3d91"
+},
+"CC-08": {
+"sev": "P2",
+"slice": "05_cad_core",
+"commits": [
+"c85a7427e9b4e1032fc40285425f7c18289a90d6",
+"0c831ba1698dc089eea9bbae7ac7c4f0e24ff57b",
+"820a9b35a1c5aa4b8951ee16f8da927a5f0d2491",
+"2830d1e3aff69d6719002cc7418eb44a0d41d2ae",
+"6ecc2dfc536b2809325e1b954a6e705bd30f312a"
+],
+"code": [
+"c85a7427e9b4e1032fc40285425f7c18289a90d6",
+"0c831ba1698dc089eea9bbae7ac7c4f0e24ff57b",
+"820a9b35a1c5aa4b8951ee16f8da927a5f0d2491",
+"2830d1e3aff69d6719002cc7418eb44a0d41d2ae",
+"6ecc2dfc536b2809325e1b954a6e705bd30f312a"
+],
+"tests": {
+"engine/cad/test_heads.py": [],
+"engine/cad/test_pave_field.py": [
+"test_face_budget",
+"test_printer_detail_at_every_size",
+"test_rim_rails"
+]
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
+},
+"CC-09": {
+"sev": "P2",
+"slice": "05_cad_core",
+"commits": [
+"286e7d929d9655349072840dc07433115e1c29d7",
+"580b0d19fa33d675a45e873f18612ba74aaca1cc"
+],
+"code": [
+"286e7d929d9655349072840dc07433115e1c29d7",
+"580b0d19fa33d675a45e873f18612ba74aaca1cc"
+],
+"tests": {
+"engine/cad/test_heads.py": [
+"test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count",
+"test_sizes_that_cannot_be_made_are_refused"
+],
+"engine/cad/test_row_head.py": [
+"test_stepped_down_stones_are_said"
+],
+"engine/cad/test_pave_field.py": [
+"test_no_flat_plate_for_a_curved_one",
+"test_sizes_that_cannot_be_made"
+]
+},
+"tip": "6dac7e8dc3cf344d4028cd7461f5579f802725ee"
+},
+"CC-10": {
+"sev": "P2",
+"slice": "05_cad_core",
+"commits": [
+"e1043372bf7860edf0b90914799fa53e8a98874b"
+],
+"code": [],
+"tests": {
+"engine/cad/test_heads.py": [
+"test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre",
+"test_beads_hold_melee_and_large_stones",
+"test_claw_heads_meet_the_printer_detail_bar"
+]
+}
+},
+"CC-11": {
+"sev": "P2",
+"slice": "05_cad_core",
+"commits": [
+"a5cd2742bd4fe00e7627b8d31ba5cca7580a5bd1",
+"58c12e4351d48e4993b39374a9ca6420c828b7d6"
+],
+"code": [
+"a5cd2742bd4fe00e7627b8d31ba5cca7580a5bd1"
+],
+"tests": {
+"engine/cad/test_reading_heads.py": [
+"test_old_path_heads_are_marked",
+"test_the_toi_et_moi_page"
+]
+},
+"tip": "52558366844b4c4bc6640a869a6b266c9ff5faba"
+},
+"CS-09": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"73b5cc8de79d5c411836d70f9b9e5edf4a32edca"
+],
+"code": [
+"73b5cc8de79d5c411836d70f9b9e5edf4a32edca"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_the_weight_the_files_state_is_checked_against_the_stl"
+]
+}
+},
+"CS-10": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"959ba1bf0762a438e4fa51f8d3073a5ffdcd3beb"
+],
+"code": [
+"959ba1bf0762a438e4fa51f8d3073a5ffdcd3beb"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_gold_nobody_makes_is_refused_when_the_order_is_taken"
+]
+}
+},
+"CS-11": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"3a65d07725f8d825aea9fb7f9f21065416d3202a"
+],
+"code": [
+"3a65d07725f8d825aea9fb7f9f21065416d3202a"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_wall_under_what_a_casting_service_takes_is_noted",
+"test_soft_gold_is_told_to_the_factory"
+]
+}
+},
+"CS-12": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"abcf389388d914e6d2933a33d975041ef1db4384",
+"4a15816477b93585f85921b0f860f11bcd977bfc"
+],
+"code": [
+"abcf389388d914e6d2933a33d975041ef1db4384",
+"4a15816477b93585f85921b0f860f11bcd977bfc"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_castability_is_judged_on_the_written_file_not_the_built_mesh",
+"test_what_the_export_changed_is_what_gets_graded"
+]
+},
+"tip": "ed245dc762c8c1f73f7170995be10798c0b06075"
+},
+"CS-13": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"99f515de8bfde3e890d3fe6e77bedfe04e45c262"
+],
+"code": [
+"99f515de8bfde3e890d3fe6e77bedfe04e45c262"
+],
+"tests": {
+"engine/bench/test_sign_off_complete.py": [
+"test_a_flat_thin_sheet_is_not_called_lumpy"
+]
+}
+},
+"CS-14": {
+"sev": "P2",
+"slice": "04_castable",
+"commits": [
+"647d0594150b174f336fa91570ee24db04de4b2f",
+"36734efacd14b3de5c983430853cdecb716920e0"
+],
+"code": [
+"647d0594150b174f336fa91570ee24db04de4b2f",
+"36734efacd14b3de5c983430853cdecb716920e0"
+],
+"tests": {
+"engine/test_final_check.py": [],
+"engine/test_lighten.py": [
+"test_engine_vents_are_2mm_or_the_back_is_open",
+"test_the_back_is_opened_first_and_vents_only_where_it_cannot_be"
+]
+}
+},
+"FF-08": {
+"sev": "P2",
+"slice": "06_cad_freeform",
+"commits": [
+"e28423d901fcf169643104205728af4da1a1a16b"
+],
+"code": [
+"e28423d901fcf169643104205728af4da1a1a16b"
+],
+"tests": {
+"engine/cad/test_freeform_piece.py": [
+"test_the_order_reaches_the_general_body"
+]
+}
+},
+"FF-09": {
+"sev": "P2",
+"slice": "06_cad_freeform",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"FF-10": {
+"sev": "P2",
+"slice": "06_cad_freeform",
+"commits": [
+"1ddb47d9839c6fd905bfcf13a35c59772cf6096b"
+],
+"code": [
+"1ddb47d9839c6fd905bfcf13a35c59772cf6096b"
+],
+"tests": {
+"tools/test_freeform_bench.py": [
+"test_a_file_the_blemish_gate_refuses_is_not_ok",
+"test_fetch_uses_the_rest_api"
+]
+}
+},
+"JB-08": {
+"sev": "P2",
+"slice": "09_job",
+"commits": [
+"22ed9132a2f4b915accb4b081393f33b3b6fc08a",
+"d4e396ac511d10466e5acb9bd585873a9e2491ff",
+"055c625a6dad04ae4b58f4d8dd81a0d6c5f12e85"
+],
+"code": [
+"22ed9132a2f4b915accb4b081393f33b3b6fc08a",
+"d4e396ac511d10466e5acb9bd585873a9e2491ff",
+"055c625a6dad04ae4b58f4d8dd81a0d6c5f12e85"
+],
+"tests": {
+"engine/test_contract.py": [],
+"engine/test_handed_over.py": []
+},
+"tip": "30a450f43edd4bbbbd4f8bb793025175246feadd"
+},
+"JB-09": {
+"sev": "P2",
+"slice": "09_job",
+"commits": [
+"6cd6e67cd8bfb0724161b72d6a28f211cc7bd6b5"
+],
+"code": [
+"6cd6e67cd8bfb0724161b72d6a28f211cc7bd6b5"
+],
+"tests": {
+"engine/test_handed_over.py": []
+}
+},
+"JB-10": {
+"sev": "P2",
+"slice": "09_job",
+"commits": [
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9",
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"code": [
+"bc3b11a911d8a428882316ec7b36f4afc3cb06f9",
+"969e8e72a565cf2af367fbf41ac21f6cfdcfb7b2"
+],
+"tests": {
+"engine/test_handed_over.py": [
+"test_a_mistyped_setting_is_not_taken_for_off"
+]
+}
+},
+"JB-11": {
+"sev": "P2",
+"slice": "09_job",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"PC-06": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"edcd0f711bbdb8e6e317f75487db2d950273bc6b",
+"7ee890d449174c2c2654079b07ec911b272bdf43"
+],
+"code": [
+"edcd0f711bbdb8e6e317f75487db2d950273bc6b",
+"7ee890d449174c2c2654079b07ec911b272bdf43"
+],
+"tests": {
+"engine/bench/test_solids.py": [
+"test_a_bar_is_a_closed_round_along_its_line",
+"test_a_ring_of_wire_stands_on_its_axis",
+"test_a_round_is_fine_enough_for_the_gate_and_no_finer",
+"test_no_piece_writes_the_plain_union_again",
+"test_the_engines_loft_sweep_and_round_ring_are_found_here"
+]
+}
+},
+"PC-07": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"f069e7b8515b09d865d2c1742aea7c13f8576579",
+"cda2c27f61a14e44c7e0ce43e9129c44d5f82a69"
+],
+"code": [
+"f069e7b8515b09d865d2c1742aea7c13f8576579"
+],
+"tests": {
+"engine/bench/test_solids.py": [
+"test_a_boolean_sliver_is_dropped",
+"test_a_loose_part_is_not_a_crumb",
+"test_a_sealed_hollow_is_not_filled_in_silence",
+"test_nothing_is_no_body"
+]
+}
+},
+"PC-08": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"bb737fb04cb1c12753ea0644a3064dc8dad4d570"
+],
+"code": [
+"bb737fb04cb1c12753ea0644a3064dc8dad4d570"
+],
+"tests": {
+"engine/test_wires_example.py": []
+}
+},
+"PC-09": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"475e95cd4ada6f0977cbf10429c2a201c1d8ec6b",
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"code": [
+"475e95cd4ada6f0977cbf10429c2a201c1d8ec6b",
+"f24d4f8003791ce78eda76bc329acc0f0cb8ea01"
+],
+"tests": {
+"tools/test_bench_exam.py": [
+"test_a_verdict_read_on_painted_pictures_is_no_yes"
+]
+}
+},
+"PC-10": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"12e69c6b88370f3b54709dbef9339a17806d6368",
+"684803110106f185693397f7fc8158a007e1b3f7",
+"ef801ce36354ed5e236a8a4d182dd346cd8d718d"
+],
+"code": [
+"12e69c6b88370f3b54709dbef9339a17806d6368",
+"684803110106f185693397f7fc8158a007e1b3f7",
+"ef801ce36354ed5e236a8a4d182dd346cd8d718d"
+],
+"tests": {
+"engine/test_detail_metrics.py": []
+}
+},
+"PC-11": {
+"sev": "P2",
+"slice": "14_pieces",
+"commits": [
+"32de41264d7b7ddc7ef9beb0b1159b9f3fd7a93c"
+],
+"code": [
+"32de41264d7b7ddc7ef9beb0b1159b9f3fd7a93c"
+],
+"tests": {
+"engine/bench/test_check_cache.py": [
+"test_keys_are_exact"
+]
+}
+},
+"PS-04": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"96b504d239c66817ae0426336d4c4a383821f9ec"
+],
+"code": [
+"96b504d239c66817ae0426336d4c4a383821f9ec"
+],
+"tests": {
+"engine/bench/test_flat_camera.py": []
+}
+},
+"PS-05": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"fee240f61a38f1107a8b10d7eb32d4ce59789a5a"
+],
+"code": [
+"fee240f61a38f1107a8b10d7eb32d4ce59789a5a"
+],
+"tests": {
+"engine/bench/test_stones_on_photo.py": [
+"test_rows_with_bare_gold_round_them"
+]
+}
+},
+"PS-06": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"951f1cc2b6cdaa62118d5a2c174d9334fede6445"
+],
+"code": [
+"951f1cc2b6cdaa62118d5a2c174d9334fede6445"
+],
+"tests": {
+"engine/bench/test_pave.py": [
+"test_a_seen_size_far_outside_the_fields_sizes_is_refused"
+]
+}
+},
+"PS-07": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"c34ccbe6361c2c0352bbb3647ed859e79945e8e1",
+"31d8944077a1a7fa39fc92ee5f813064f7cfe42b",
+"5a60ebc59ce920b41c0edbcbb49cc90e8a248434"
+],
+"code": [
+"31d8944077a1a7fa39fc92ee5f813064f7cfe42b"
+],
+"tests": {
+"engine/bench/test_pave.py": [
+"test_every_stone_the_photo_does_not_show_is_named"
+]
+}
+},
+"PS-08": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"56ab8de1556781d8a661f11e11845e17d5f72231",
+"b88338f7efebf21081d3b283922943a75917303d",
+"eb0c2b649d3d2a31752f48a62557144f32ea4404"
+],
+"code": [
+"56ab8de1556781d8a661f11e11845e17d5f72231",
+"eb0c2b649d3d2a31752f48a62557144f32ea4404"
+],
+"tests": {
+"engine/bench/test_start.py": [
+"test_stones_marked_by_hand_are_taken_as_marked"
+],
+"engine/bench/test_stones_on_photo.py": [
+"test_stones_marked_by_hand_are_stones_like_any_other"
+],
+"engine/bench/test_sign_off_complete.py": []
+},
+"tip": "4b43519925c58e92683c7a87abeb4809cfcf293b"
+},
+"PS-09": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"e24accbb81e45db2303cbfa557fbead8bae39a3a"
+],
+"code": [
+"e24accbb81e45db2303cbfa557fbead8bae39a3a"
+],
+"tests": {
+"engine/bench/test_camera.py": [
+"test_a_camera_that_does_not_fit_the_outline_is_refused"
+]
+}
+},
+"PS-10": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"40df6ee843281714e77b7f4355a94b64e57846ed"
+],
+"code": [],
+"tests": {
+"engine/bench/test_pave.py": []
+}
+},
+"PS-11": {
+"sev": "P2",
+"slice": "03_bench_photo_stones",
+"commits": [
+"f9de1300f275bb3d934117ef55c264115f3579bb"
+],
+"code": [],
+"tests": {}
+},
+"RJ-07": {
+"sev": "P2",
+"slice": "10_read_judge_render",
+"commits": [
+"ec73ce5bf971d8d205f85db8732f37701f41a70c",
+"89e483cb5367d40c7d55e3afdb5f1b9989af097f",
+"5a347344321b439c9f6ba782b33d1a8183c4c5e4",
+"4d4efd79db41038573e1ffb237473cabe4c96be5"
+],
+"code": [
+"ec73ce5bf971d8d205f85db8732f37701f41a70c",
+"5a347344321b439c9f6ba782b33d1a8183c4c5e4",
+"4d4efd79db41038573e1ffb237473cabe4c96be5"
+],
+"tests": {
+"engine/bench/test_judging.py": [
+"test_a_main_element_nobody_could_see_is_no_yes",
+"test_a_reading_with_fewer_elements_than_the_card_asks_is_no_yes",
+"test_minor_faults_add_up_and_an_extra_part_is_one",
+"test_the_rule_on_real_answers",
+"test_the_same_answer_twice_is_one_reader",
+"test_the_verdict_is_recorded_in_the_sign_off_and_a_wrong_count_is_refused"
+],
+"engine/test_bench_finished.py": [],
+"engine/test_jeweller.py": [
+"test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job",
+"test_the_records_name_the_models_that_answered_not_the_one_asked",
+"test_the_rule_says_yes_or_no_and_two_readings_settle_it"
+],
+"tools/test_proof_score.py": [],
+"tools/test_bench_exam.py": [
+"test_a_recorded_yes_is_counted_again_by_the_rule_of_today"
+]
+}
+},
+"RJ-08": {
+"sev": "P2",
+"slice": "10_read_judge_render",
+"commits": [
+"9629c188c1c3d30a10c2be9335304cd41e5340ed",
+"a383e6eac728fbcd2c35bf3a7915d22377e9087a"
+],
+"code": [
+"9629c188c1c3d30a10c2be9335304cd41e5340ed",
+"a383e6eac728fbcd2c35bf3a7915d22377e9087a"
+],
+"tests": {
+"engine/test_render_check.py": [
+"test_a_mostly_black_ring_blocks",
+"test_a_stone_that_lost_its_look_blocks",
+"test_stones_painted_over_block_the_view",
+"test_the_view_verdict_looks_at_each_stone"
+]
+},
+"tip": "4e8ee0febf81ce8c8251b95f868e82517019fae7"
+},
+"RJ-09": {
+"sev": "P2",
+"slice": "10_read_judge_render",
+"commits": [
+"91fb4d84cc882689d92d2504102b72dbb6230e7c",
+"c7be95363fdda8c3b40aeaaa9288c245a85ec605",
+"35f063e4f68b58d61ae7e7257eac05ea88c7d47b"
+],
+"code": [
+"91fb4d84cc882689d92d2504102b72dbb6230e7c",
+"35f063e4f68b58d61ae7e7257eac05ea88c7d47b"
+],
+"tests": {
+"engine/test_upright.py": [
+"test_a_sheet_script_shows_it_upright",
+"test_every_way_in_sees_it_upright",
+"test_no_module_opens_a_photo_unturned"
+],
+"engine/test_job.py": []
+}
+},
+"RJ-10": {
+"sev": "P2",
+"slice": "10_read_judge_render",
+"commits": [
+"fd5843e0d180c4c9b47205fd00cd4d863af3ec56"
+],
+"code": [
+"fd5843e0d180c4c9b47205fd00cd4d863af3ec56"
+],
+"tests": {
+"engine/test_render_judge.py": [
+"test_recorded_calibration",
+"test_recorded_calibration_needs_its_record"
+],
+"engine/test_render_library.py": [],
+"tools/test_ci_shards.py": [
+"test_every_test_that_looks_for_blender_gets_it"
+]
+}
+},
+"SF-04": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"8882769f438881fae5e5b37950326dfc44ba9306"
+],
+"code": [
+"8882769f438881fae5e5b37950326dfc44ba9306"
+],
+"tests": {
+"engine/test_fine_detail.py": [],
+"engine/test_texture_geometry.py": []
+}
+},
+"SF-05": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"c8a126623830854882f8ec14308a37961f950258"
+],
+"code": [
+"c8a126623830854882f8ec14308a37961f950258"
+],
+"tests": {
+"engine/test_texture.py": []
+}
+},
+"SF-06": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"ad198fed53c902a6d7b7ed621700715b7629c644"
+],
+"code": [
+"ad198fed53c902a6d7b7ed621700715b7629c644"
+],
+"tests": {
+"engine/test_bench_relief.py": [
+"test_a_sunk_level_deeper_than_the_metal_is_not_grown_out_of_the_back"
+]
+}
+},
+"SF-07": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"0e405cfa6bb2308e6c4a73009457ce63e56dca60"
+],
+"code": [
+"0e405cfa6bb2308e6c4a73009457ce63e56dca60"
+],
+"tests": {
+"engine/test_bench_relief.py": [
+"test_building_a_relief_says_what_may_not_cast"
+]
+}
+},
+"SF-08": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"dd669b1cc1a177e7fd43bb750ace7eee4b02a987"
+],
+"code": [
+"dd669b1cc1a177e7fd43bb750ace7eee4b02a987"
+],
+"tests": {
+"engine/test_bench_chase.py": [
+"test_a_coloured_stone_on_white_metal_is_not_metal",
+"test_a_groove_is_found_in_every_metal_colour"
+]
+}
+},
+"SF-09": {
+"sev": "P2",
+"slice": "11_surface",
+"commits": [
+"6be500174b81dec7cc1fde51f59eeefea1e82f03"
+],
+"code": [
+"6be500174b81dec7cc1fde51f59eeefea1e82f03"
+],
+"tests": {
+"engine/test_fine_detail.py": [
+"test_what_the_reading_does_not_list_stays"
+]
+}
+},
+"SP-06": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"12c539e22dfe8bfd2d8cb85ced32ccc0f32fc617"
+],
+"code": [
+"12c539e22dfe8bfd2d8cb85ced32ccc0f32fc617"
+],
+"tests": {
+"engine/test_inlays_claws.py": []
+}
+},
+"SP-07": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"08460fe643f8695a8ea90d9ae4b8b13e7175122c"
+],
+"code": [],
+"tests": {
+"engine/test_lattice.py": [],
+"engine/test_wedge_cut.py": [
+"test_seat_takes_the_stone"
+]
+}
+},
+"SP-08": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"139b9d9241344c4a21c611b4a6b2a26c0dbe78dc"
+],
+"code": [
+"139b9d9241344c4a21c611b4a6b2a26c0dbe78dc"
+],
+"tests": {
+"engine/test_surface_pave.py": []
+}
+},
+"SP-09": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"01d808c136192d940142446c9effc5b5777fd2e3",
+"8a8e8fb47167d2e61f01a5a8e3ebeeade753c605",
+"911a3b6d5783a86b17eddb4621de4895ab5b9f8b",
+"d48b622e0727608cf700b869404152d41259aa38",
+"63a1f61558bdd9b4c961909c6ef6752e41f5f657"
+],
+"code": [
+"01d808c136192d940142446c9effc5b5777fd2e3",
+"8a8e8fb47167d2e61f01a5a8e3ebeeade753c605",
+"911a3b6d5783a86b17eddb4621de4895ab5b9f8b",
+"d48b622e0727608cf700b869404152d41259aa38",
+"63a1f61558bdd9b4c961909c6ef6752e41f5f657"
+],
+"tests": {
+"engine/test_pave_groups.py": [
+"test_a_third_bead_on_the_line_of_two_does_not_hold",
+"test_job_pave_passes_the_agents_gate"
+]
+},
+"tip": "18205cb8ef2eea68d714a0272ebf779a4f837baa"
+},
+"SP-10": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"cd9c6fa95970181c4182f7e94a3b047e88a6d033",
+"f4ccaa07cc958a58ebef4d3260383fb4c6a0f2e1",
+"6b1e9a94ed7197c7f1d46a291723084eb826d263"
+],
+"code": [
+"cd9c6fa95970181c4182f7e94a3b047e88a6d033"
+],
+"tests": {
+"engine/test_petals.py": []
+},
+"tip": "6d3c5880d58c5b7f5dbbc6c7b205b3229d9cb986"
+},
+"SP-11": {
+"sev": "P2",
+"slice": "08_seats_pave",
+"commits": [
+"000b054efa369dcf55e21221afb7bc4c7aa9c8b3"
+],
+"code": [
+"000b054efa369dcf55e21221afb7bc4c7aa9c8b3"
+],
+"tests": {
+"engine/test_pave_args.py": [
+"test_a_failed_bore_search_is_not_swallowed"
+]
+}
+},
+"TD-05": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [
+"207f70bdc071914b78c9631c852e32b953d56a6b"
+],
+"code": [
+"207f70bdc071914b78c9631c852e32b953d56a6b"
+],
+"tests": {
+"tools/test_bench_exam.py": []
+}
+},
+"TD-07": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [
+"a6677c53716648dea4ee4cbdd48a0ec688a6d7b4"
+],
+"code": [
+"a6677c53716648dea4ee4cbdd48a0ec688a6d7b4"
+],
+"tests": {
+"tools/test_photo_bank.py": [],
+"tools/test_proof_score.py": []
+}
+},
+"TD-09": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"TD-10": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [
+"ab10d6dcfe9a407f0a7f3d213f178f4d464a7890"
+],
+"code": [],
+"tests": {}
+},
+"TD-12": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [
+"1d29c2bcdfffb092fe6b0384cb05b59ead023bc2",
+"064bc4f21a3bafddd5eff7b099b68be2e89c5424"
+],
+"code": [
+"1d29c2bcdfffb092fe6b0384cb05b59ead023bc2"
+],
+"tests": {
+"tools/test_knowledge_agrees.py": [
+"test_one_pave_gap"
+]
+}
+},
+"TD-14": {
+"sev": "P2",
+"slice": "12_tools_docs",
+"commits": [
+"dba7cf0fea58cba1e09ae518336830b901fb791c",
+"8a710e13b88de1b335cb346f7a00186fdda5a73d"
+],
+"code": [
+"dba7cf0fea58cba1e09ae518336830b901fb791c"
+],
+"tests": {
+"tools/test_knowledge_agrees.py": [
+"test_a_shank_the_engine_builds_is_not_missing"
+],
+"engine/test_synth.py": []
+}
+},
+"WB-05": {
+"sev": "P2",
+"slice": "13_web",
+"commits": [
+"1f8b3e3721406c047a53deae8f773344d8a5f9d9"
+],
+"code": [
+"1f8b3e3721406c047a53deae8f773344d8a5f9d9"
+],
+"tests": {}
+},
+"WB-06": {
+"sev": "P2",
+"slice": "13_web",
+"commits": [
+"62a9b208dd82ed2bdb30b16114b0ac1614b4dae0"
+],
+"code": [
+"62a9b208dd82ed2bdb30b16114b0ac1614b4dae0"
+],
+"tests": {}
+},
+"WB-07": {
+"sev": "P2",
+"slice": "13_web",
+"commits": [
+"5fa1d1cfa116c38b28637906561d7c49403c2c34"
+],
+"code": [],
+"tests": {
+"engine/test_agent_shapes.py": []
+}
+},
+"WB-08": {
+"sev": "P2",
+"slice": "13_web",
+"commits": [
+"868c80a94876227fba7ed65e62e023d0a2402ad7"
+],
+"code": [
+"868c80a94876227fba7ed65e62e023d0a2402ad7"
+],
+"tests": {}
+},
+"WB-09": {
+"sev": "P2",
+"slice": "13_web",
+"commits": [
+"6c3b9993e36cfa213ab1322abe18a17b99d9e26a",
+"cdaea5bcddbb79eb31ae9bd7d09c59aee6f37cf9",
+"a8df198096afc596d754dd297adbdaee6429ffc0"
+],
+"code": [
+"6c3b9993e36cfa213ab1322abe18a17b99d9e26a",
+"cdaea5bcddbb79eb31ae9bd7d09c59aee6f37cf9",
+"a8df198096afc596d754dd297adbdaee6429ffc0"
+],
+"tests": {}
+},
+"WN-07": {
+"sev": "P2",
+"slice": "07_cad_worn",
+"commits": [
+"1ce5d27d0666c1e9cd402aea7d19b6b512b9eb7e"
+],
+"code": [
+"1ce5d27d0666c1e9cd402aea7d19b6b512b9eb7e"
+],
+"tests": {
+"engine/test_bench_brief.py": [
+"test_the_clasp_page_runs_and_reaches_the_agent"
+]
+}
+},
+"WN-08": {
+"sev": "P2",
+"slice": "07_cad_worn",
+"commits": [
+"1ce5d27d0666c1e9cd402aea7d19b6b512b9eb7e"
+],
+"code": [
+"1ce5d27d0666c1e9cd402aea7d19b6b512b9eb7e"
+],
+"tests": {
+"engine/test_bench_brief.py": [
+"test_the_clasp_page_runs_and_reaches_the_agent"
+]
+}
+},
+"AG-11": {
+"sev": "P3",
+"slice": "01_agent",
+"commits": [
+"c5f196ddf13a4be25b5a8dd00aa3792c93cd3653"
+],
+"code": [
+"c5f196ddf13a4be25b5a8dd00aa3792c93cd3653"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_the_command_line_hides_a_finished_design_from_its_own_job"
+]
+}
+},
+"AG-15": {
+"sev": "P3",
+"slice": "01_agent",
+"commits": [
+"249864786d9c2e1c3923a94c68be7fe8e5f08118",
+"5267decef36899a08427463b50ef4a61bc72ce33"
+],
+"code": [
+"249864786d9c2e1c3923a94c68be7fe8e5f08118",
+"5267decef36899a08427463b50ef4a61bc72ce33"
+],
+"tests": {
+"engine/test_jeweller.py": [
+"test_a_resumed_talk_keeps_the_pages_and_tools_it_began_with",
+"test_the_records_name_the_models_that_answered_not_the_one_asked"
+]
+}
+},
+"CS-15": {
+"sev": "P3",
+"slice": "04_castable",
+"commits": [
+"d3324b9874ca44cce835094a7e9949da57782d0a",
+"46ce760b9e3d790338a53535d98557c6b9d33251",
+"3f887627e19d849ce62dd7bc4fcd4938f264a592"
+],
+"code": [
+"d3324b9874ca44cce835094a7e9949da57782d0a",
+"46ce760b9e3d790338a53535d98557c6b9d33251"
+],
+"tests": {
+"tools/test_knowledge_all.py": []
+}
+},
+"CS-16": {
+"sev": "P3",
+"slice": "04_castable",
+"commits": [
+"a7967a99ff8b7751ce8a313fa8ababf9767ea7a3"
+],
+"code": [
+"a7967a99ff8b7751ce8a313fa8ababf9767ea7a3"
+],
+"tests": {
+"engine/test_export.py": []
+}
+},
+"FF-11": {
+"sev": "P3",
+"slice": "06_cad_freeform",
+"commits": [
+"b4fd7b3e3a3ba9d60c96cc7820e03aab5d10e2b6",
+"9777a7ca60462b6e59c6d6fe297cbae7cba8ce7a"
+],
+"code": [
+"b4fd7b3e3a3ba9d60c96cc7820e03aab5d10e2b6",
+"9777a7ca60462b6e59c6d6fe297cbae7cba8ce7a"
+],
+"tests": {
+"engine/cad/test_shanks.py": [],
+"engine/cad/test_no_silent.py": [
+"test_a_clamped_engraving_says_what_it_cut",
+"test_a_cuff_opens_at_the_head_by_what_was_asked",
+"test_a_shank_that_cannot_be_built_as_asked_says_why",
+"test_an_open_milgrain_run_is_one_piece"
+]
+},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
+},
+"FF-12": {
+"sev": "P3",
+"slice": "06_cad_freeform",
+"commits": [
+"b4fd7b3e3a3ba9d60c96cc7820e03aab5d10e2b6",
+"3122011939202d500243eb2d8fdfcafcf1526168"
+],
+"code": [
+"b4fd7b3e3a3ba9d60c96cc7820e03aab5d10e2b6",
+"3122011939202d500243eb2d8fdfcafcf1526168"
+],
+"tests": {
+"engine/cad/test_ornaments.py": [],
+"engine/cad/test_no_silent.py": [
+"test_a_clamped_engraving_says_what_it_cut",
+"test_a_cuff_opens_at_the_head_by_what_was_asked",
+"test_a_shank_that_cannot_be_built_as_asked_says_why",
+"test_an_open_milgrain_run_is_one_piece"
+]
+},
+"tip": "29fa7176c7f01de118b248d2dc16707e30b022f4"
+},
+"PC-12": {
+"sev": "P3",
+"slice": "14_pieces",
+"commits": [
+"d5612006a6e3bc64e4fdcd81c87921d3f6c77972"
+],
+"code": [
+"d5612006a6e3bc64e4fdcd81c87921d3f6c77972"
+],
+"tests": {
+"tools/test_sign_record.py": [
+"test_a_card_verdict_carries_the_round_it_judged",
+"test_each_sign_off_is_stamped_with_its_round_and_minutes",
+"test_minutes_run_from_the_first_sign_off"
+]
+}
+},
+"PC-13": {
+"sev": "P3",
+"slice": "14_pieces",
+"commits": [
+"d397094822ccd9cace52a1acc9f5ede7f26093ec"
+],
+"code": [],
+"tests": {}
+},
+"RJ-11": {
+"sev": "P3",
+"slice": "10_read_judge_render",
+"commits": [
+"80646b5d22de1163d96e9b75b2560f8333ca5453"
+],
+"code": [
+"80646b5d22de1163d96e9b75b2560f8333ca5453"
+],
+"tests": {
+"tools/test_render_setup.py": [
+"test_setup_runs_twice"
+]
+}
+},
+"SF-10": {
+"sev": "P3",
+"slice": "11_surface",
+"commits": [
+"949a98322805c2266f16717a2b06538548006950",
+"f85452a1fb136f24ada8222aa71e2e1dedff078c"
+],
+"code": [],
+"tests": {
+"engine/test_finish.py": [],
+"engine/test_detail_reading.py": []
+}
+},
+"TD-11": {
+"sev": "P3",
+"slice": "12_tools_docs",
+"commits": [
+"dbc60e950f5f11ede3850f5d3a1186b749211886"
+],
+"code": [],
+"tests": {}
+},
+"TD-13": {
+"sev": "P3",
+"slice": "12_tools_docs",
+"commits": [
+"3e4fd6b18b22182e1a0fd90cdaa558d2b4df4f0e",
+"c109972561decdea9e41abe28670c515f05f49d1"
+],
+"code": [],
+"tests": {
+"tools/test_knowledge_agrees.py": [
+"test_claw_text_says_the_table"
+]
+}
+},
+"TD-15": {
+"sev": "P3",
+"slice": "12_tools_docs",
+"commits": [
+"d67078ac96923613f5904921f02e2bc791063c49"
+],
+"code": [
+"d67078ac96923613f5904921f02e2bc791063c49"
+],
+"tests": {
+"tools/test_knowledge_agrees.py": [
+"test_every_named_module_exists"
+]
+}
+},
+"TD-16": {
+"sev": "P3",
+"slice": "12_tools_docs",
+"commits": [],
+"code": [],
+"tests": {}
+},
+"WB-10": {
+"sev": "P3",
+"slice": "13_web",
+"commits": [
+"744e341b89282d37f30d170a0810ab33061a0b4b"
+],
+"code": [
+"744e341b89282d37f30d170a0810ab33061a0b4b"
+],
+"tests": {}
+},
+"WB-11": {
+"sev": "P3",
+"slice": "13_web",
+"commits": [
+"6a2dfa8afe0a1d8ef5ac91f58142400b6ba1f544"
+],
+"code": [
+"6a2dfa8afe0a1d8ef5ac91f58142400b6ba1f544"
+],
+"tests": {}
+},
+"WN-09": {
+"sev": "P3",
+"slice": "07_cad_worn",
+"commits": [
+"d12498fb9d9685689bd681a681ed0c16c90a045f"
+],
+"code": [],
+"tests": {}
+}
+}

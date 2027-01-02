@@ -23,11 +23,17 @@ Worked example: `pieces/N6/build.py` (diamond studs).
    then `bench.claws.open_claws(metal, stones)` for the file and `Piece(cast, .., as_set=metal)`, so the pictures keep
    the closed look and the sign-off weighs the cast one.
 
+9. **Square posts with bars between them** (a box head): lay posts, bars and seat ring as one distance
+   field (`bench.rods._join`), not bar by bar with a fillet each: those end in small Vs at every rolled edge, where no wheel
+   reaches. Name every joint and its ends to `bench.fillets.check`.
+
 Mistakes already made: front rail as wide as the stone, so that it showed as a gold ring round it (it sits just inside
 the edge); post ball touching the diamond's tip (rule 5, found by the sign-off). Claws drawn as one
 even arc where the photo has an elbow at the stone and a straight leg below it; arms laid over the claws' feet as extra
 bars, which made four different lumps: one bar per claw from tip to button. Post without its thread
 (`rods.threaded_post`, pitch measured on the photo). All found by a judge who had not built the pair.
+
+Clip-on back for an ear that is not pierced: `worn.clip_back`, in `agent/skills/clasps.md`.
 
 ## Hinged closure on a sculpted hoop
 
@@ -40,8 +46,8 @@ flat bands. Test: `python engine/bench/test_hoop_closure.py`.
 3. **Room.** An ear lobe needs 3.6 mm of bare post. The tool refuses a gap that leaves less and says how many degrees are
    missing. A tube under about 2.7 to 3 mm thick has no room for the slot's walls: use a bought hinged hoop or a back post.
 4. **Two castings and two bought parts an earring**: hoop, arm, drawn-wire post, pin. Say in the remarks: solder the post
-   into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is only
-   0.1 mm under the wire, and polishing takes as much).
+   into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is
+   0.3 mm under the wire, joints.base.MIN_ENGAGE, and finishing can take 0.2 of it).
 5. **Bought instead.** A bought hinged hoop brings its own tested snap; no row of `findings.csv` gives a snap alone to
    solder into a sculpted tube. Rows: `earring_findings.csv` `hoop_hinged_stuller`, `hoop_hinged_tube_stuller`,
    `huggie_stuller_20120`; they do not say whether the diameter is inside or outside.

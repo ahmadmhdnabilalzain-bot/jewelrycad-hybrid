@@ -61,13 +61,14 @@ def with_head(ring, part, z):
 
 @lru_cache(None)
 def solitaire():
-    return with_head(band(), H.claw_head('round', 5.0, 5.0), R + 1.7 + 1.6)
+    # 3.0 wide: in the 2.6 band the head's opening leaves walls of 0.18 mm beside it, which do not cast
+    return with_head(band(w=3.0), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
 
 
 @lru_cache(None)
 def pave_ring():
     signet = band(t=1.7, w=5.0) + m3d.Manifold.cube([8, 5, 2.4], True).translate([0, 0, R + 1.6])
-    return with_head(signet, H.pave_field(3.0, 4.0, 1.0), R + 2.8)
+    return with_head(signet, H.pave_field(3.0, 4.0, 1.0, karat=18), R + 2.8)
 
 
 @lru_cache(None)
@@ -135,6 +136,21 @@ def test_good_pieces_pass(tmp):
         print(f'{name}: pass in {rep.seconds:.1f} s, warnings: {[r.line() for r in rep.results if r.status == "warn"]}')
 
 
+def test_the_gate_finds_the_shells_of_a_mesh_once(tmp):
+    """Every check that asks for the bodies of the metal asks about the same mesh: a minute each on a large piece."""
+    files, real, asked = deliver(tmp, band(), name='once'), FC._shell_of_face, []
+    FC._shell_of_face = lambda m: asked.append(len(m.faces)) or real(m)
+    try:
+        assert gate(files, expected(band())).passed
+        assert len(asked) == 2, asked                   # the STL's metal and the 3DM's
+        metal = mesh_of(band())
+        before = FC.Shells.of(metal).volume.sum()
+        metal.apply_scale(2.0)
+        assert math.isclose(FC.Shells.of(metal).volume.sum(), 8 * before), 'a changed mesh is read again'
+    finally:
+        FC._shell_of_face = real
+
+
 # ---------------------------------------------------------------- one defect at a time: the metal
 
 def test_floating_head(tmp):
@@ -143,6 +159,108 @@ def test_floating_head(tmp):
     broken = man + lump
     rep = fails(gate(deliver(tmp, broken, gems), expected(broken, SOLITAIRE)), 'bodies')
     assert '27.000 mm3' in rep.failing[0].where, rep.failing[0]
+
+
+def test_a_hollow_with_no_way_out_for_a_2mm_probe(tmp):
+    """CS-02, casting_rules.csv cast.hollow.escape: a pinhole lets no resin or investment out."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+
+    def drilled(d, *turns):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    for d in (0.3, 1.2):
+        r = fails(gate(deliver(tmp, drilled(d, 0), name=f'pin{d}'), expected(ball, category='pendant')), 'hollow.drain')
+        assert 'no 2 mm way out' in r.text(), r.text()
+    man = drilled(2.3, 0, 180)
+    rep = gate(deliver(tmp, man, name='drained'), expected(man, category='pendant'))
+    assert rep.passed, rep.text()
+
+
+def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
+    """CS-02, the lead's calibration: openwork drains through its windows together, and designer files carry pockets of a
+    single ball. Twelve windows are told, not refused; two pinholes stay refused."""
+    ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    phi = (1 + 5 ** 0.5) / 2
+    ring_of = [(0, a, b * phi) for a in (-1, 1) for b in (-1, 1)]
+    twelve = ring_of + [(y, z, x) for x, y, z in ring_of] + [(z, x, y) for x, y, z in ring_of]
+
+    def drilled(d, dirs):
+        holes = [m3d.Manifold.cylinder(6, d / 2, d / 2, 48).rotate(
+            [0, np.degrees(np.arccos(z / np.linalg.norm((x, y, z)))), np.degrees(np.arctan2(y, x))]) for x, y, z in dirs]
+        return ball - m3d.Manifold.batch_boolean(holes, m3d.OpType.Add)
+
+    for d in (1.5, 1.0):
+        man = drilled(d, twelve)
+        rep = gate(deliver(tmp, man, name=f'open{d}'), expected(man, category='pendant'))
+        found = [r for r in rep.results if r.name == 'hollow.drain']
+        assert [r.status for r in found] == ['warn'], rep.text()
+    man = drilled(1.2, [(0, 0, 1), (0, 0, -1)])
+    r = fails(gate(deliver(tmp, man, name='two'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    # designer file 20 drains through 1.6 mm mouths: from there up to 2 mm is the caster's note, under it a refusal
+    man = drilled(1.7, [(0, 0, 1), (0, 0, -1)])
+    rep = gate(deliver(tmp, man, name='mouths'), expected(man, category='pendant'))
+    assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['warn'], rep.text()
+    pocket = (m3d.Manifold.sphere(3.0, 96) - m3d.Manifold.sphere(1.08, 96)
+              - m3d.Manifold.cylinder(5, 0.8, 0.8, 64))
+    rep = gate(deliver(tmp, pocket, name='pocket'), expected(pocket, category='pendant'))
+    assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
+
+
+def test_the_drain_grid_measured_in_slabs_is_the_same_to_the_bit():
+    """At 90 million cells scipy's own sums took 7 GB and the signing was killed: the slabs may change the memory, nothing else."""
+    from scipy.ndimage import distance_transform_edt
+    rng = np.random.default_rng(5)
+    for share in (.3, .9999):                           # crowded, and so empty that whole slabs hold no metal
+        air = rng.random((3 * FC.NEAR_SLAB + 7, 31, 23)) < share
+        whole = distance_transform_edt(air, sampling=FC.DRAIN_PITCH_MM)
+        assert np.array_equal(FC._depth(air, FC.DRAIN_PITCH_MM), whole)
+        for reach in (FC.DRAIN_HOLE_MM / 2, 1.3):
+            assert np.array_equal(FC._near(~air, FC.DRAIN_PITCH_MM, reach), whole < reach)
+    assert not FC._near(np.zeros((70, 4, 4), bool), FC.DRAIN_PITCH_MM, 1.0).any()
+
+
+def test_each_declared_casting_drains_by_itself(tmp):
+    """A casting lying beside another does not shut its holes: each is cast alone. A file that declares one casting is
+    read as it lies."""
+    def holed(*turns, d=2.3):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    lid = m3d.Manifold.cylinder(1.0, 3.0, 3.0, 96, True)
+    lids = lid.translate([0, 0, 5.4]) + lid.translate([0, 0, -5.4])          # 0.55 mm clear of both mouths
+
+    def read(man, bodies, name, castings=()):
+        rep = gate(deliver(tmp, man, name=name), expected(man, category='pendant', bodies=bodies, castings=castings))
+        return [r.status for r in rep.results if r.name == 'hollow.drain'], rep.text()
+
+    apart = tuple(mesh_of(m) for m in (holed(0, 180), lids.decompose()[0], lids.decompose()[1]))
+    got, text = read(holed(0, 180) + lids, 3, 'apart', apart)
+    assert got == ['pass'], text
+    got, text = read(holed(0, 180) + lids, 3, 'in_place')       # several bodies, not said to be cast apart
+    assert got == ['fail'], text
+    got, text = read(holed(0, 180) + lids, 3, 'one_go', (mesh_of(holed(0, 180) + lids),))
+    assert got == ['fail'], text
+    got, text = read(holed(0, 180) + lids, 1, 'undeclared')
+    assert got == ['fail'], text
+    other = m3d.Manifold.cube([3, 3, 3], True).translate([9, 0, 0])
+    got, text = read(holed(0, d=0.3) + other, 2, 'pinhole_half')
+    assert got == ['fail'], text
+    room = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    got, text = read(room + other, 2, 'sealed_room')
+    assert got == ['fail'], text
+
+
+def test_pavedome_one_small_hole_under_a_large_hollow_stays_refused(tmp):
+    """Expected refusal, do not loosen: designer file pavedome holds 369 mm3 behind one 1.0 mm hole, which does not wash
+    out, and on our own pieces the back can always be opened. 91.stl and 20.stl, which the record names, pass."""
+    man = (m3d.Manifold.sphere(5.7, 128) - m3d.Manifold.sphere(4.45, 128)
+           - m3d.Manifold.cylinder(8, 0.5, 0.5, 48))
+    r = fails(gate(deliver(tmp, man, name='pavedome'), expected(man, category='pendant')), 'hollow.drain')
+    assert 'no 2 mm way out' in r.text(), r.text()
+    assert [x for x in r.results if x.name == 'hollow.drain'][0].value > 100, r.text()
 
 
 def test_every_kind_of_piece(tmp):

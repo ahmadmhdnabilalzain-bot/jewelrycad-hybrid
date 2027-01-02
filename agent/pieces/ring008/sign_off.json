@@ -2,16 +2,34 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 1 masses need their own feeder (0 severe)"
+  "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+  "casting: flow: 1 masses need their own feeder (0 severe)",
+  "rubber mould: 17% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+  "setter: warning: stone 2: under 0.1 mm to spare for the 0.5 mm pusher at [-0.01, -3.06, 10.42] (0.03): a setter should look",
+  "setter: warning: stone 10: under 0.1 mm to spare for the 0.5 mm pusher at [0.01, 3.01, 10.42] (0.02): a setter should look",
+  "setter: tightest: stone 0 has 0.03 mm to spare on its way in, the pusher 0.02 mm at a claw or bead of stone 10, the graver 0.04 mm at a claw or bead of stone 10",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+  "look at the photo: pure black that fades into the metal round it is taken for a reflection, not an opening: (147, 288) px, (323, 382) px",
+  "ask the customer: closed metal or an opening? The photo is pure black there and the build has metal: (147, 288) px, 2.8 mm long; (323, 382) px, 6.0 mm long",
+  "look at the photo: hole or reflection? The build sees through at: hole of 0.24 mm at (301, 269) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.24 mm at (340, 288) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.22 mm at (320, 232) px, 0.9 mm from stone 4 (round 0.70 mm); hole of 0.21 mm at (245, 289) px, 0.8 mm from stone 11 (round 0.70 mm); hole of 0.20 mm at (263, 253) px, 0.8 mm from stone 9 (round 0.70 mm)",
+  "narrow gap: 8.2 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.10 mm: it may fill in the casting",
+  "9 engraved cuts too short to be judged (walls under 0.25 mm2), the narrowest 0.12 mm at [-2.47, -0.36, 9.12]: a small change elsewhere can bring one over, and the machine answers move with it"
  ],
- "grams": 1.976,
+ "grams": 2.036,
+ "bought_g": 0.0,
  "findings": [],
- "remarks": [],
- "faces": 218632,
+ "remarks": [
+  "Grains raised by the setter with graver and beading tool, four a stone, each out of a facet cut at the rim of the post beside the stone: leave the middle of every post flat and polish it; no pusher. In the casting nothing holds the stones yet. Tightest: stones 2 and 10, at the two ends of the field; the setter lines of the sheet name any other.",
+  "The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.",
+  "Finish: satin shoulders and rail walls, the two beads and the tops of the posts polished bright.",
+  "The band is 1.05 thick at the back and 1.02 wide, a little heavier than the photo shows: under 1.0 a worn ring bends.",
+  "nicks not judged by measuring on: left (46%), right (41%), front (27%), back (27%), bottom (45%), top (79%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+ ],
+ "faces": 522932,
  "size_mm": [
   19.82,
   9.53,
-  20.22
+  20.31
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -22,8 +40,8 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     0.9,
-     0.9
+     0.7,
+     0.7
     ],
     "count": 13,
     "setting": "prong",
@@ -37,8 +55,9 @@
     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
    }
   ],
+  "casting": null,
   "steps": [
-   "print resin",
+   "wax pattern: printed, or injected from a rubber mould",
    "invest",
    "burnout",
    "cast",
@@ -60,61 +79,162 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.679,
+    "mm": 1.022,
     "at": [
-     0.71,
-     -1.39,
-     10.36
+     -2.67,
+     0.03,
+     -8.76
     ]
    },
    "wire": {
-    "mm": 0.656,
+    "mm": 0.679,
     "at": [
-     2.5,
-     0.63,
-     8.92
+     -1.26,
+     -2.02,
+     9.32
     ]
    },
    "gap": {
-    "mm": 0.289,
+    "mm": 0.282,
     "at": [
-     2.2,
-     -1.15,
-     9.54
+     2.17,
+     -1.14,
+     9.42
     ]
    },
    "detail": {
-    "mm": 0.206,
+    "mm": 0.264,
     "at": [
-     -5.45,
-     0.16,
-     7.8
+     -5.53,
+     -0.16,
+     8.2
     ]
    },
    "spot": {
-    "mm": 0.638,
+    "mm": 0.645,
     "at": [
-     1.18,
-     0.89,
-     9.19
+     0.45,
+     -1.21,
+     9.32
     ]
    },
    "size_mm": [
     19.82,
     9.53,
-    20.22
+    20.31
    ],
    "cut": {
-    "mm": 0.319,
+    "mm": 0.178,
     "at": [
-     0.03,
-     -3.68,
-     9.25
+     -2.87,
+     -0.32,
+     9.8
     ],
-    "open_deg": 90,
-    "surface_mm": 0.69,
-    "depth_mm": 0.254
+    "open_deg": 101,
+    "surface_mm": 0.293,
+    "depth_mm": 0.085
    },
+   "short_cuts": [
+    {
+     "mm": 0.116,
+     "at": [
+      -2.47,
+      -0.36,
+      9.12
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.233,
+     "depth_mm": 0.102
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      -2.47,
+      0.36,
+      9.12
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.233,
+     "depth_mm": 0.102
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      2.47,
+      -0.36,
+      9.12
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.233,
+     "depth_mm": 0.102
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      2.47,
+      0.36,
+      9.12
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.233,
+     "depth_mm": 0.102
+    },
+    {
+     "mm": 0.12,
+     "at": [
+      -2.83,
+      -0.11,
+      9.02
+     ],
+     "open_deg": 86,
+     "surface_mm": 0.243,
+     "depth_mm": 0.121
+    },
+    {
+     "mm": 0.12,
+     "at": [
+      2.83,
+      0.11,
+      9.02
+     ],
+     "open_deg": 86,
+     "surface_mm": 0.243,
+     "depth_mm": 0.121
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      -0.3,
+      1.9,
+      9.45
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.276,
+     "depth_mm": 0.138
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      -0.11,
+      0.37,
+      9.45
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.276,
+     "depth_mm": 0.138
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      -0.11,
+      3.13,
+      9.45
+     ],
+     "open_deg": 90,
+     "surface_mm": 0.276,
+     "depth_mm": 0.138
+    }
+   ],
    "unmeasured_cuts": []
   },
   "printers": {
@@ -150,7 +270,7 @@
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
-   "dws_xfab": {
+   "dws_029mkiii_hr": {
     "answer": "yes",
     "why": [],
     "risks": [],
@@ -328,21 +448,1805 @@
    }
   }
  },
+ "setter": [
+  {
+   "stone": 0,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    -2.73,
+    0.0,
+    9.85
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -2.75,
+      0.26,
+      10.05
+     ],
+     "pusher": 0.233,
+     "graver": 0.286
+    },
+    {
+     "at": [
+      -2.49,
+      -0.01,
+      10.11
+     ],
+     "pusher": 0.126,
+     "graver": 0.138
+    },
+    {
+     "at": [
+      -2.99,
+      0.0,
+      9.98
+     ],
+     "pusher": 0.318,
+     "graver": 0.319
+    },
+    {
+     "at": [
+      -2.75,
+      -0.27,
+      10.05
+     ],
+     "pusher": 0.356,
+     "graver": 0.362
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 1,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    -1.38,
+    -1.38,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.39,
+      -1.64,
+      10.32
+     ],
+     "pusher": 0.296,
+     "graver": 0.308
+    },
+    {
+     "at": [
+      -1.12,
+      -1.38,
+      10.35
+     ],
+     "pusher": 0.123,
+     "graver": 0.135
+    },
+    {
+     "at": [
+      -1.39,
+      -1.1,
+      10.32
+     ],
+     "pusher": 0.254,
+     "graver": 0.289
+    },
+    {
+     "at": [
+      -1.62,
+      -1.38,
+      10.29
+     ],
+     "pusher": 0.298,
+     "graver": 0.298
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 2,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    0.0,
+    -2.76,
+    10.22
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.0,
+      -2.51,
+      10.43
+     ],
+     "pusher": 0.329,
+     "graver": 0.335
+    },
+    {
+     "at": [
+      0.23,
+      -2.77,
+      10.43
+     ],
+     "pusher": 0.335,
+     "graver": 0.339
+    },
+    {
+     "at": [
+      -0.01,
+      -3.06,
+      10.42
+     ],
+     "pusher": 0.03,
+     "graver": 0.046
+    },
+    {
+     "at": [
+      -0.22,
+      -2.78,
+      10.42
+     ],
+     "pusher": 0.344,
+     "graver": 0.347
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 3,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    -1.38,
+    0.0,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.15,
+      -0.0,
+      10.35
+     ],
+     "pusher": 0.13,
+     "graver": 0.146
+    },
+    {
+     "at": [
+      -1.42,
+      -0.27,
+      10.32
+     ],
+     "pusher": 0.245,
+     "graver": 0.281
+    },
+    {
+     "at": [
+      -1.68,
+      0.0,
+      10.28
+     ],
+     "pusher": 0.148,
+     "graver": 0.17
+    },
+    {
+     "at": [
+      -1.42,
+      0.27,
+      10.31
+     ],
+     "pusher": 0.265,
+     "graver": 0.304
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 4,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    0.0,
+    -1.38,
+    10.22
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.01,
+      -1.14,
+      10.43
+     ],
+     "pusher": 0.286,
+     "graver": 0.327
+    },
+    {
+     "at": [
+      0.28,
+      -1.39,
+      10.42
+     ],
+     "pusher": 0.166,
+     "graver": 0.189
+    },
+    {
+     "at": [
+      0.0,
+      -1.63,
+      10.43
+     ],
+     "pusher": 0.264,
+     "graver": 0.303
+    },
+    {
+     "at": [
+      -0.31,
+      -1.37,
+      10.42
+     ],
+     "pusher": 0.144,
+     "graver": 0.164
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 5,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    -1.38,
+    1.38,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.16,
+      1.37,
+      10.35
+     ],
+     "pusher": 0.122,
+     "graver": 0.132
+    },
+    {
+     "at": [
+      -1.62,
+      1.38,
+      10.29
+     ],
+     "pusher": 0.111,
+     "graver": 0.141
+    },
+    {
+     "at": [
+      -1.39,
+      1.11,
+      10.32
+     ],
+     "pusher": 0.258,
+     "graver": 0.296
+    },
+    {
+     "at": [
+      -1.4,
+      1.64,
+      10.32
+     ],
+     "pusher": 0.313,
+     "graver": 0.328
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 6,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    0.0,
+    0.0,
+    10.22
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.0,
+      -0.26,
+      10.43
+     ],
+     "pusher": 0.302,
+     "graver": 0.335
+    },
+    {
+     "at": [
+      -0.01,
+      0.23,
+      10.43
+     ],
+     "pusher": 0.215,
+     "graver": 0.251
+    },
+    {
+     "at": [
+      -0.31,
+      0.0,
+      10.42
+     ],
+     "pusher": 0.134,
+     "graver": 0.148
+    },
+    {
+     "at": [
+      0.3,
+      -0.02,
+      10.42
+     ],
+     "pusher": 0.133,
+     "graver": 0.147
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 7,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    1.38,
+    -1.38,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      1.12,
+      -1.4,
+      10.35
+     ],
+     "pusher": 0.31,
+     "graver": 0.313
+    },
+    {
+     "at": [
+      1.4,
+      -1.64,
+      10.32
+     ],
+     "pusher": 0.324,
+     "graver": 0.329
+    },
+    {
+     "at": [
+      1.39,
+      -1.11,
+      10.32
+     ],
+     "pusher": 0.242,
+     "graver": 0.27
+    },
+    {
+     "at": [
+      1.63,
+      -1.4,
+      10.29
+     ],
+     "pusher": 0.157,
+     "graver": 0.189
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 8,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    0.0,
+    1.38,
+    10.22
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.33,
+      1.39,
+      10.42
+     ],
+     "pusher": 0.157,
+     "graver": 0.204
+    },
+    {
+     "at": [
+      -0.03,
+      1.65,
+      10.43
+     ],
+     "pusher": 0.34,
+     "graver": 0.345
+    },
+    {
+     "at": [
+      0.31,
+      1.38,
+      10.42
+     ],
+     "pusher": 0.152,
+     "graver": 0.173
+    },
+    {
+     "at": [
+      -0.01,
+      1.15,
+      10.43
+     ],
+     "pusher": 0.228,
+     "graver": 0.26
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 9,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    1.38,
+    0.0,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      1.69,
+      -0.01,
+      10.27
+     ],
+     "pusher": 0.133,
+     "graver": 0.145
+    },
+    {
+     "at": [
+      1.39,
+      0.26,
+      10.32
+     ],
+     "pusher": 0.268,
+     "graver": 0.318
+    },
+    {
+     "at": [
+      1.11,
+      -0.0,
+      10.35
+     ],
+     "pusher": 0.142,
+     "graver": 0.158
+    },
+    {
+     "at": [
+      1.4,
+      -0.28,
+      10.32
+     ],
+     "pusher": 0.276,
+     "graver": 0.314
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 10,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    0.0,
+    2.76,
+    10.22
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.22,
+      2.76,
+      10.43
+     ],
+     "pusher": 0.326,
+     "graver": 0.329
+    },
+    {
+     "at": [
+      0.01,
+      3.01,
+      10.42
+     ],
+     "pusher": 0.022,
+     "graver": 0.037
+    },
+    {
+     "at": [
+      0.23,
+      2.76,
+      10.43
+     ],
+     "pusher": 0.34,
+     "graver": 0.344
+    },
+    {
+     "at": [
+      -0.0,
+      2.5,
+      10.43
+     ],
+     "pusher": 0.276,
+     "graver": 0.316
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 11,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    1.38,
+    1.38,
+    10.13
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      1.37,
+      1.11,
+      10.32
+     ],
+     "pusher": 0.306,
+     "graver": 0.333
+    },
+    {
+     "at": [
+      1.09,
+      1.38,
+      10.35
+     ],
+     "pusher": 0.291,
+     "graver": 0.297
+    },
+    {
+     "at": [
+      1.6,
+      1.38,
+      10.29
+     ],
+     "pusher": 0.149,
+     "graver": 0.174
+    },
+    {
+     "at": [
+      1.37,
+      1.63,
+      10.32
+     ],
+     "pusher": 0.264,
+     "graver": 0.311
+    }
+   ],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 12,
+   "shape": "round",
+   "size_mm": 0.7,
+   "at": [
+    2.73,
+    0.0,
+    9.85
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      2.5,
+      0.01,
+      10.11
+     ],
+     "pusher": 0.125,
+     "graver": 0.141
+    },
+    {
+     "at": [
+      2.77,
+      -0.27,
+      10.05
+     ],
+     "pusher": 0.306,
+     "graver": 0.336
+    },
+    {
+     "at": [
+      2.77,
+      0.26,
+      10.04
+     ],
+     "pusher": 0.35,
+     "graver": 0.356
+    },
+    {
+     "at": [
+      3.01,
+      0.01,
+      9.98
+     ],
+     "pusher": 0.174,
+     "graver": 0.224
+    }
+   ],
+   "stone_spare_mm": 0.03
+  }
+ ],
+ "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+ "rules": "1a91e4d54e2e",
  "weight": {
-  "cast_g": 1.976,
-  "stones_g": 0.012,
-  "total_g": 1.988,
-  "polished_g": 1.932,
+  "cast_g": 2.036,
+  "bought_g": 0.0,
+  "gold_g": 2.036,
+  "stones_g": 0.005,
+  "total_g": 2.041,
+  "polished_g": 1.99,
   "polished_g_range": [
-   1.917,
-   1.946
+   1.975,
+   2.005
   ],
   "melt_g": [
-   3.952,
-   4.347
+   4.072,
+   4.479
   ]
  },
- "lightweight_reason": "no lighter safe option than recommended",
+ "shape": "300d8fed15fcd470",
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+   "casting: flow: 1 masses need their own feeder (0 severe)",
+   "wall.hollow: 0.38 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-1.77, -1.83, 9.80): an undeclared wall 0.38 mm over 0.5 mm2 under a stone seat: open until the builder declares it",
+   "rubber mould: 17% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+   "setter: warning: stone 2: under 0.1 mm to spare for the 0.5 mm pusher at [-0.01, -3.06, 10.43] (0.07): a setter should look",
+   "setter: warning: stone 10: under 0.1 mm to spare for the 0.5 mm pusher at [0.01, 3.02, 10.42] (0.05): a setter should look",
+   "setter: tightest: stone 0 has 0.03 mm to spare on its way in, the pusher 0.05 mm at a claw or bead of stone 10, the graver 0.07 mm at a claw or bead of stone 10",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+   "look at the photo: pure black that fades into the metal round it is taken for a reflection, not an opening: (147, 288) px, (323, 382) px",
+   "ask the customer: closed metal or an opening? The photo is pure black there and the build has metal: (147, 288) px, 2.8 mm long; (323, 382) px, 6.0 mm long",
+   "look at the photo: hole or reflection? The build sees through at: hole of 0.24 mm at (301, 269) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.24 mm at (340, 288) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.22 mm at (320, 232) px, 0.9 mm from stone 4 (round 0.70 mm); hole of 0.21 mm at (245, 289) px, 0.8 mm from stone 11 (round 0.70 mm); hole of 0.20 mm at (263, 253) px, 0.8 mm from stone 9 (round 0.70 mm)",
+   "narrow gap: 7.9 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting",
+   "9 engraved cuts too short to be judged (walls under 0.25 mm2), the narrowest 0.12 mm at [-2.47, -0.36, 9.12]: a small change elsewhere can bring one over, and the machine answers move with it"
+  ],
+  "grams": 1.984,
+  "bought_g": 0.0,
+  "findings": [],
+  "remarks": [
+   "Grains raised by the setter with graver and beading tool, four a stone, each out of a facet cut at the rim of the post beside the stone: leave the middle of every post flat and polish it; no pusher. In the casting nothing holds the stones yet. Tightest: stones 2 and 10, at the two ends of the field; the setter lines of the sheet name any other.",
+   "The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.",
+   "Finish: satin shoulders and rail walls, the two beads and the tops of the posts polished bright.",
+   "The band is 1.05 thick at the back and 1.02 wide, a little heavier than the photo shows: under 1.0 a worn ring bends.",
+   "nicks not judged by measuring on: left (48%), right (43%), front (27%), back (27%), bottom (48%), top (80%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  ],
+  "faces": 522280,
+  "size_mm": [
+   19.64,
+   9.53,
+   20.26
+  ],
+  "stone_plan": {
+   "stone_type": "cz",
+   "cast_in_place": false,
+   "problems": [],
+   "rows": [
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.7,
+      0.7
+     ],
+     "count": 13,
+     "setting": "prong",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each prong (SPB-002)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    }
+   ],
+   "casting": null,
+   "steps": [
+    "wax pattern: printed, or injected from a rubber mould",
+    "invest",
+    "burnout",
+    "cast",
+    "clean and pre-polish",
+    "set stones (setter)",
+    "final polish"
+   ],
+   "notes": [
+    "setter-set by choice",
+    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+   ]
+  },
+  "files": {
+   "stl": "ring008_ring_US7.04_18Y_v1_mm.stl",
+   "3dm": "ring008.3dm",
+   "pdf": "ring008_spec.pdf",
+   "manifest": "ring008_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.996,
+     "at": [
+      -0.23,
+      0.02,
+      -9.14
+     ]
+    },
+    "wire": {
+     "mm": 0.68,
+     "at": [
+      -0.68,
+      2.76,
+      9.81
+     ]
+    },
+    "gap": {
+     "mm": 0.286,
+     "at": [
+      -0.89,
+      2.53,
+      9.59
+     ]
+    },
+    "detail": {
+     "mm": 0.264,
+     "at": [
+      -5.59,
+      -0.16,
+      8.25
+     ]
+    },
+    "spot": {
+     "mm": 0.648,
+     "at": [
+      -0.3,
+      -0.56,
+      9.26
+     ]
+    },
+    "size_mm": [
+     19.64,
+     9.53,
+     20.26
+    ],
+    "cut": {
+     "mm": 0.178,
+     "at": [
+      -2.87,
+      -0.32,
+      9.8
+     ],
+     "open_deg": 101,
+     "surface_mm": 0.293,
+     "depth_mm": 0.085
+    },
+    "short_cuts": [
+     {
+      "mm": 0.116,
+      "at": [
+       -2.47,
+       -0.36,
+       9.12
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.233,
+      "depth_mm": 0.102
+     },
+     {
+      "mm": 0.116,
+      "at": [
+       -2.47,
+       0.36,
+       9.12
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.233,
+      "depth_mm": 0.102
+     },
+     {
+      "mm": 0.116,
+      "at": [
+       2.47,
+       -0.36,
+       9.12
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.233,
+      "depth_mm": 0.102
+     },
+     {
+      "mm": 0.116,
+      "at": [
+       2.47,
+       0.36,
+       9.12
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.233,
+      "depth_mm": 0.102
+     },
+     {
+      "mm": 0.12,
+      "at": [
+       -2.83,
+       -0.11,
+       9.02
+      ],
+      "open_deg": 86,
+      "surface_mm": 0.243,
+      "depth_mm": 0.121
+     },
+     {
+      "mm": 0.12,
+      "at": [
+       2.83,
+       0.11,
+       9.02
+      ],
+      "open_deg": 86,
+      "surface_mm": 0.243,
+      "depth_mm": 0.121
+     },
+     {
+      "mm": 0.138,
+      "at": [
+       -0.3,
+       -1.9,
+       9.45
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.276,
+      "depth_mm": 0.138
+     },
+     {
+      "mm": 0.138,
+      "at": [
+       -0.11,
+       0.37,
+       9.45
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.276,
+      "depth_mm": 0.138
+     },
+     {
+      "mm": 0.145,
+      "at": [
+       -0.09,
+       1.74,
+       9.45
+      ],
+      "open_deg": 90,
+      "surface_mm": 0.29,
+      "depth_mm": 0.145
+     }
+    ],
+    "unmeasured_cuts": []
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "dws_029mkiii_hr": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    },
+    "wax": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "setter": [
+   {
+    "stone": 0,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     -2.73,
+     0.0,
+     9.85
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -3.0,
+       -0.01,
+       9.98
+      ],
+      "pusher": 0.182,
+      "graver": 0.208
+     },
+     {
+      "at": [
+       -2.5,
+       -0.01,
+       10.11
+      ],
+      "pusher": 0.124,
+      "graver": 0.134
+     },
+     {
+      "at": [
+       -2.77,
+       0.25,
+       10.04
+      ],
+      "pusher": 0.316,
+      "graver": 0.343
+     },
+     {
+      "at": [
+       -2.76,
+       -0.26,
+       10.05
+      ],
+      "pusher": 0.341,
+      "graver": 0.347
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 1,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     -1.38,
+     -1.38,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -1.4,
+       -1.64,
+       10.32
+      ],
+      "pusher": 0.207,
+      "graver": 0.227
+     },
+     {
+      "at": [
+       -1.62,
+       -1.37,
+       10.29
+      ],
+      "pusher": 0.319,
+      "graver": 0.322
+     },
+     {
+      "at": [
+       -1.13,
+       -1.37,
+       10.35
+      ],
+      "pusher": 0.142,
+      "graver": 0.161
+     },
+     {
+      "at": [
+       -1.4,
+       -1.1,
+       10.32
+      ],
+      "pusher": 0.227,
+      "graver": 0.26
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 2,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     0.0,
+     -2.76,
+     10.22
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.0,
+       -2.52,
+       10.43
+      ],
+      "pusher": 0.165,
+      "graver": 0.186
+     },
+     {
+      "at": [
+       0.22,
+       -2.8,
+       10.42
+      ],
+      "pusher": 0.341,
+      "graver": 0.345
+     },
+     {
+      "at": [
+       -0.01,
+       -3.06,
+       10.43
+      ],
+      "pusher": 0.07,
+      "graver": 0.089
+     },
+     {
+      "at": [
+       -0.22,
+       -2.79,
+       10.43
+      ],
+      "pusher": 0.34,
+      "graver": 0.342
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 3,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     -1.38,
+     0.0,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -1.13,
+       -0.01,
+       10.35
+      ],
+      "pusher": 0.125,
+      "graver": 0.137
+     },
+     {
+      "at": [
+       -1.4,
+       0.26,
+       10.32
+      ],
+      "pusher": 0.247,
+      "graver": 0.283
+     },
+     {
+      "at": [
+       -1.68,
+       -0.0,
+       10.27
+      ],
+      "pusher": 0.136,
+      "graver": 0.149
+     },
+     {
+      "at": [
+       -1.41,
+       -0.27,
+       10.32
+      ],
+      "pusher": 0.29,
+      "graver": 0.306
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 4,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     0.0,
+     -1.38,
+     10.22
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.01,
+       -1.13,
+       10.43
+      ],
+      "pusher": 0.283,
+      "graver": 0.323
+     },
+     {
+      "at": [
+       0.0,
+       -1.65,
+       10.43
+      ],
+      "pusher": 0.318,
+      "graver": 0.319
+     },
+     {
+      "at": [
+       0.28,
+       -1.39,
+       10.42
+      ],
+      "pusher": 0.13,
+      "graver": 0.143
+     },
+     {
+      "at": [
+       -0.31,
+       -1.38,
+       10.42
+      ],
+      "pusher": 0.149,
+      "graver": 0.171
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 5,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     -1.38,
+     1.38,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -1.16,
+       1.36,
+       10.35
+      ],
+      "pusher": 0.133,
+      "graver": 0.146
+     },
+     {
+      "at": [
+       -1.61,
+       1.38,
+       10.29
+      ],
+      "pusher": 0.156,
+      "graver": 0.186
+     },
+     {
+      "at": [
+       -1.41,
+       1.62,
+       10.32
+      ],
+      "pusher": 0.295,
+      "graver": 0.31
+     },
+     {
+      "at": [
+       -1.39,
+       1.12,
+       10.32
+      ],
+      "pusher": 0.246,
+      "graver": 0.281
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 6,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     0.0,
+     0.0,
+     10.22
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.3,
+       -0.0,
+       10.42
+      ],
+      "pusher": 0.125,
+      "graver": 0.136
+     },
+     {
+      "at": [
+       0.0,
+       0.24,
+       10.43
+      ],
+      "pusher": 0.21,
+      "graver": 0.239
+     },
+     {
+      "at": [
+       0.3,
+       -0.01,
+       10.42
+      ],
+      "pusher": 0.165,
+      "graver": 0.187
+     },
+     {
+      "at": [
+       -0.01,
+       -0.26,
+       10.43
+      ],
+      "pusher": 0.313,
+      "graver": 0.314
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 7,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     1.38,
+     -1.38,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       1.39,
+       -1.65,
+       10.32
+      ],
+      "pusher": 0.26,
+      "graver": 0.307
+     },
+     {
+      "at": [
+       1.38,
+       -1.1,
+       10.32
+      ],
+      "pusher": 0.276,
+      "graver": 0.315
+     },
+     {
+      "at": [
+       1.63,
+       -1.4,
+       10.29
+      ],
+      "pusher": 0.135,
+      "graver": 0.161
+     },
+     {
+      "at": [
+       1.11,
+       -1.39,
+       10.36
+      ],
+      "pusher": 0.321,
+      "graver": 0.323
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 8,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     0.0,
+     1.38,
+     10.22
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       0.3,
+       1.39,
+       10.42
+      ],
+      "pusher": 0.13,
+      "graver": 0.167
+     },
+     {
+      "at": [
+       -0.03,
+       1.64,
+       10.43
+      ],
+      "pusher": 0.291,
+      "graver": 0.341
+     },
+     {
+      "at": [
+       -0.34,
+       1.39,
+       10.42
+      ],
+      "pusher": 0.122,
+      "graver": 0.139
+     },
+     {
+      "at": [
+       -0.02,
+       1.15,
+       10.43
+      ],
+      "pusher": 0.255,
+      "graver": 0.292
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 9,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     1.38,
+     0.0,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       1.67,
+       -0.01,
+       10.28
+      ],
+      "pusher": 0.14,
+      "graver": 0.157
+     },
+     {
+      "at": [
+       1.4,
+       0.26,
+       10.32
+      ],
+      "pusher": 0.252,
+      "graver": 0.289
+     },
+     {
+      "at": [
+       1.12,
+       -0.02,
+       10.36
+      ],
+      "pusher": 0.299,
+      "graver": 0.302
+     },
+     {
+      "at": [
+       1.4,
+       -0.29,
+       10.32
+      ],
+      "pusher": 0.292,
+      "graver": 0.344
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 10,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     0.0,
+     2.76,
+     10.22
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.23,
+       2.77,
+       10.42
+      ],
+      "pusher": 0.33,
+      "graver": 0.335
+     },
+     {
+      "at": [
+       0.01,
+       2.5,
+       10.42
+      ],
+      "pusher": 0.276,
+      "graver": 0.316
+     },
+     {
+      "at": [
+       0.01,
+       3.02,
+       10.42
+      ],
+      "pusher": 0.048,
+      "graver": 0.071
+     },
+     {
+      "at": [
+       0.23,
+       2.77,
+       10.42
+      ],
+      "pusher": 0.339,
+      "graver": 0.343
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 11,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     1.38,
+     1.38,
+     10.13
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       1.6,
+       1.38,
+       10.29
+      ],
+      "pusher": 0.115,
+      "graver": 0.138
+     },
+     {
+      "at": [
+       1.37,
+       1.12,
+       10.32
+      ],
+      "pusher": 0.265,
+      "graver": 0.302
+     },
+     {
+      "at": [
+       1.38,
+       1.64,
+       10.33
+      ],
+      "pusher": 0.327,
+      "graver": 0.336
+     },
+     {
+      "at": [
+       1.1,
+       1.39,
+       10.36
+      ],
+      "pusher": 0.339,
+      "graver": 0.341
+     }
+    ],
+    "stone_spare_mm": 0.03
+   },
+   {
+    "stone": 12,
+    "shape": "round",
+    "size_mm": 0.7,
+    "at": [
+     2.73,
+     0.0,
+     9.85
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       2.5,
+       0.01,
+       10.11
+      ],
+      "pusher": 0.295,
+      "graver": 0.298
+     },
+     {
+      "at": [
+       2.76,
+       -0.27,
+       10.05
+      ],
+      "pusher": 0.315,
+      "graver": 0.332
+     },
+     {
+      "at": [
+       2.77,
+       0.26,
+       10.05
+      ],
+      "pusher": 0.336,
+      "graver": 0.339
+     },
+     {
+      "at": [
+       3.01,
+       0.0,
+       9.98
+      ],
+      "pusher": 0.117,
+      "graver": 0.143
+     }
+    ],
+    "stone_spare_mm": 0.03
+   }
+  ],
+  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+  "rules": "1a91e4d54e2e",
+  "weight": {
+   "cast_g": 1.984,
+   "bought_g": 0.0,
+   "gold_g": 1.984,
+   "stones_g": 0.005,
+   "total_g": 1.989,
+   "polished_g": 1.939,
+   "polished_g_range": [
+    1.924,
+    1.954
+   ],
+   "melt_g": [
+    3.968,
+    4.365
+   ]
+  },
+  "lightening": {
+   "strategy": "built lighter",
+   "saved_pct": 2.6,
+   "saved_g": 0.05,
+   "says": "the light version saves 0.05 g of gold (2.6 %)"
+  }
+ },
  "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
@@ -356,8 +2260,8 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
+  "date": "2027-01-01",
+  "round": 5,
   "yes": 3,
   "of": 3,
   "same_piece": true,
@@ -368,25 +2272,147 @@
   ],
   "weak": [
    [
-    "Two wavy rails forming the eye frame (WEAK, main)",
-    "Shoulders where the rails meet the shank (WEAK, main)"
+    "back of the band (WEAK, main)",
+    "rail flank (WEAK, minor)"
    ],
    [
-    "Cross-section of the frame strands (WEAK, minor)",
-    "Left junction of frame and shank (WEAK, minor)",
-    "Right junction of frame and shank (WEAK, minor)"
+    "right shoulder, far bead (WEAK, minor)",
+    "bead ends, all four (WEAK, minor)",
+    "seats (WEAK, minor)"
    ],
    [
-    "Rail cross-section and edges (WEAK, minor)",
-    "Rail junctions at the shoulders (WEAK, main)",
-    "Band at the shoulders (WEAK, minor)"
+    "far bead, right shoulder (WEAK, minor)",
+    "bead ends, left shoulder (WEAK, minor)"
    ]
   ],
   "worst": [
-   "Clean up the two shoulders: taper the rails to crisp points that flow smoothly onto the shank, with the lower rail sweeping over the right shoulder to a sharp tip, and remove the step and lump in the outline.",
-   "the frame-to-shank junctions, the right one first: the lower strand should run over the upper one and end in a clean sharp point on the shoulder, without the blended lump and notch; then give the left strand tips the same crisp separation.",
-   "the rail junctions at both shoulders: keep the lower rail as a clean separate strand over the upper one, tapering to a sharp tip on the band, and remove the soft lump and step there."
+   "the back of the band, wider than the photo",
+   "the right shoulder's far bead, about 0.6 mm long",
+   "the far bead's nub at the right shoulder"
   ],
-  "build": "1648089a8f87"
+  "remarks": [
+   {
+    "id": "1.5",
+    "grade": "WEAK",
+    "main": true,
+    "element": "back of the band",
+    "photo": "slimmer, about 0.75 mm",
+    "build": "1.05 x 1.02 mm",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "1.05 x 1.02 mm; the photo's about 0.75 would be too weak for a ring worn every day"
+    }
+   },
+   {
+    "id": "1.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "rail flank",
+    "photo": "one plain wall under the bead",
+    "build": "a narrow sloped strip between, even",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "strip even, its edge within 0.08 mm over 5 mm"
+    }
+   },
+   {
+    "id": "2.1",
+    "grade": "WEAK",
+    "main": false,
+    "element": "right shoulder, far bead",
+    "photo": "runs out to a fine point beside the near bead",
+    "build": "a short round end about 0.6 mm beyond the photo's point; the near bead still leads",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "about 0.6 mm longer than the photo's point"
+    }
+   },
+   {
+    "id": "2.3",
+    "grade": "WEAK",
+    "main": false,
+    "element": "bead ends, all four",
+    "photo": "sharp points",
+    "build": "blunt and round",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "round ends; a sharp point would not survive polishing"
+    }
+   },
+   {
+    "id": "2.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "seats",
+    "photo": "plain round holes",
+    "build": "a small step for the stone, bore narrower than the photo's",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "step and narrower bore carry the 0.70 mm stones"
+    }
+   },
+   {
+    "id": "3.7",
+    "grade": "WEAK",
+    "main": false,
+    "element": "far bead, right shoulder",
+    "photo": "dies out behind the near bead",
+    "build": "runs about 0.57 mm further, a small round nub beside it",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "0.57 mm longer, smooth"
+    }
+   },
+   {
+    "id": "3.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "bead ends, left shoulder",
+    "photo": "slim slanted points",
+    "build": "blunt and round, within about 0.15 mm of the photo's",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "within about 0.15 mm of the photo's ends; a round end wears better"
+    }
+   }
+  ],
+  "short": false,
+  "build": "300d8fed15fcd470",
+  "finish": "as delivered"
+ },
+ "stamp": {
+  "round": 5,
+  "first_signed": "2026-12-31T21:52:19+00:00",
+  "signed": "2027-01-01T17:59:37+00:00",
+  "minutes": 1207.3,
+  "sign_minutes": 15.0
  }
 }

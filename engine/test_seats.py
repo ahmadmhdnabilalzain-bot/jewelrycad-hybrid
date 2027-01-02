@@ -12,6 +12,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seats as S
 
+PETAL_Z = 12.28        # rg193's outer girdles
+
 TOL = 0.02
 R_IN, T, W = 8.65, 1.6, 8.0  # US 7 band, 1.6 thick, 8 wide
 R_OUT = R_IN + T
@@ -71,7 +73,7 @@ def main():
     pf[:2, :2] = [[-1, 0], [0, -1]]
     patch = S.SurfacePatch("cylinder", pf, size_u=6.0, size_v=5.0, radius=R_OUT)
     metal = metal - patch.shell(-2.0, 2.0, -1.6, 1.6, -T - 0.5, 0.5)
-    pave = S.pave_field(patch, 1.0)
+    pave = S.pave_field(patch, 1.0, karat=18)
 
     col = S.collet_setting(1.5, surface_frame(math.pi / 2), sink=0.2, host_depth=T + 0.5)
     settings = [*row, pave, col]
@@ -188,7 +190,7 @@ def main():
     host = m3d.Manifold.cube([14, 14, 2]).translate([-7, -7, -2])
     tilt = S.frame_at([0.3, -0.2, 0.0], [0.2, 0.1, 1.0], [1, 0, 0])  # off-axis: frames are honoured
     for c, mel, n_pr, frame in ((2.0, 0.9, 4, np.eye(4)), (1.6, 0.8, 4, tilt), (5.0, 1.3, 6, np.eye(4))):
-        halo = S.halo_head(c, mel, frame, centre_prongs=n_pr)
+        halo = S.halo_head(c, mel, frame, centre_prongs=n_pr, karat=18)
         man = S.apply_settings(host, [halo])
         assert S.manifold_to_trimesh(man).is_watertight
         hg = [S.trimesh_to_manifold(g) for g in S.stone_solids([halo])]
@@ -225,11 +227,11 @@ def pave_budget():
         assert dev < 0.005 and len(coarse.faces) < len(fine.faces), (kind, dev, len(coarse.faces), len(fine.faces))
 
     # A 150+ stone flat field (was 3.6 M triangles) and 136+ melee around a bangle (r = 33, was 3.76 M).
-    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0)
+    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0, karat=18)
     plate = m3d.Manifold.cube([22, 14, 1.5]).translate([-11, -7, -1.9])
     r = 33.0
     cyl = S.SurfacePatch("cylinder", np.eye(4), 2 * math.pi * r * 0.25, 5.0, radius=r)
-    cyl_st = S.pave_field(cyl, 1.2)
+    cyl_st = S.pave_field(cyl, 1.2, karat=18)
     bangle = (m3d.Manifold.cylinder(6, r, r, 720) - m3d.Manifold.cylinder(6, r - 2, r - 2, 720)).translate([0, 0, -3])
     for name, metal, st, n_min in (("flat", plate, flat, 150), ("bangle", bangle, cyl_st, 136)):
         assert len(st.stones) >= n_min, (name, len(st.stones))
@@ -328,6 +330,38 @@ def centre_stones():
     print(f"centre stones OK: {len(S.FANCY_SHAPES)} cuts seated and galleried, {ai.volume() - done.volume():.0f} mm³ "
           f"removed, castability {rep['verdict']}")
 
+def test_a_hole_as_deep_as_its_metal_opens_it():
+    """rg193: seat cups as deep as their wall left a skin of zero thickness under every stone, which the general body
+    thickened into a plug."""
+    foot = 11.32
+    for seat_z in (PETAL_Z - S.girdle_height(1.6, "seat"), 12.1, 12.0968):
+        wall = m3d.Manifold.extrude(m3d.CrossSection.circle(2.0, 96), seat_z - foot).translate((0.0, 0.0, foot))
+        frame = S.frame_at((0.0, 0.0, seat_z), (0.0, 0.0, 1.0))
+        for cast in (False, True):
+            st = S.cluster_head([(1.6, frame)], cup_height=seat_z - foot, cast_in_place=cast)
+            cut = S.apply_settings(wall, [st], max_faces=None)
+            through = cut.ray_cast((0.01, 0.02, seat_z + 2.0), (0.01, 0.02, foot - 2.0))
+            assert not through, (seat_z, cast, [h.distance for h in through])
+
+
+def test_the_gallery_leaves_no_knife_edge_under_a_shallow_pavilion():
+    """The core ended on the seat plane, and a shallow cone running down into it left a tongue thinning to nothing
+    (the trillion's, about 20 degrees): a feather edge no casting fills."""
+    import final_check as F
+
+    shape, L, Wd, hs, wall = "trillion", 7.0, 5.0, 2.5, 0.45
+    zg = S.fancy_girdle_height(shape, Wd)
+    seat = S.offset_frame(np.eye(4), dz=hs)
+    head = m3d.Manifold.extrude(S._section(shape, L, Wd, 1.0), hs + zg + 0.6 + 1.2).translate([0, 0, -1.2])
+    out = S.apply_settings(head, [S.fancy_seat(shape, L, Wd, seat, hs, hole_ratio=0.45),
+                                  S.open_gallery(shape, L, Wd, seat, hs, wall)])
+    mesh = S.manifold_to_trimesh(out)
+    got = F.check_feather_edges(mesh, F._surface(mesh))
+    assert got.status == F.PASS, got.reason
+
+
 if __name__ == "__main__":
     main()
     centre_stones()
+    test_the_gallery_leaves_no_knife_edge_under_a_shallow_pavilion()
+    test_a_hole_as_deep_as_its_metal_opens_it()

@@ -1,0 +1,57 @@
+# The decisions a designer takes for necklaces and chains, photo to castable file, in order; rows are in knowledge/decisions/.
+kind: necklace_chain
+for: [necklace, chain.cable, chain.curb, chain.figaro, chain.rolo, chain.byzantine, chain.rope, chain.box, chain.snake, chain.wheat]
+asked: 'necklace|chain|choker|lariat'
+places:
+- {decision: 'What is settled first for a necklace ordered from a photo?', stage: read the photo, axes: [photo], rows: [necklace_first], state: weak}
+- {decision: 'How do I tell which chain it is from a photo: cable, curb, figaro, rolo, box, rope, snake, wheat or byzantine?', stage: read the photo, axes: [photo], rows: [chain_type_from_photo], state: closed}
+- {decision: 'What are choker, princess, matinee and opera, and where does each fall?', stage: length, axes: [neck], rows: [necklace_length_names], state: closed}
+- {decision: 'How long is a choker or collar for a given neck size?', stage: length, axes: [neck circumference C], rows: [choker_by_neck], state: weak}
+- {decision: 'How far does a lariat or a Y drop run?', stage: length, axes: [style], rows: [lariat_and_y_drop], state: closed}
+- {decision: 'How thick is a chain, cable, curb, rope, box, snake, mariner or figaro?', stage: chain, axes: [chain type], rows: [chain_gauge], state: weak}
+- {decision: 'What width of chain goes with a pendant of a given size and weight?', stage: chain, axes: [pendant size and weight], rows: [chain_width_for_pendant], state: closed}
+- {decision: 'What are the wire and link proportions of a cable or rolo chain for a chain width?', stage: chain, axes: [chain width W], rows: [cable_link_proportions], state: closed}
+- {decision: 'What are the wire and link proportions of a curb or figaro chain?', stage: chain, axes: [chain width W], rows: [curb_link_proportions], state: weak}
+- {decision: 'What ring size makes a chainmaille weave such as byzantine or 4-in-1?', stage: chain, axes: [wire diameter d], rows: [weave_aspect_ratio], state: closed}
+- {decision: 'How many grams does a plain cable chain weigh for its width and alloy?', stage: chain, axes: [width W, length L, alloy], rows: [chain_grams], state: weak}
+- {decision: 'How thick must a chain be not to break, and how weak is a hollow chain?', stage: chain, axes: [type], rows: [chain_strength], state: closed}
+- {decision: 'How are the links of a bracelet or necklace joined, and at what size?', stage: links and joints, axes: [link], rows: [link_joint], state: closed}
+- {decision: 'What gap must cast interlocked links have so that they move and do not fuse?', stage: links and joints, axes: [casting, joint], rows: [cast_link_clearance], state: closed}
+- {decision: 'What size jump ring and how is it closed on a chain or pendant?', stage: links and joints, axes: [wire diameter d], rows: [jump_ring_closing], state: closed}
+- {decision: 'What pitch has a stone line bracelet link?', stage: units and collar, axes: [stone size], rows: [line_link_pitch], state: weak}
+- {decision: 'How much gap and swivel do units need so that a collar or tennis necklace curves round the neck and lies flat?', stage: units and collar, axes: [unit pitch p, neck curve], rows: [collar_unit_gap], state: weak}
+- {decision: 'How do the units or links of a graduated necklace get smaller from the centre to the clasp?', stage: units and collar, axes: [length, centre size], rows: [collar_graduation], state: weak}
+- {decision: 'How far apart are stations or motifs on a station necklace?', stage: units and collar, axes: [length, motif size], rows: [station_spacing], state: weak}
+- {decision: 'How is the centre motif or drop of a necklace joined so that it hangs level and does not tip forward?', stage: units and collar, axes: [centre width w, weight], rows: [centre_piece_attach], state: weak}
+- {decision: 'Which clasp suits which chain, bracelet, necklace or anklet?', stage: clasp, axes: [piece], rows: [clasp_choice], state: closed}
+- {decision: 'What size of lobster or spring-ring clasp matches the width W?', stage: clasp, axes: [chain width W], rows: [clasp_size_by_chain], state: closed}
+- {decision: 'Which clasp, and what holds the piece if it opens?', stage: clasp, axes: [piece], rows: [clasp_safety], state: weak}
+- {decision: 'How thick is a box clasp tongue, and what wire for the end jump ring of a chain?', stage: clasp, axes: [clasp], rows: [clasp_tongue_and_end_ring], state: weak}
+- {decision: 'What does an extension tail measure and how is its end finished?', stage: clasp, axes: [length], rows: [extender_and_ends], state: weak}
+- {decision: 'May a lobster, spring ring or box clasp be soldered to the chain and pickled?', stage: clasp, axes: [chain], rows: [clasp_solder_heat], state: closed}
+- {decision: 'Why does the clasp slide to the front of a necklace?', stage: balance and wear, axes: [weight], rows: [clasp_stays_back], state: weak}
+- {decision: 'How heavy may a necklace be for all-day wear?', stage: balance and wear, axes: [style, length], rows: [necklace_weight_total], state: weak}
+- {decision: 'What must pass through a bail or end ring?', stage: balance and wear, axes: [any], rows: [passing_clearances], state: weak}
+- {decision: 'How do I stop a necklace or bracelet unit from flipping, or the whole bracelet rolling its motif to the underside of the wrist?', stage: balance and wear, axes: [units], rows: [link_must_not_turn], state: closed}
+- {decision: 'Why and when are pearls knotted, and how is a pearl necklace cared for?', stage: balance and wear, axes: [pearls], rows: [pearl_knotting], state: closed}
+- {decision: 'How is a rigid collar or neck ring made to sit without spinning?', stage: balance and wear, axes: [collar], rows: [rigid_collar_stays], state: closed}
+- {decision: 'How is a chain or linked bracelet polished without the wheel catching it?', stage: finish, axes: [chain], rows: [chain_polish_safe], state: weak}
+- {decision: 'What do box, snake, rope and wheat chains weigh per length and width?', stage: chain, axes: [width, length], rows: [snake_box_rope_weights], state: open}
+- {decision: resizing a chain or bracelet, axes: [length], rows: [brc_resize], state: weak}
+- {decision: karat for daily wear, axes: [karat], rows: [chain_daily_karat], state: weak}
+- {decision: links per tree, axes: [detail], rows: [links_per_tree], state: weak}
+- {decision: curb for target weight, axes: [detail], rows: [curb_for_target_weight], state: weak}
+- {decision: stations into bought chain, axes: [detail], rows: [stations_into_bought_chain], state: weak}
+- {decision: cast chain against machine, axes: [detail], rows: [cast_chain_against_machine], state: weak}
+- {decision: box tongue spring, axes: [detail], rows: [box_tongue_spring], state: weak}
+- {decision: hook clasp, axes: [detail], rows: [hook_and_eye_clasp], state: weak}
+- {decision: bead necklace, axes: [detail], rows: [gold_bead_necklace_sizes], state: weak}
+- {decision: soldering onto finished chain, axes: [detail], rows: [jump_ring_on_finished_chain_heat], state: weak}
+- {decision: drops along a necklace, axes: [detail], rows: [ear_drop_space, magnetic_clasp_use], state: weak}
+- {decision: mesh strap, axes: [detail], rows: [milanese_mesh_strap], state: weak}
+- {decision: trade and rare builds of necklace chain, axes: [detail], rows: [chain_style_strength, necklace_front_curve], state: weak}
+- {decision: other rare builds of necklace chain, axes: [detail], rows: [body_chain_break_safe, screw_barrel_clasp], state: weak, only: [necklace]}
+- {decision: torque collar size, axes: [shared row], rows: [torque_collar_size], state: weak, only: [chain.byzantine]}
+- {decision: byzantine against curb gold, axes: [shared row], rows: [byzantine_against_curb_gold], state: weak, only: [chain.byzantine]}
+- {decision: snake segments, axes: [shared row], rows: [snake_segments], state: weak, only: [chain.byzantine]}
+- {decision: clasp for weak hands, axes: [shared row], rows: [clasp_for_weak_hands], state: weak, only: [chain.byzantine]}

@@ -1,0 +1,9 @@
+# A child and whoever wears it; rows are in knowledge/decisions/.
+kind: wearer
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar, head_ornament]
+all_kinds: true
+asked: 'child|allerg|nickel'
+places:
+- {decision: child small parts, axes: [detail], rows: [child_small_parts], state: weak}
+- {decision: child metal limits, axes: [detail], rows: [child_metal_limits], state: weak}
+- {decision: nickel against skin, axes: [detail], rows: [nickel_against_skin], state: weak}

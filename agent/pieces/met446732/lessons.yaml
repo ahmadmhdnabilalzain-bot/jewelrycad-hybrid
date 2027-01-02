@@ -1,0 +1,69 @@
+- what: a pierced tube was built with ten openings round it and passed the sign-off and three readers; the photo has nine
+  seen: the rows on the unrolled photo do not fall on the build's rows; side by side at one size nobody noticed
+  cause: the count round a tube was taken by eye, where only half of the round is in sight and the edge rows are squeezed together
+  cure: >-
+    unroll the photo through the camera (place along the hoop, angle round the tube), then fit count, phase and drift of the
+    pattern to the dark openings over the whole length
+  proof: nine fits both halves over 47 and 91 mm of hoop, ten does not
+  element: openwork.pierced_sheet
+  piece: met446732
+- what: the finished outside kept a knife edge of 0.06 mm beside the hinge, in both weights
+  seen: quick_check named a thin plate patch in the light version only
+  cause: a hinge barrel is cut out of a round tube, and the tube's skin runs out to nothing where the two rounds meet
+  cure: cut the skin back square where it falls under 0.6 mm, 1.2 mm each side of the split
+  proof: 0.06 mm at the skin's end in the section before, 0.6 mm and a square end after, in both weights
+  element: bracelet.bangle.hinged
+  piece: met446732
+- what: openings with a rounded rim failed the facet turn at 10.5 of 5.0 degrees
+  seen: nearly all wide pairs lay 0.1 mm under the outer skin, where the opening's flat wall meets the first ring of the round
+  cause: the wall's tall facets are wide, and the first ring turned 15 degrees against them
+  cure: break the edge once at 45 degrees, 0.055 mm wide; a crease is no coarse curve and the polish rounds it
+  proof: turn p95 10.5 before, 4.7 and 3.9 after on the two halves of the hoop
+  element: openwork.pierced_sheet
+  piece: met446732
+- what: the contact shadow was taken for the piece when its outline was compared
+  seen: red all along the shadow side, and a muzzle that seemed to need another bump
+  cause: shadow beside polished gold is warm, so a matte by brightness and a low colour limit both keep it
+  cure: cut the gold by how pure its colour is, and choose the limit on the photo alone before looking at the build
+  proof: outline overlap in the first view 0.88 with the shadow counted, 0.94 without it, on one and the same build
+  element: relief.repousse_style
+  piece: met446732
+- what: two readers called the sculpted heads bars and lumps laid on a ball, though every form stood at its place
+  seen: hard joints round each fold, a muzzle in steps, a seam on the wrist side
+  cause: each fold was a body of its own (a swept bar or an ellipsoid) joined to the head by a union
+  cure: >-
+    unroll the head's skin to a map in mm, lay the photos on it, trace each form as a closed outline, swell each outline like a skin
+    under pressure (solve Poisson inside it), join with a soft maximum and move the skin once by the sum
+  proof: sheet.jpg against the commit before; the folds cross the seam unbroken; readers have not graded it yet
+  element: relief.repousse_style
+  piece: met446732
+- what: a clasp pin with a button at one end and a ball at the other was one solid body, and could never have been put in
+  seen: three judges; the sign-off was clean, for the pin held the halves and touched nothing
+  cause: each part was proven in its place, none on its way there
+  cure: >-
+    make every loose part come out in the build: unscrew the ball along its own thread, draw the pin the whole way, then swing the
+    half; state the thread, its hand and what keeps it from working loose
+  proof: opens.py, nothing touches while the ball is unscrewed and the pin is drawn 16 mm; pulled straight, the thread stops the ball
+  element: bracelet.bangle.hinged
+  piece: met446732
+- what: one head's forms stood up to 1.5 mm wrong in the second view while the outline agreed
+  seen: a judge saw the right head's eye and knob too far from its muzzle
+  cause: the second camera was fitted on the outline alone and stood 2 degrees off; an outline hardly moves when a round body turns
+  cure: fit the camera on named places inside the form as well, seven on each head, and look at the error of every one
+  proof: residual up to 123 px before, under 30 px after, of 3264
+  element: relief.repousse_style
+  piece: met446732
+- what: a snout was modelled as bumps and notches, three rounds long, and never looked like the photo's
+  seen: soft double ridges where the photo has one crisp flat plate
+  cause: the forms were placed from the whole view, where glare and shadow split one plate into several
+  cure: unroll the photo at 140 px a mm with a grid, trace the one lit outline, lay it as a thin plate on a level bed
+  proof: the plate, its bridge and both pockets fall on the photo's in view 2, each head with its own
+  element: relief.repousse_style
+  piece: met446732
+- what: small loose triangles punched into the crown, meant as the photo's worn scales
+  seen: three judges called them loose triangles; the nick check refused seven of them
+  cause: a worn row of scales was copied as single marks
+  cure: draw the whole field of scales, nearly flat, and let it fade out; no single marks on a plain face
+  proof: no nick found on either weight
+  element: relief.repousse_style
+  piece: met446732

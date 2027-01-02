@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+import preprocess  # noqa: E402
 
 VIEWS = ("hero", "front", "top", "three_quarter_left")
 CROP = 800
@@ -33,7 +34,7 @@ def main():
     a = ap.parse_args()
     jd = Path(a.job_dir)
     S = 520
-    rows = [[("photo", Image.open(a.photo).convert("RGB"))]
+    rows = [[("photo", preprocess.open_photo(a.photo).convert("RGB"))]
             + [(f"with stones · {v}", Image.open(jd / "renders" / "with_stones" / f"{v}.png").convert("RGB"))
                for v in VIEWS if (jd / "renders" / "with_stones" / f"{v}.png").exists()],
             [("", None)] + [(f"metal only · {v}", Image.open(jd / "renders" / "metal_only" / f"{v}.png").convert("RGB"))

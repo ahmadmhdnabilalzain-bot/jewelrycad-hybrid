@@ -318,6 +318,8 @@ def gem(name: str) -> dict:
 #   ("base", (below, horizon, zenith))         the tent's walls and the table, by elevation
 #   ("rect", az0, az1, el0, el1, level, soft[, fall])  a softbox, strip box or black flag (az wraps)
 #   ("disc", az, el, radius, level, soft[, fall])      an octabox, or the dark lens of the camera
+#   ("grade", az_half, el, el_half, soft, ramp, k)     the card in front, graded: times 1-k to 1+k from el-ramp to el+ramp
+#   ("card", az, az_half, el0, el1, level, soft)      a light card: raises what is darker to `level`, dims nothing
 # fall: the share of its level a box loses from its hot centre to its rim. An evenly lit panel turned every flat face
 # of a band into one blank white area; a real softbox falls off, and the face shows a gradient.
 # plus lamps that light only the sweep (the shadow under the piece); the metal never sees them.
@@ -336,6 +338,19 @@ STUDIOS = {
             ("rect", -34.0, 34.0, -34.0, 42.0, 3.4, 16.0, 0.8),  # front fill: the white card around the lens, to the table
             ("rect", -180.0, 180.0, -90.0, -34.0, 1.2, 12.0),  # the white table under and around the piece
             ("disc", 0.0, 22.0, 6.0, 0.5, 5.0),              # the camera's dark lens
+            # light running to dark across what a face square to the lens mirrors (a front view's flat side face
+            # rendered one even tan under the plain card: metal_contrast 0.08)
+            ("grade", 30.0, 2.0, 30.0, 8.0, 12.0, 0.6),
+            # two light cards, in front and round the sides and back: between the softboxes the tent mirrored 0.05, and a
+            # flat polished face turned into it read as dark olive-brown gold (V 0.4). The metals keep their hue at any
+            # brightness, so only light mends it. Dimmer than this a face goes dark again, brighter the metal goes flat
+            ("card", 0.0, 75.0, -34.0, 90.0, 0.3, 8.0),
+            ("card", 180.0, 110.0, -34.0, 90.0, 0.45, 8.0),
+            # the two black flags, behind the piece low and high: a face mirrors them only at a grazing angle, so they
+            # draw the dark edges polished metal has and never fill a face that looks at the lens. The low one stops under
+            # the horizon: reaching 10 degrees it filled the top face of a bar seen from low down, which read as black
+            ("rect", 135.0, 225.0, -34.0, -4.0, 0.04, 8.0),
+            ("rect", 130.0, 230.0, 55.0, 90.0, 0.04, 8.0),
         ],
         "lamps": [
             {"name": "lamp_key", "pos": (-0.25, 1.3, 0.35), "size": (0.6, 0.6), "power": 1.0},
@@ -376,6 +391,17 @@ def tent_envmap(studio: str = "tent", width: int = 2048) -> np.ndarray:
         if e[0] == "base":
             lo, mid, hi = e[1]
             img[:] = np.where(el < 0, lo + (mid - lo) * _smooth(1 + el / 25.0), mid + (hi - mid) * _smooth(el / 70.0))
+            continue
+        if e[0] == "grade":
+            _, half, ec, eh, soft, ramp, k = e
+            m = np.clip(1 - (np.abs(az) - half + 4) / soft, 0, 1) * np.clip(1 - (np.abs(el - ec) - eh + 4) / soft, 0, 1)
+            img *= 1 + m * k * np.clip((el - ec) / ramp, -1, 1)
+            continue
+        if e[0] == "card":
+            _, c, hw, e0, e1, lvl, soft = e
+            d = np.abs((az - c + 180) % 360 - 180)
+            w = _smooth((hw - d) / soft + 0.5) * _smooth(((e1 - e0) / 2 - np.abs(el - (e0 + e1) / 2)) / soft + 0.5)
+            img = np.maximum(img, lvl * w)
             continue
         if e[0] == "rect":
             _, a0, a1, e0, e1, lvl, soft, *fall = e

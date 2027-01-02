@@ -1,5 +1,7 @@
 """Claws drawn closed over a stone become claws a setter can use. Run: python engine/bench/test_claws.py"""
 import sys
+import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -9,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist, claws, stone_plan  # noqa: E402
+from bench import checklist, claws, held, nicks, quick_check, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
-from cad.bracelets import model  # noqa: E402
+from cad.bracelets import model, seat  # noqa: E402
 
 STONE = export.Stone('round', (6.0,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
 
@@ -45,6 +47,47 @@ def test_closed_claws_stand_free_and_keep_their_length():
     for row in report:                                              # 1.6 up + 0.8 in + 0.2 to file
         assert abs(row['tip_mm'] - 2.6) < 0.05, row
     assert abs(cast.bounding_box()[5] - 2.6) < 0.05
+
+
+# the riser section of one of N5's square claws as claws._claws_of cut it (commit 311fa63c): x,y in the stone's frame
+N5_CORNER = """
+    -1.905,-3.244 -1.882,-3.241 -1.858,-3.236 -1.835,-3.228 -1.813,-3.219 -1.792,-3.208 -1.772,-3.195 -1.752,-3.181
+    -1.735,-3.164 -1.719,-3.147 -1.704,-3.128 -1.691,-3.107 -1.68,-3.086 -1.671,-3.064 -1.664,-3.041 -1.658,-3.018
+    -1.655,-2.994 -1.654,-2.97 -1.654,-2.837 -1.664,-2.831 -1.668,-2.817 -1.82,-2.723 -1.994,-2.598 -2.16,-2.462
+    -2.316,-2.315 -2.462,-2.16 -2.598,-1.994 -2.709,-1.839 -2.721,-1.837 -2.729,-1.824 -2.97,-1.824 -2.994,-1.825
+    -3.018,-1.828 -3.041,-1.833 -3.064,-1.841 -3.086,-1.85 -3.107,-1.861 -3.128,-1.874 -3.147,-1.888 -3.164,-1.905
+    -3.181,-1.922 -3.195,-1.941 -3.208,-1.962 -3.219,-1.983 -3.228,-2.005 -3.236,-2.028 -3.241,-2.051 -3.244,-2.075
+    -3.245,-2.099 -3.245,-2.97 -3.244,-2.994 -3.241,-3.018 -3.236,-3.041 -3.228,-3.064 -3.219,-3.086 -3.208,-3.107
+    -3.195,-3.128 -3.181,-3.147 -3.164,-3.164 -3.147,-3.181 -3.128,-3.195 -3.107,-3.208 -3.086,-3.219 -3.064,-3.228
+    -3.041,-3.236 -3.018,-3.241 -2.994,-3.244 -2.97,-3.245 -1.929,-3.245
+"""
+
+
+def test_the_end_of_a_square_corner_claw_has_no_nick():
+    """Its straight sides were single edges and its dome long slivers, which the sign-off refused as a nick 0.29 mm deep
+    (piece-1)."""
+    section = m3d.CrossSection([[[float(v) for v in point.split(',')] for point in N5_CORNER.split()]])
+    foot = m3d.Manifold.extrude(section.offset(0.3, m3d.JoinType.Round, 2.0, 64), 0.6).translate([0, 0, -0.55])
+    end = seats.manifold_to_trimesh(claws._claw_end(section, 1.7430) + foot)
+    assert nicks.find(end) == [], nicks.find(end)
+
+
+def test_the_end_of_a_claw_with_a_hollow_side_has_no_nick():
+    """A heart's tip claw: its section has hollow sides and repeated outline points, which made slivers in the dome."""
+    basket = seat.basket('heart', 4.07, 4.07, 18)
+    cast, _ = claws.open_claws(seats.manifold_to_trimesh(basket.metal), [basket.stone])
+    assert nicks.find(quick_check._as_sent(cast)) == []
+
+
+def test_the_wall_of_a_cast_claw_over_the_drop_path_leaves_no_touching_edge():
+    """A basket's seat was cut with the drop path's own clearance: at a corner of the path the writer welded the two walls
+    into one edge, and the export laid a peg there. It shows where 32-bit rounding is coarse, far along a bracelet."""
+    for shape, length, width, x in (('marquise', 6.51, 3.26, 123.0), ('pear', 5.09, 3.26, 67.0)):
+        basket = seat.basket(shape, length, width, 18)
+        stone = replace(basket.stone, position=tuple(np.add(basket.stone.position, (x, 0.0, 0.0))))
+        metal = seats.manifold_to_trimesh(basket.metal.translate([x, 0.0, 0.0]))
+        cast, report = claws.open_claws(metal, [stone], claws.LINKED_END)
+        assert report and not len(export.pinch_edges(cast)), (shape, len(export.pinch_edges(cast)))
 
 
 def test_an_open_head_is_left_exactly_as_it_is():
@@ -121,6 +164,132 @@ def test_a_claw_with_no_room_beside_the_stone_is_refused():
         assert 'beside the girdle' in str(error)
     else:
         raise AssertionError('a claw thinner than its casting floor was written')
+
+
+# A claw cast over the stone's edge, with its foot in the seat: the setter's bur takes the foot (claws._feet)
+RAIL = 0.45                                                     # of the claw stands beside the stone
+
+
+def foot_head(foot: float = 0.5, claws_up: bool = True) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(as set, as cast): four claws 0.9 thick that start 0.45 inside the girdle of a 6 mm stone. As set the stone's own
+    room is cut out of them; as cast that room is still full of metal down to `foot` under the girdle."""
+    gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    parts, inner = [box((-4, 4), (-4, 4), (-4, -3))], []
+    for turn in (0, 90, 180, 270):
+        parts.append((box((1.6, 3 + RAIL), (-0.45, 0.45), (-3.1, 0.0)) + box((2.55, 3 + RAIL), (-0.45, 0.45), (-0.1, 1.1))).rotate([0, 0, turn]))
+        inner.append(box((2.55, 3.05), (-0.45, 0.45), (-foot, 1.1 if claws_up else 0.0)).rotate([0, 0, turn]))
+    solid = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    done = solid - gem
+    return done, done + (m3d.Manifold.batch_boolean(inner, m3d.OpType.Add) ^ solid)
+
+
+def answer(done: m3d.Manifold, cast: m3d.Manifold) -> str:
+    try:
+        claws.check_as_set(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE])
+    except claws.ClawError as error:
+        return str(error)
+    return ''
+
+
+def test_a_claws_foot_in_the_seat_is_the_setters_to_cut():
+    done, cast = foot_head()
+    assert (cast - done - box((-9, 9), (-9, 9), (-0.05, 9))).volume() > 4 * claws.ELSEWHERE_MM3      # refused without the rule
+    assert answer(done, cast) == '', answer(done, cast)
+    rows = claws.bearings(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE])
+    assert len(rows) == 4 and {r['stone'] for r in rows} == {0}
+    for r in rows:
+        assert 0.4 < r['depth_mm'] <= 0.51 and abs(r['left_mm'] - RAIL) < 0.05 and abs(r['cast_mm'] - 0.9) < 0.05, r
+        assert abs(r['left_at']) < 0.12 and 0.4 < r['share'] < 0.6 and r['cut_mm3'] > 0.1, r
+
+
+def test_a_rounded_tip_is_not_told_as_cut_away():
+    done, cast = foot_head()
+    tips = [box((2.0, 3.3), (-1, 1), (1.0, 1.2)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]      # 0.15 left on top
+    rows = claws.bearings(seats.manifold_to_trimesh(done - m3d.Manifold.batch_boolean(tips, m3d.OpType.Add)),
+                          seats.manifold_to_trimesh(cast), [STONE])
+    assert len(rows) == 4 and all(0.4 < r['share'] < 0.6 for r in rows), rows
+
+
+def test_the_setter_reads_which_how_deep_which_bur_and_what_is_left():
+    done, cast = foot_head()
+    line, = claws.bearing_remark(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE], 15.0)
+    for words in ('4 claws, on stone 1 (6 mm)', '90 degree bur', 'mm under the girdle', 'mm3 a claw', 'LEFT at the thinnest: 0.4'):
+        assert words in line, line
+    plain = seats.manifold_to_trimesh(head(bend=False))
+    assert claws.bearing_remark(plain, plain, [STONE], 15.0) == ()
+
+
+def test_metal_that_is_no_claws_foot_stays_refused():
+    """Each planted into a true piece whose own feet are accepted."""
+    done, cast = foot_head()
+    planted = {
+        'a plate under the stone': box((-1.5, 1.5), (-1.5, 1.5), (-1.3, -1.0)),
+        'a block under the open middle of a side': box((1.7, 2.3), (1.7, 2.3), (-0.6, -0.1)),
+        'a window in the rail filled': box((2.0, 2.5), (0.5, 1.2), (-2.4, -1.6)),
+        'a lump on the outer side': box((3.4, 3.7), (-0.3, 0.3), (-1.4, -0.8)),
+        'a foot down to the culet': box((1.0, 2.6), (-0.45, 0.45), (-1.9, -0.4)),
+    }
+    for name, more in planted.items():
+        assert 'away from the stones' in answer(done, cast + more), name
+
+
+def test_a_foot_that_hangs_on_no_claw_is_refused():
+    done, cast = foot_head(claws_up=False)                      # feet up to the girdle, and nothing cut over it
+    slit = box((-2.99, 2.99), (-2.99, 2.99), (-0.12, 0.02))     # and a foot parted from its claw by a slit
+    for loose in (cast - (cast - done ^ box((-9, 9), (-9, 9), (-0.05, 9))), foot_head()[1] - (foot_head()[1] - done ^ slit)):
+        assert 'away from the stones' in answer(done, loose)
+
+
+def test_a_claw_that_the_cut_goes_through_is_refused():
+    done, cast = foot_head()
+    slit = box((2.0, 4.0), (-1, 1), (0.1, 0.25))
+    assert 'cuts 1 claws through' in answer(done - slit, cast), answer(done - slit, cast)
+    thread = box((2.0, 3 + RAIL - 0.05), (-1, 1), (0.1, 0.25))
+    assert 'cuts 1 claws through' in answer(done - thread, cast)
+    gone = box((2.0, 4.0), (-1, 1), (0.0, 2.0))
+    assert 'cuts 1 claws through' in answer(done - gone, cast)
+
+
+def test_the_feet_are_read_anew_when_the_metal_changes():
+    done, cast = foot_head()
+    look, metal = seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast)
+    first = claws.bearings(look, metal, [STONE])
+    metal.vertices[:, 2] += 9.0                                 # the same object, moved away from its stone
+    assert len(first) == 4 and claws.bearings(look, metal, [STONE]) != first
+
+
+def sheet(as_set: m3d.Manifold, metal: m3d.Manifold) -> str:
+    """The spec sheet of a piece whose builder gave no remark at all."""
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [STONE], checklist.Order('pendant', design='head'), out,
+                                 photo_stones=[], as_set=seats.manifold_to_trimesh(as_set))
+        return ' '.join(checklist._sheet_text(rep['files']['pdf']).split())
+
+
+def test_the_sign_off_puts_the_bearings_on_the_sheet_without_the_builders_help():
+    said = sheet(*foot_head())
+    assert said.count('BEARINGS') == 1 and '4 claws, on stone 1' in said and 'LEFT at the thinnest: 0.4' in said, said
+    assert 'BEARINGS' not in sheet(head(bend=True), opened(head(bend=True))[0])         # claws with no foot: nothing to say
+
+
+def test_a_claw_drawn_set_is_the_cast_claw_moved_and_adds_no_gold():
+    """Four cast posts with the stone's way bitten out of their inner faces, as a seat bur leaves them."""
+    gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    crown = gem.bounding_box()[5]
+    posts = [box((2.75, 3.65), (-0.45, 0.45), (-3.1, 0.35)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    way_in = m3d.Manifold.cylinder(8, 3.05, 3.05, 256).translate([0, 0, -0.6])
+    cast = box((-4, 4), (-4, 4), (-4, -3)) + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - way_in
+    mesh = seats.manifold_to_trimesh(cast)
+    shut = claws.press(mesh, [STONE], posts)
+    row, = held.set_gold(mesh, shut, [STONE])
+    assert not row['from_nothing'] and row['added_mm3'] > .05 and abs(row['added_mm3'] - row['removed_mm3']) <= held.GOLD_TOL_MM3, row     # moved, not made
+    over = m3d.Manifold.cylinder(crown, 2.9, 2.9, 256) - m3d.Manifold.cylinder(crown, 2.0, 2.0, 256)
+    assert (seats.trimesh_to_manifold(shut) ^ over).volume() > .02, 'the claws reach over the stone'
+    assert (seats.trimesh_to_manifold(shut) ^ gem).volume() < 1e-3, 'and stand on it, not in it'
+    assert len(seats.trimesh_to_manifold(shut).decompose()) == 1, 'one piece, as the casting is: no crumbs, no loose tip'
+    # the fault: the uncut posts drawn back over the casting is gold that nobody cast
+    drawn = seats.manifold_to_trimesh(cast + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - gem)
+    assert held.set_gold(mesh, drawn, [STONE])[0]['from_nothing']
 
 
 if __name__ == '__main__':

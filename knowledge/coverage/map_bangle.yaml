@@ -1,0 +1,17 @@
+# Bangles and cuffs; rows are in knowledge/decisions/.
+kind: bangle
+for: [bracelet.bangle, bracelet.cuff]
+asked: 'bangle|cuff'
+places:
+- {decision: inside of a bangle, axes: [hand, shape], rows: [bangle_inside], state: weak}
+- {decision: bangle band section, axes: [style], rows: [brc_bangle_section], state: closed}
+- {decision: cuff gap and fit, axes: [wrist], rows: [brc_cuff_gap, cuff_fit], state: weak}
+- {decision: size chart for Indian numbers and children, axes: [wrist, age], rows: [bangle_size_chart], state: weak}
+- {decision: brc stamp, axes: [detail], rows: [brc_stamp], state: weak}
+- {decision: brc bench order, axes: [detail], rows: [brc_bench_order], state: weak}
+- {decision: bracelet allowance by width, axes: [detail], rows: [bracelet_allowance_by_width], state: weak}
+- {decision: expanding bangle size, axes: [detail], rows: [expanding_bangle_size], state: weak}
+- {decision: bangle width small wrist, axes: [detail], rows: [bangle_width_small_wrist], state: weak}
+- {decision: open cuff wall vs closed, axes: [detail], rows: [open_cuff_wall_vs_closed], state: weak}
+- {decision: bangle over stiff thumb, axes: [detail], rows: [bangle_over_stiff_thumb], state: weak}
+- {decision: a customary set, axes: [count], rows: [gulf_bangle_set, tr_bridal_gold], state: weak, only: [bracelet]}

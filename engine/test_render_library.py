@@ -104,6 +104,31 @@ def test_a_failed_blender_run_says_why():
         raises(R.BlenderError, lambda: R.run_scene(crash, cfg, Path(d)), "ring", "hero", "code 3", "out of memory")
 
 
+def test_a_flat_piece_in_the_cad_frame_stands_up_facing_the_camera():
+    """A CAD necklace (front +Z, top +Y: cad/necklaces.py) was drawn lying on its back: conventional=True skipped the pose."""
+    plate = trimesh.creation.box((10.0, 6.0, 1.0))
+    face = trimesh.creation.box((1.0, 1.0, 1.0)).apply_translation([0, 0, 1.0])       # a mark on the front
+    bail = trimesh.creation.box((2.0, 2.0, 1.0)).apply_translation([0, 4.0, 0])       # and one at the top
+    mesh = trimesh.util.concatenate([plate, face, bail])
+    n = len(plate.vertices)
+
+    def drawn(kind):
+        with tempfile.TemporaryDirectory() as d:
+            R.build_scene(R.RenderJob(mesh, [], "gold_18k_yellow", kind=kind, preset="preview", views=["front"],
+                                      conventional=True), Path(d) / "work", Path(d) / "out")
+            V = np.load(Path(d) / "work" / "metal.npz")["V"].astype(float)
+        return V[:n].mean(0), V[n:n + len(face.vertices)].mean(0), V[n + len(face.vertices):].mean(0), V
+
+    for kind in ("pendant", "earring", "brooch"):
+        at, front, top, V = drawn(kind)
+        assert np.allclose(front - at, [0, -1, 0], atol=1e-4), (kind, "the front looks at the camera (-Y)", front - at)
+        assert np.allclose(top - at, [0, 0, 4], atol=1e-4), (kind, "the top is up", top - at)
+        assert abs(V[:, 2].min()) < 1e-4, (kind, "it stands on the floor")
+    for kind in ("ring", "bracelet"):        # a ring is in the frame already, a bracelet lies flat: neither is turned
+        at, front, top, _ = drawn(kind)
+        assert np.allclose(front - at, [0, 0, 1], atol=1e-4) and np.allclose(top - at, [0, 4, 0], atol=1e-4), kind
+
+
 # --- with Blender ------------------------------------------------------------------------------------------------
 
 def small(views, turntable=0, **preset) -> R.RenderJob:
@@ -143,6 +168,7 @@ if __name__ == "__main__":
         f()
         print(f"ok {f.__name__}")
     if R.find_blender() is None:
+        assert not os.environ.get("REQUIRE_BLENDER"), "CI installs Blender for this test, and it was not found"
         print("Blender not available: 3 render checks skipped (run render/setup.sh to enable)")
     else:
         for f in [v for k, v in here.items() if k.startswith("blender_")]:

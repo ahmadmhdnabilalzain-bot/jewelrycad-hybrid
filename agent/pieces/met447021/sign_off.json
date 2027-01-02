@@ -1,0 +1,2145 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+  "casting: flow: 6 masses need their own feeder (0 severe)",
+  "rubber mould: two halves reach the whole skin",
+  "setter: warning: stone 1: under 0.1 mm to spare for the 0.5 mm pusher at [0.78, 5.45, -0.22] (0.07): a setter should look",
+  "setter: warning: stone 2: under 0.1 mm to spare for the 0.5 mm pusher at [4.18, 6.7, -0.25] (0.07): a setter should look",
+  "setter: warning: stone 3: under 0.1 mm to spare for the 0.5 mm pusher at [4.55, 4.17, -0.38] (0.06): a setter should look",
+  "setter: warning: stone 4: under 0.1 mm to spare for the 0.5 mm pusher at [6.89, 1.68, -0.37] (0.07): a setter should look",
+  "setter: warning: stone 5: under 0.1 mm to spare for the 0.5 mm pusher at [5.44, -4.26, -0.37] (0.07): a setter should look",
+  "setter: warning: stone 6: under 0.1 mm to spare for the 0.5 mm pusher at [2.22, -4.76, -0.37] (0.06): a setter should look",
+  "setter: warning: stone 7: under 0.1 mm to spare for the 0.5 mm pusher at [-1.95, -5.66, -0.37] (0.06): a setter should look",
+  "setter: warning: stone 8: under 0.1 mm to spare for the 0.5 mm pusher at [-5.03, -5.01, -0.36] (0.06): a setter should look",
+  "setter: warning: stone 9: under 0.1 mm to spare for the 0.5 mm pusher at [-6.58, -1.59, -0.37] (0.08): a setter should look",
+  "setter: warning: stone 10: under 0.1 mm to spare for the 0.5 mm pusher at [-5.9, 0.85, -0.4] (0.07): a setter should look",
+  "setter: warning: stone 11: under 0.1 mm to spare for the 0.5 mm pusher at [-5.21, 4.01, -0.37] (0.07): a setter should look",
+  "setter: warning: stone 12: under 0.1 mm to spare for the 0.5 mm pusher at [-2.87, 7.06, -0.25] (0.08): a setter should look",
+  "setter: warning: stone 13: under 0.1 mm to spare for the 0.5 mm pusher at [-2.11, 11.42, -0.26] (0.07): a setter should look",
+  "setter: warning: stone 14: under 0.1 mm to spare for the 0.5 mm pusher at [-6.21, 11.0, -0.32] (0.09): a setter should look",
+  "setter: warning: stone 15: under 0.1 mm to spare for the 0.5 mm pusher at [5.17, 11.31, -0.33] (0.10): a setter should look",
+  "setter: tightest: stone 0 has 0.04 mm to spare on its way in, the pusher 0.06 mm at a claw or bead of stone 7, the graver 0.14 mm at a claw or bead of stone 7",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
+ ],
+ "grams": 9.842,
+ "bought_g": 0.591,
+ "findings": [
+  "jump ring"
+ ],
+ "remarks": [
+  "bought, not cast: 1 round jump ring 18k yellow, wire 1.6 mm, 7.66 mm outside; thread it through the cast ring and solder it shut before any stone is set: no flame comes near the stones",
+  "stones, 16 in all: 1 x milky moonstone, cabochon, flat back; 2 x ruby, flat back, slanting facets (polki), its upright side only 0.3 mm and a rim sloping 48 degrees all round above it; 7 x natural diamond, flat back, slanting facets (polki), its upright side only 0.3 mm and a rim sloping 48 degrees all round above it; 6 x ruby, cabochon, flat back",
+  "\"own outline\": no two alike. Cut each stone to its body in the 3DM; the seats leave 0.04 mm all round. If stones are bought first, send their outlines and the seats are cut to them",
+  "under every clear stone: a bright polished floor or silver foil, or it looks grey",
+  "setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone's slope, then burnish it smooth into the tray; no second line stays beside the stone. A lip 0.25 mm high and 0.38 mm wide (0.52 round the large stone) is cast round every stone for it",
+  "AS CAST NO STONE IS HELD: every lip stands open and the setter closes it. Measured on the piece as set, at 90 places round each stone, the gold leans in over the widest line by at least 0.15 mm at the large stone and 0.07 mm at the small ones, all the way round",
+  "the pictures with the stones set show 4.4 mm3 less gold than is cast, about 0.27 a stone: the part of each lip that the burnisher spreads thin into the tray is not drawn. No gold is taken away, the weight is the casting's",
+  "room is tight beside the stones: a pusher 0.5 mm across the tip has 0.05 to 0.1 mm to spare at the fifteen small ones, so take one of 0.3 mm there. Set the small stones first and the large one last",
+  "gold for it, measured on the piece as cast every 4 degrees: it stands higher than the edge of every stone all the way round. Least height over the edge, mm: centre 0.87, petal 1 0.42, petal 2 0.42, petal 3 0.72, petal 4 0.42, petal 5 0.43, petal 6 0.46, petal 7 0.72, petal 8 0.43, petal 9 0.73, petal 10 0.43, petal 11 0.73, petal 12 0.44, bud 0.44, left leaf 0.68, right leaf 0.69",
+  "solid: up to 2.5 mm of gold under the large stone, the thickest place: feed it from behind, a sprue on the middle of the dome, and polish the dome after",
+  "the gold beside the leaves' stones is 0.53 mm at its thinnest: ask the caster before pouring",
+  "chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring (4.5 mm inside); ask its length and its widest end part before paying",
+  "depth 3.5 mm without the stones, the museum says 3: the collar stands 0.7 mm over the face to hold the large stone; the old gold is worn and no side view exists",
+  "the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright. The collar's rim: one pass of fine paper before the polish, no more, so that its facets stay",
+  "nicks not judged by measuring on: left (54%), right (55%), front (57%), back (49%), bottom (11%), top (87%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+  "gold of the finished piece 10.43 g: castings 9.84 g + bought or hand-made parts 0.59 g (taken as the same 18k yellow gold where no other metal is declared)"
+ ],
+ "faces": 691604,
+ "size_mm": [
+  20.03,
+  31.04,
+  3.62
+ ],
+ "stone_plan": {
+  "stone_type": "diamond_natural",
+  "cast_in_place": false,
+  "problems": [],
+  "rows": [
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     2.68,
+     2.0
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     3.3,
+     2.89
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     3.58,
+     3.22
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     3.61,
+     2.4
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     3.71,
+     2.39
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     3.27,
+     2.5
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     3.32,
+     2.72
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     2.81,
+     1.86
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     3.03,
+     3.0
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     3.84,
+     2.5
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     3.44,
+     2.89
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     3.29,
+     2.36
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Natural diamond",
+    "shape": "cabochon",
+    "size_mm": [
+     4.81,
+     2.87
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     4.25,
+     2.49
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Ruby (natural)",
+    "shape": "cabochon",
+    "size_mm": [
+     4.09,
+     3.01
+    ],
+    "count": 1,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   }
+  ],
+  "casting": null,
+  "steps": [
+   "wax pattern: printed, or injected from a rubber mould",
+   "invest",
+   "burnout",
+   "cast",
+   "clean and pre-polish",
+   "set stones (setter)",
+   "final polish"
+  ],
+  "notes": [
+   "setter-set by choice",
+   "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+   "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)",
+   "moonstone: no rule in the knowledge; the setter decides how it is held"
+  ]
+ },
+ "files": {
+  "stl": "met447021_piece_L31_18Y_v1_mm.stl",
+  "3dm": "met447021.3dm",
+  "pdf": "met447021_spec.pdf",
+  "manifest": "met447021_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.683,
+    "at": [
+     5.92,
+     11.75,
+     -0.93
+    ]
+   },
+   "wire": {
+    "mm": 0.533,
+    "at": [
+     -7.16,
+     1.26,
+     -0.46
+    ]
+   },
+   "gap": {
+    "mm": 0.375,
+    "at": [
+     4.15,
+     7.68,
+     -0.41
+    ]
+   },
+   "detail": {
+    "mm": 0.378,
+    "at": [
+     6.52,
+     6.73,
+     -0.61
+    ]
+   },
+   "spot": {
+    "mm": 0.515,
+    "at": [
+     -7.24,
+     1.26,
+     -0.43
+    ]
+   },
+   "size_mm": [
+    20.03,
+    31.04,
+    3.61
+   ],
+   "cut": {
+    "mm": 0.498,
+    "at": [
+     -2.3,
+     3.93,
+     0.01
+    ],
+    "open_deg": 114,
+    "surface_mm": 0.916,
+    "depth_mm": 0.32
+   },
+   "short_cuts": [],
+   "unmeasured_cuts": []
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "dws_029mkiii_hr": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   },
+   "wax": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "setter": [
+  {
+   "stone": 0,
+   "shape": "cabochon",
+   "size_mm": 7.16,
+   "at": [
+    -0.15,
+    0.05,
+    -0.32
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      3.14,
+      1.94,
+      0.31
+     ],
+     "pusher": 0.151,
+     "graver": 0.212
+    }
+   ],
+   "stone_spare_mm": 0.038
+  },
+  {
+   "stone": 1,
+   "shape": "cabochon",
+   "size_mm": 2.0,
+   "at": [
+    -0.27,
+    6.05,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      0.78,
+      5.45,
+      -0.22
+     ],
+     "pusher": 0.067,
+     "graver": 0.155
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 2,
+   "shape": "cabochon",
+   "size_mm": 2.89,
+   "at": [
+    2.94,
+    5.66,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      4.18,
+      6.7,
+      -0.25
+     ],
+     "pusher": 0.066,
+     "graver": 0.154
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 3,
+   "shape": "cabochon",
+   "size_mm": 3.22,
+   "at": [
+    6.24,
+    3.71,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      4.55,
+      4.17,
+      -0.38
+     ],
+     "pusher": 0.058,
+     "graver": 0.147
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 4,
+   "shape": "cabochon",
+   "size_mm": 2.4,
+   "at": [
+    6.95,
+    0.43,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      6.89,
+      1.68,
+      -0.37
+     ],
+     "pusher": 0.071,
+     "graver": 0.158
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 5,
+   "shape": "cabochon",
+   "size_mm": 2.39,
+   "at": [
+    6.24,
+    -3.21,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      5.44,
+      -4.26,
+      -0.37
+     ],
+     "pusher": 0.07,
+     "graver": 0.16
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 6,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    3.5,
+    -5.37,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      2.22,
+      -4.76,
+      -0.37
+     ],
+     "pusher": 0.064,
+     "graver": 0.153
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 7,
+   "shape": "cabochon",
+   "size_mm": 2.72,
+   "at": [
+    -0.22,
+    -5.97,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.95,
+      -5.66,
+      -0.37
+     ],
+     "pusher": 0.056,
+     "graver": 0.145
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 8,
+   "shape": "cabochon",
+   "size_mm": 1.86,
+   "at": [
+    -4.09,
+    -5.44,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -5.03,
+      -5.01,
+      -0.36
+     ],
+     "pusher": 0.062,
+     "graver": 0.151
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 9,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -6.45,
+    -3.18,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -6.58,
+      -1.59,
+      -0.37
+     ],
+     "pusher": 0.079,
+     "graver": 0.166
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 10,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    -7.33,
+    0.15,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -5.9,
+      0.85,
+      -0.4
+     ],
+     "pusher": 0.068,
+     "graver": 0.157
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 11,
+   "shape": "cabochon",
+   "size_mm": 2.89,
+   "at": [
+    -6.52,
+    3.09,
+    -1.09
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -5.21,
+      4.01,
+      -0.37
+     ],
+     "pusher": 0.065,
+     "graver": 0.154
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 12,
+   "shape": "cabochon",
+   "size_mm": 2.36,
+   "at": [
+    -3.68,
+    5.64,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -2.87,
+      7.06,
+      -0.25
+     ],
+     "pusher": 0.082,
+     "graver": 0.168
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 13,
+   "shape": "cabochon",
+   "size_mm": 2.87,
+   "at": [
+    -0.62,
+    11.06,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -2.11,
+      11.42,
+      -0.26
+     ],
+     "pusher": 0.074,
+     "graver": 0.162
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 14,
+   "shape": "cabochon",
+   "size_mm": 2.49,
+   "at": [
+    -6.53,
+    9.36,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -6.21,
+      11.0,
+      -0.32
+     ],
+     "pusher": 0.094,
+     "graver": 0.174
+    }
+   ],
+   "stone_spare_mm": 0.04
+  },
+  {
+   "stone": 15,
+   "shape": "cabochon",
+   "size_mm": 3.01,
+   "at": [
+    5.68,
+    9.68,
+    -0.89
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      5.17,
+      11.31,
+      -0.33
+     ],
+     "pusher": 0.095,
+     "graver": 0.175
+    }
+   ],
+   "stone_spare_mm": 0.04
+  }
+ ],
+ "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+ "rules": "d82505c5973b",
+ "weight": {
+  "cast_g": 9.842,
+  "bought_g": 0.591,
+  "gold_g": 10.433,
+  "stones_g": 0.434,
+  "total_g": 10.867,
+  "polished_g": 10.212,
+  "polished_g_range": [
+   10.138,
+   10.285
+  ],
+  "melt_g": [
+   19.684,
+   21.652
+  ]
+ },
+ "shape": "1bc47e5d3c9a17d8",
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+   "casting: flow: 3 masses need their own feeder (1 severe)",
+   "rubber mould: 7% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+   "setter: warning: stone 1: under 0.1 mm to spare for the 0.5 mm pusher at [-0.95, 4.86, -0.32] (0.06): a setter should look",
+   "setter: warning: stone 2: under 0.1 mm to spare for the 0.5 mm pusher at [4.18, 6.7, -0.25] (0.07): a setter should look",
+   "setter: warning: stone 3: under 0.1 mm to spare for the 0.5 mm pusher at [4.77, 4.57, -0.37] (0.06): a setter should look",
+   "setter: warning: stone 4: under 0.1 mm to spare for the 0.5 mm pusher at [6.22, 1.53, -0.38] (0.07): a setter should look",
+   "setter: warning: stone 5: under 0.1 mm to spare for the 0.5 mm pusher at [5.7, -4.54, -0.38] (0.06): a setter should look",
+   "setter: warning: stone 6: under 0.1 mm to spare for the 0.5 mm pusher at [2.25, -5.13, -0.37] (0.07): a setter should look",
+   "setter: warning: stone 7: under 0.1 mm to spare for the 0.5 mm pusher at [-1.95, -6.11, -0.37] (0.06): a setter should look",
+   "setter: warning: stone 8: under 0.1 mm to spare for the 0.5 mm pusher at [-4.88, -4.79, -0.37] (0.06): a setter should look",
+   "setter: warning: stone 9: under 0.1 mm to spare for the 0.5 mm pusher at [-6.58, -1.59, -0.37] (0.07): a setter should look",
+   "setter: warning: stone 10: under 0.1 mm to spare for the 0.5 mm pusher at [-5.9, 0.85, -0.4] (0.06): a setter should look",
+   "setter: warning: stone 11: under 0.1 mm to spare for the 0.5 mm pusher at [-5.21, 4.01, -0.37] (0.07): a setter should look",
+   "setter: warning: stone 12: under 0.1 mm to spare for the 0.5 mm pusher at [-2.87, 7.06, -0.25] (0.08): a setter should look",
+   "setter: warning: stone 13: under 0.1 mm to spare for the 0.5 mm pusher at [-2.15, 11.88, -0.22] (0.07): a setter should look",
+   "setter: warning: stone 14: under 0.1 mm to spare for the 0.5 mm pusher at [-7.59, 10.27, -0.33] (0.09): a setter should look",
+   "setter: warning: stone 15: under 0.1 mm to spare for the 0.5 mm pusher at [5.17, 11.31, -0.33] (0.09): a setter should look",
+   "setter: tightest: stone 0 has 0.04 mm to spare on its way in, the pusher 0.06 mm at a claw or bead of stone 10, the graver 0.14 mm at a claw or bead of stone 10",
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
+  ],
+  "grams": 8.736,
+  "bought_g": 0.591,
+  "findings": [
+   "jump ring"
+  ],
+  "remarks": [
+   "bought, not cast: 1 round jump ring 18k yellow, wire 1.6 mm, 7.66 mm outside; thread it through the cast ring and solder it shut before any stone is set: no flame comes near the stones",
+   "stones, 16 in all: 1 x milky moonstone, cabochon, flat back; 2 x ruby, flat back, slanting facets (polki), its upright side only 0.3 mm and a rim sloping 48 degrees all round above it; 7 x natural diamond, flat back, slanting facets (polki), its upright side only 0.3 mm and a rim sloping 48 degrees all round above it; 6 x ruby, cabochon, flat back",
+   "\"own outline\": no two alike. Cut each stone to its body in the 3DM; the seats leave 0.04 mm all round. If stones are bought first, send their outlines and the seats are cut to them",
+   "under every clear stone: a bright polished floor or silver foil, or it looks grey",
+   "setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone's slope, then burnish it smooth into the tray; no second line stays beside the stone. A lip 0.25 mm high and 0.38 mm wide (0.52 round the large stone) is cast round every stone for it",
+   "AS CAST NO STONE IS HELD: every lip stands open and the setter closes it. Measured on the piece as set, at 90 places round each stone, the gold leans in over the widest line by at least 0.15 mm at the large stone and 0.07 mm at the small ones, all the way round",
+   "the pictures with the stones set show 4.4 mm3 less gold than is cast, about 0.27 a stone: the part of each lip that the burnisher spreads thin into the tray is not drawn. No gold is taken away, the weight is the casting's",
+   "room is tight beside the stones: a pusher 0.5 mm across the tip has 0.05 to 0.1 mm to spare at the fifteen small ones, so take one of 0.3 mm there. Set the small stones first and the large one last",
+   "gold for it, measured on the piece as cast every 4 degrees: it stands higher than the edge of every stone all the way round. Least height over the edge, mm: centre 0.87, petal 1 0.42, petal 2 0.42, petal 3 0.72, petal 4 0.42, petal 5 0.43, petal 6 0.46, petal 7 0.72, petal 8 0.43, petal 9 0.73, petal 10 0.43, petal 11 0.73, petal 12 0.44, bud 0.44, left leaf 0.68, right leaf 0.69",
+   "light one: before the large stone closes the pocket behind it, wash the pocket out, dry it warm and look inside. Print the wax: a rubber mould cannot leave a pocket 8.5 mm wide through its 5.9 mm mouth. The caster feeds the ring of gold round the pocket on its own, from the back, in two places: between the large stone and the rubies at 8 and at 10 o'clock. Thin gold all round cuts it off",
+   "the gold beside the leaves' stones is 0.53 mm at its thinnest: ask the caster before pouring",
+   "chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring (4.5 mm inside); ask its length and its widest end part before paying",
+   "depth 3.5 mm without the stones, the museum says 3: the collar stands 0.7 mm over the face to hold the large stone; the old gold is worn and no side view exists",
+   "the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright. The collar's rim: one pass of fine paper before the polish, no more, so that its facets stay",
+   "nicks not judged by measuring on: left (55%), right (56%), front (68%), back (49%), bottom (11%), top (96%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+   "gold of the finished piece 9.33 g: castings 8.74 g + bought or hand-made parts 0.59 g (taken as the same 18k yellow gold where no other metal is declared)"
+  ],
+  "faces": 756572,
+  "size_mm": [
+   20.03,
+   31.04,
+   3.62
+  ],
+  "stone_plan": {
+   "stone_type": "diamond_natural",
+   "cast_in_place": false,
+   "problems": [],
+   "rows": [
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      2.68,
+      2.0
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      3.3,
+      2.89
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      3.58,
+      3.22
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      3.61,
+      2.4
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      3.71,
+      2.39
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      3.27,
+      2.5
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      3.32,
+      2.72
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      2.81,
+      1.86
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      3.03,
+      3.0
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      3.84,
+      2.5
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      3.44,
+      2.89
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      3.29,
+      2.36
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Natural diamond",
+     "shape": "cabochon",
+     "size_mm": [
+      4.81,
+      2.87
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      4.25,
+      2.49
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Ruby (natural)",
+     "shape": "cabochon",
+     "size_mm": [
+      4.09,
+      3.01
+     ],
+     "count": 1,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    }
+   ],
+   "casting": null,
+   "steps": [
+    "wax pattern: printed, or injected from a rubber mould",
+    "invest",
+    "burnout",
+    "cast",
+    "clean and pre-polish",
+    "set stones (setter)",
+    "final polish"
+   ],
+   "notes": [
+    "setter-set by choice",
+    "Ruby (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+    "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)",
+    "moonstone: no rule in the knowledge; the setter decides how it is held"
+   ]
+  },
+  "files": {
+   "stl": "met447021_piece_L31_18Y_v1_mm.stl",
+   "3dm": "met447021.3dm",
+   "pdf": "met447021_spec.pdf",
+   "manifest": "met447021_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.559,
+     "at": [
+      0.13,
+      -3.23,
+      -0.85
+     ]
+    },
+    "wire": {
+     "mm": 0.528,
+     "at": [
+      -2.38,
+      2.06,
+      -0.33
+     ]
+    },
+    "gap": {
+     "mm": 0.378,
+     "at": [
+      4.16,
+      7.68,
+      -0.42
+     ]
+    },
+    "detail": {
+     "mm": 0.354,
+     "at": [
+      6.51,
+      6.74,
+      -0.6
+     ]
+    },
+    "spot": {
+     "mm": 0.516,
+     "at": [
+      -7.02,
+      1.72,
+      -0.52
+     ]
+    },
+    "size_mm": [
+     20.03,
+     31.04,
+     3.61
+    ],
+    "cut": {
+     "mm": 0.498,
+     "at": [
+      -2.3,
+      3.93,
+      0.01
+     ],
+     "open_deg": 114,
+     "surface_mm": 0.916,
+     "depth_mm": 0.32
+    },
+    "short_cuts": [],
+    "unmeasured_cuts": []
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "dws_029mkiii_hr": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    },
+    "wax": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ]
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.56 mm at [0.13, -3.23, -0.85]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "setter": [
+   {
+    "stone": 0,
+    "shape": "cabochon",
+    "size_mm": 7.16,
+    "at": [
+     -0.15,
+     0.05,
+     -0.32
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -2.01,
+       3.27,
+       0.33
+      ],
+      "pusher": 0.165,
+      "graver": 0.226
+     }
+    ],
+    "stone_spare_mm": 0.038
+   },
+   {
+    "stone": 1,
+    "shape": "cabochon",
+    "size_mm": 2.0,
+    "at": [
+     -0.27,
+     6.05,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.95,
+       4.86,
+       -0.32
+      ],
+      "pusher": 0.064,
+      "graver": 0.153
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 2,
+    "shape": "cabochon",
+    "size_mm": 2.89,
+    "at": [
+     2.94,
+     5.66,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       4.18,
+       6.7,
+       -0.25
+      ],
+      "pusher": 0.068,
+      "graver": 0.155
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 3,
+    "shape": "cabochon",
+    "size_mm": 3.22,
+    "at": [
+     6.24,
+     3.71,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       4.77,
+       4.57,
+       -0.37
+      ],
+      "pusher": 0.061,
+      "graver": 0.151
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 4,
+    "shape": "cabochon",
+    "size_mm": 2.4,
+    "at": [
+     6.95,
+     0.43,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       6.22,
+       1.53,
+       -0.38
+      ],
+      "pusher": 0.072,
+      "graver": 0.159
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 5,
+    "shape": "cabochon",
+    "size_mm": 2.39,
+    "at": [
+     6.24,
+     -3.21,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       5.7,
+       -4.54,
+       -0.38
+      ],
+      "pusher": 0.058,
+      "graver": 0.147
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 6,
+    "shape": "cabochon",
+    "size_mm": 2.5,
+    "at": [
+     3.5,
+     -5.37,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       2.25,
+       -5.13,
+       -0.37
+      ],
+      "pusher": 0.071,
+      "graver": 0.159
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 7,
+    "shape": "cabochon",
+    "size_mm": 2.72,
+    "at": [
+     -0.22,
+     -5.97,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -1.95,
+       -6.11,
+       -0.37
+      ],
+      "pusher": 0.06,
+      "graver": 0.149
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 8,
+    "shape": "cabochon",
+    "size_mm": 1.86,
+    "at": [
+     -4.09,
+     -5.44,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -4.88,
+       -4.79,
+       -0.37
+      ],
+      "pusher": 0.064,
+      "graver": 0.153
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 9,
+    "shape": "cabochon",
+    "size_mm": 3.0,
+    "at": [
+     -6.45,
+     -3.18,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -6.58,
+       -1.59,
+       -0.37
+      ],
+      "pusher": 0.067,
+      "graver": 0.155
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 10,
+    "shape": "cabochon",
+    "size_mm": 2.5,
+    "at": [
+     -7.33,
+     0.15,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -5.9,
+       0.85,
+       -0.4
+      ],
+      "pusher": 0.055,
+      "graver": 0.144
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 11,
+    "shape": "cabochon",
+    "size_mm": 2.89,
+    "at": [
+     -6.52,
+     3.09,
+     -1.09
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -5.21,
+       4.01,
+       -0.37
+      ],
+      "pusher": 0.069,
+      "graver": 0.158
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 12,
+    "shape": "cabochon",
+    "size_mm": 2.36,
+    "at": [
+     -3.68,
+     5.64,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -2.87,
+       7.06,
+       -0.25
+      ],
+      "pusher": 0.084,
+      "graver": 0.171
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 13,
+    "shape": "cabochon",
+    "size_mm": 2.87,
+    "at": [
+     -0.62,
+     11.06,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -2.15,
+       11.88,
+       -0.22
+      ],
+      "pusher": 0.072,
+      "graver": 0.159
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 14,
+    "shape": "cabochon",
+    "size_mm": 2.49,
+    "at": [
+     -6.53,
+     9.36,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -7.59,
+       10.27,
+       -0.33
+      ],
+      "pusher": 0.094,
+      "graver": 0.174
+     }
+    ],
+    "stone_spare_mm": 0.04
+   },
+   {
+    "stone": 15,
+    "shape": "cabochon",
+    "size_mm": 3.01,
+    "at": [
+     5.68,
+     9.68,
+     -0.89
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       5.17,
+       11.31,
+       -0.33
+      ],
+      "pusher": 0.092,
+      "graver": 0.173
+     }
+    ],
+    "stone_spare_mm": 0.04
+   }
+  ],
+  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+  "rules": "d82505c5973b",
+  "weight": {
+   "cast_g": 8.736,
+   "bought_g": 0.591,
+   "gold_g": 9.327,
+   "stones_g": 0.434,
+   "total_g": 9.761,
+   "polished_g": 9.13,
+   "polished_g_range": [
+    9.065,
+    9.196
+   ],
+   "melt_g": [
+    17.472,
+    19.219
+   ]
+  },
+  "lightening": {
+   "strategy": "built lighter",
+   "saved_pct": 11.2,
+   "saved_g": 1.11,
+   "says": "the light version saves 1.11 g of gold (10.6 %)"
+  }
+ },
+ "stamp": {
+  "round": 7,
+  "first_signed": "2026-12-31T08:00:49+00:00",
+  "signed": "2027-01-01T17:59:55+00:00",
+  "minutes": 2039.1,
+  "sign_minutes": 27.8
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2027-01-01",
+  "round": 7,
+  "yes": 2,
+  "of": 2,
+  "same_piece": true,
+  "wrong": [
+   [],
+   []
+  ],
+  "weak": [
+   [],
+   [
+    "rim of the large stone's collar (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "nothing",
+   "rim steps of the large stone's collar, 0.04 mm"
+  ],
+  "remarks": [
+   {
+    "id": "2.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "rim of the large stone's collar",
+    "photo": "worn smooth",
+    "build": "small steps about 0.04 mm between facets",
+    "on": "1bc47e5d3c9a17d8",
+    "closed": {
+     "how": "measured",
+     "build": "1bc47e5d3c9a17d8",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/met447021/sheet.jpg",
+     "measurement": "steps about 0.04 mm between the facets of the collar's rim; the sheet asks for one light pass of fine paper"
+    }
+   }
+  ],
+  "short": false,
+  "build": "1bc47e5d3c9a17d8",
+  "finish": "as delivered"
+ }
+}

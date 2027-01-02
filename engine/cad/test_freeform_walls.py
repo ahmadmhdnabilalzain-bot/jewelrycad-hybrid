@@ -135,6 +135,31 @@ def test_two_bodies_stay_two():
         raise AssertionError("one ball passed for two bodies")
 
 
+def test_a_kept_hole_is_not_plugged_by_the_film_across_it():
+    """rg193's stone wells hold a film of no thickness (a CAD union leftover): it was thickened into a plug."""
+    plate = box((6, 6, 1.2)).difference(cylinder(radius=0.36, height=3, sections=64), engine="manifold")
+    film = cylinder(radius=0.36, height=1, sections=64)
+    disc = film.faces[(film.triangles[:, :, 2] > 0.49).all(axis=1)]
+    film = trimesh.Trimesh(film.vertices * [1, 1, 0], np.r_[disc, disc[:, ::-1]])
+    sketch = _join(plate, film)
+    down = ([[0.05, 0.03, 5.0]], [[0.0, 0.0, -1.0]])
+    plugged, _ = W.solidify(sketch, 0.35)
+    assert plugged.ray.intersects_any(*down)[0], "the film no longer plugs the hole: this test shows nothing"
+    kept, info = W.solidify(sketch, 0.35, hold=[((0.0, 0.0, 0.0), 0.5)])
+    assert not kept.ray.intersects_any(*down)[0], "the kept hole is plugged"
+    assert abs(kept.volume - plate.volume) < 0.01 * plate.volume and info["thickened_mm3"] < 0.05, (kept.volume, info)
+
+
+def test_a_held_place_is_still_measured_thin():
+    """`hold` stops the walls thickening; the measure that signs a piece off takes the mesh alone and sees it thin."""
+    block = box((4, 4, 2))
+    wire = _at(cylinder(radius=0.15, height=4, sections=32), 0, 0, 2.5)
+    held, _ = W.solidify(_join(block, wire), WALL, hold=[((0.0, 0.0, 2.8), 2.0)])   # round the whole wire
+    field = castability.thickness_field(_solid(held).decompose())
+    on_wire = (np.abs(field['P'][:, 2] - 3.0) < 1.0) & (np.hypot(*field['P'][:, :2].T) < 0.5)
+    assert on_wire.sum() > 100 and np.median(field['T'][on_wire]) < 0.4, np.median(field['T'][on_wire])
+
+
 def test_thick_solid_is_unchanged():
     ring = trimesh.creation.annulus(r_min=8, r_max=10, height=3)
     ring.merge_vertices()

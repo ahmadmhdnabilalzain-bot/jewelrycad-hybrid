@@ -10,10 +10,13 @@ is known speaks against it". Page: agent/skills/machines.md.
 """
 from __future__ import annotations
 
+import collections
 import contextlib
 
+import manifold3d as m3d
 import numpy as np
 import yaml
+from scipy.spatial import cKDTree
 
 import castability
 import printers
@@ -167,8 +170,47 @@ def too_fine(metal, order, limit_mm: float) -> list[dict]:
     return [g for g in found if g['mm'] < limit_mm]
 
 
-def measure(field) -> dict:
-    """field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail, spot} (each {mm, at} or
+def _thin_limits() -> dict:
+    """{'wall', 'wire'}: the thickest section that some printer or process still says no to."""
+    printed = [printer_limits(p) for p in pattern_machines().values()]
+    floors = casting_data()['process_floor'].values()
+    return {q: max([x[q][0] for x in printed if q in x] + [x[key][0] for x in floors]) for q, key in
+            (('wall', 'wall_mm'), ('wire', 'filigree_mm'))}
+
+
+def _second_look(metal, field, through, out: dict) -> None:
+    """A wall or wire figure that some machine could refuse is not left to which samples fell where: a patch of about
+    MIN_PATCH_AREA holds some 25 of them, and rg230's .33 lip was read as .54 in five samplings of six. The skin is
+    sampled again, NEAR_TIMES as closely round every place that reads under the limits, and that reading counts."""
+    limits = _thin_limits()
+    kinds = {'wall': WALL_CLASSES, 'wire': ROD_CLASSES}
+    thin = {q: through & np.isin(field['cls'], c) & (field['T'] < limits[q]) for q, c in kinds.items()}
+    at = field['P'][thin['wall'] | thin['wire']]
+    if not len(at):
+        return
+    # the written metal is closed as a rule: building the solid anew takes 106 s on 1.5 M faces
+    # (not metal.triangles, which the mesh would keep)
+    solid = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
+    bodies = [solid] if solid.status() == m3d.Error.NoError and not solid.is_empty() \
+        else castability.solid_bodies(metal.vertices.view(np.ndarray)[metal.faces])
+    again = castability.thickness_field(bodies, near=at)
+    graph = castability.sample_graph(again)
+    again['cls'] = castability.classify_regions(again, graph, None)[0]
+    graph = castability.sample_graph(again)
+    close = np.isfinite(cKDTree(at).query(again['P'], distance_upper_bound=castability.NEAR_MM / 2, workers=-1)[0])
+    stands = _through(again) & close
+    for q, classes in kinds.items():
+        found = _thinnest(again, graph, stands & np.isin(again['cls'], classes), again['T'])
+        if found and found['mm'] < limits[q]:
+            out[q] = found
+        elif out[q] and out[q]['mm'] < limits[q]:      # the first sampling's thin place did not stand up
+            rest = through & np.isin(field['cls'], classes) & ~thin[q]
+            out[q] = _thinnest(field, castability.sample_graph(field), rest, field['T'])
+
+
+def measure(field, metal=None) -> dict:
+    """metal: the mesh `field` was sampled from, for a second look at thin places (`_second_look`).
+    field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail, spot} (each {mm, at} or
     None: the piece has none) and size_mm. gap: the narrowest place a slot reaches, because where it closes it fuses.
     spot: the thinnest patch of at least SPOT_AREA_MM2, any shape."""
     graph = castability.sample_graph(field)
@@ -180,6 +222,8 @@ def measure(field) -> dict:
            'wire': _thinnest(field, graph, through & np.isin(classes, ROD_CLASSES), thickness)}
     out['gap'] = _thinnest(field, graph, open_space & (cosine < FACING['gap']), width)
     out['detail'] = next(iter(_grooves(field, graph, width, open_space & (cosine < FACING['detail']))), None)
+    if metal is not None:
+        _second_look(metal, field, through, out)
     out['spot'] = _thinnest(field, graph, through, thickness, SPOT_AREA_MM2)
     out['size_mm'] = np.ptp(field['P'], 0).round(2).tolist()
     return out
@@ -240,12 +284,29 @@ def printer_limits(profile: dict) -> dict:
     return limits
 
 
+def fits_build(size_mm, build_mm) -> bool:
+    """Does the box go into the build volume, turned as suits it."""
+    return all(s <= r for s, r in zip(sorted(size_mm), sorted(build_mm)))
+
+
+def flask_refusal(size_mm, machine: dict) -> str | None:
+    """Why the machine's largest flask does not take it: the best of the three ways to stand the piece, two extents across
+    the flask and the third along it. None: it fits, or the flask is not published."""
+    a, b, c = size_mm
+    height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
+    stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
+    if not stood:
+        return f"size {size_mm} mm: every way of standing it is taller than the {height:g} mm flask"
+    if diameter is not None and min(stood) > diameter:
+        return f"size {size_mm} mm does not fit a {diameter:g} mm flask"
+    return None
+
+
 def judge_printer(measures: dict, profile: dict, section: dict) -> dict:
     """section: judge_section for the machine's pattern. A machine that prints it says `yes`, and still names what may
     not cast from that pattern."""
     why, unknown = [], []
-    size, room = sorted(measures['size_mm']), sorted(profile['build_mm'])
-    if any(s > r for s, r in zip(size, room)):
+    if not fits_build(measures['size_mm'], profile['build_mm']):
         why.append(f"size {measures['size_mm']} mm does not fit the build volume {profile['build_mm']} mm")
     limits = printer_limits(profile)
     for q in QUANTITIES:
@@ -290,16 +351,10 @@ def judge_caster(measures: dict, machine: dict, sections: dict) -> dict:
     elif len(filled) < len(sections):
         risks.append(f"fills only from {' / '.join(filled)} patterns")
     risks += [f'{p} pattern: {r}' for p, s in sections.items() if s['answer'] == 'yes' for r in s['risks']]
-    a, b, c = measures['size_mm']
-    height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
-    if height is None or diameter is None:
+    if machine.get('flask_h_mm') is None or machine.get('flask_dia_mm') is None:
         unknown.append('flask size not fully published')
-    # the best of the three ways to stand the piece: two extents across the flask, the third along it
-    stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
-    if not stood:
-        why.append(f"size {measures['size_mm']} mm: every way of standing it is taller than the {height:g} mm flask")
-    elif diameter is not None and min(stood) > diameter:
-        why.append(f"size {measures['size_mm']} mm does not fit a {diameter:g} mm flask")
+    if refused := flask_refusal(measures['size_mm'], machine):
+        why.append(refused)
     claim = machine.get('min_section_mm')
     if claim is None:
         unknown.append('no maker figure for the thinnest section it fills')
@@ -323,11 +378,13 @@ def table(metal, order, field=None) -> dict:
         return {'measures': None, 'printers': {n: dict(refused) for n in machines},
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
-    measures = measure(field)
+    measures = measure(field, metal)
     measures['detail'] = next(iter(_all_grooves(metal, field)), None)
-    found, unmeasured = cuts.find(metal)
+    short: list = []
+    found, unmeasured = cuts.find(metal, short=short)
     coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
     measures['cut'] = next(iter(found), None)
+    measures['short_cuts'] = [c for c in short if c['mm'] < min(coarsest, (measures['cut'] or {'mm': coarsest})['mm'])]
     measures['unmeasured_cuts'] = [c for c in unmeasured if c['mm'] < coarsest]
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
@@ -336,12 +393,75 @@ def table(metal, order, field=None) -> dict:
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
 
 
+def of_parts(tables: dict[str, dict]) -> dict:
+    """The answers for a piece cast in parts, {part: `table`}: a machine takes the piece only if it takes every part,
+    and each reason names the part it is about. The joined body is cast by nobody, so none of its answers is here."""
+    out: dict = {'measures': None, 'parts': {part: {'printers': len(usable_printers(t)),
+                                                 'casters': sum(a['answer'] == 'yes' for a in t['casters'].values())}
+                                          for part, t in tables.items()}}
+    for group in ('printers', 'casting_process', 'casters'):
+        out[group] = {}
+        for key, first in next(iter(tables.values()))[group].items():
+            every = [(part, t[group][key]) for part, t in tables.items()]
+            worst = dict(first, answer='no' if any(a['answer'] != 'yes' for _, a in every) else 'yes')
+            for told in ('why', 'risks', 'unknown'):
+                if told in first:
+                    worst[told] = list(dict.fromkeys(x if told == 'unknown' else f'part {part}: {x}'
+                                                     for part, a in every for x in a[told]))
+            out[group][key] = worst
+    return out
+
+
 def usable_printers(answers: dict) -> list[str]:
     """The printers whose pattern casting can also fill. A printer's own `yes` says only that it can print the piece: a wax
     printer is no use to a piece that fills from resin alone. answers: `table`."""
     patterns = pattern_machines()
     return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
             if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
+def short_line(measures: dict) -> list[str]:
+    """The engraved cuts too short to be judged, narrower than any that is: told, as the same nook beside a bead was read
+    as 0.11 mm, 0.2 mm or not at all when a pocket moved 0.03 mm."""
+    short = measures.get('short_cuts') or []
+    if not short:
+        return []
+    narrow = min(short, key=lambda c: c['mm'])
+    return [f'{len(short)} engraved cut{"s" if len(short) > 1 else ""} too short to be judged (walls under '
+            f'{castability.MIN_PATCH_AREA} mm2), the narrowest {narrow["mm"]:.2f} mm at {narrow["at"]}: a small change '
+            'elsewhere can bring one over, and the machine answers move with it']
+
+
+def said(answers: dict) -> str:
+    """The table in one plain line, for the notes of the sign-off and the spec sheet: how many machines accept, and the one
+    reason that the most of the others give, with its place. answers: `table`. A printer counts as `usable_printers`
+    counts it: its own yes, and a pattern that casting can fill."""
+    patterns, usable = pattern_machines(), usable_printers(answers)
+    takes = [n for n, a in answers['casters'].items() if a['answer'] == 'yes']
+    refused = [a['why'] or answers['casting_process'][patterns[name]['pattern']]['why']
+               for name, a in ((printers.current_name(n), a) for n, a in answers['printers'].items()) if name not in usable]
+    refused += [a['why'] for a in answers['casters'].values() if a['answer'] != 'yes']
+    what = f"every one of the {len(answers['parts'])} parts" if answers.get('parts') else 'this piece'
+    line = (f"machines: {len(usable)} of {len(answers['printers'])} printers and {len(takes)} of {len(answers['casters'])} "
+            f'casting machines accept {what}.')
+    # one reason per place and value: each machine adds its own limit behind it
+    reasons = collections.Counter(r for why in refused for r in dict.fromkeys(
+        w.split(' is under ')[0].split(' does not fit')[0].split(': every way')[0] for w in why))
+    if parts := answers.get('parts'):      # the parts may go to different machines: say which one holds the count down
+        worst, has = min(parts.items(), key=lambda p: (p[1]['printers'], p[1]['casters']))
+        line += (f" Worst alone: part {worst}, {has['printers']} of {len(answers['printers'])} printers and "
+                 f"{has['casters']} of {len(answers['casters'])} casting machines.")
+        mine = [[w for w in why if w.startswith(f'part {worst}: ')] for why in refused]
+        if any(mine):
+            refused = [why for why in mine if why]
+            reasons = collections.Counter(r for why in refused for r in dict.fromkeys(
+                w.split(' is under ')[0].split(' does not fit')[0].split(': every way')[0] for w in why))
+    if not reasons:
+        return line
+    reason, machines = reasons.most_common(1)[0]
+    whole = next(w for why in refused for w in why if w.startswith(reason))
+    tail = 'too fine for them' if ' is under ' in whole else 'too large for them'
+    return f'{line} Most refuse for one reason ({machines} of the {len(refused)} that refuse): {reason}, {tail}.'
 
 
 def no_route(answers: dict) -> list[str]:

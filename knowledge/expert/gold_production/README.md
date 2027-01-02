@@ -65,7 +65,7 @@ The search budget (200 per turn) also ran out before some searches; they are lis
   - Replace it with the factory's alloy sheet when one is available.
 - **Shrinkage.** No alloy supplier publishes a linear shrinkage per karat.
   - Pure gold shrinks 6 % by volume as it solidifies (LBMA), which is about 1.8 % linear (derived).
-  - Casters use **1–2 %** from wax to gold (Ganoksin; Artistry of Gold ~1 %). Rubber-mould masters add 6–8 % (6–12 % Stuller).
+  - Casters use **1–2 %** from wax to gold (Ganoksin; Artistry of Gold ~1 %). Rubber-mould masters add 6 to 12 % (Stuller); the mould maker's figure decides.
   - Nothing found differs by karat, so the engine uses one factor for all gold (§4).
 - **Castability.**
   - 22k and 18k yellow cast well (Cooksongold DS/HCB rate them "suitable" and "very good").

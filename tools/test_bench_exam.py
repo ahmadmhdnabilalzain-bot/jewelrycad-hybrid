@@ -10,6 +10,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import bench_exam as B  # noqa: E402
+from bench import judging  # noqa: E402
 
 PHOTO = {'path': 'x.png', 'sha256': 'a' * 64}
 ROW = {'id': 'p1', 'kind': 'ring', 'photo': PHOTO}
@@ -54,7 +55,9 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     first = exam(tmp, folder)
     assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
     signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
-    signed['judged'] = {'same_piece': True, 'worst_difference': 'none', 'build': B.build_digest(folder)}
+    shape = json.loads((tmp / 'run' / 'result.json').read_text())['rerun']['shape']
+    signed['judged'] = read_by(yes=3) | {'worst_difference': 'none', 'build': shape}
+    signed['shape'] = shape
     make(tmp, sign_off=signed)
     res = exam(tmp, folder)
     assert not any(p.startswith(('sign_off', 'read ', 'order')) for p in res['problems']), res
@@ -62,6 +65,29 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     assert B.passes(res) == signed['castable'], res
     make(tmp, sign_off=signed | {'grams': signed['grams'] + 1})
     assert has(exam(tmp, folder), 'sign_off.json: grams')
+    make(tmp, sign_off=signed | {'shape': '0' * 16})
+    other = exam(tmp, folder)
+    assert has(other, 'sign_off.json: shape') and other['same'] == 'judged an older build', other
+
+
+def notes_with_reading(tmp: Path, technique: str) -> list[str]:
+    folder = make(tmp)
+    (folder / 'reading.yaml').write_text(
+        'kind: ring.band\nworn: on a finger\nmetal: 18k yellow\nsize: US 7\n'
+        f'elements:\n  - {{name: openwork.lattice, count: 1, technique: {technique}, role: main}}\n')
+    exam(tmp, folder)
+    return json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())['notes']
+
+
+def test_the_rerun_hands_the_pieces_reading_to_the_sign_off(tmp):
+    notes = notes_with_reading(tmp, 'openwork.lattice')
+    assert any(n.startswith('standard: ') and 'openings_per_cm2' in n for n in notes), notes
+
+
+def test_a_reading_that_does_not_load_is_said_and_the_piece_is_still_measured(tmp):
+    notes_with_reading(tmp, 'no.such.technique')
+    notes = json.loads(next((tmp / 'run').rglob('result.json')).read_text())['rerun']['notes']
+    assert any(n.startswith('standard: not said, ') and 'no.such.technique' in n for n in notes), notes
 
 
 def test_mismatches_and_judgement():
@@ -72,12 +98,123 @@ def test_mismatches_and_judgement():
         assert B.mismatches(rerun | change, rerun), change
     for odd in ({'size_mm': ['20', '3', '20']}, {'failing': 5}, {'failing': [1]}):
         assert B.mismatches(rerun | odd, rerun), odd
-    said = {'same_piece': False, 'worst_difference': 'one leaf', 'build': 'd1'}
+    now = rerun | {'rules': 'b'}                        # a sign_off.json of other rules says so, whatever it claims
+    for old in (rerun, rerun | {'rules': 'a'}):
+        assert any('outdated' in x for x in B.mismatches(old, now)), old
+    assert B.mismatches(dict(now), now) == []
+    said = read_by(yes=1) | {'worst_difference': 'one leaf', 'build': 'd1'}
     assert B.judgement({}, 'd1') == ('not judged', '')
     assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
     assert B.judgement({'judged': said}, 'd1') == ('no', 'one leaf')
-    assert B.judgement({'judged': said | {'same_piece': True}}, 'd2')[0] == 'judged an older build'
-    assert B.judgement({'judged': {'same_piece': True}}, 'd2')[0] == 'yes, no build digest'
+    assert B.judgement({'judged': read_by(yes=3) | {'build': 'd1'}}, 'd2')[0] == 'judged an older build'
+    assert B.judgement({'judged': read_by(yes=3)}, 'd2')[0] == 'yes, no build digest'
+    assert B.judgement({'judged': said}, None) == ('judged, shape unknown', 'one leaf')
+
+
+def read_by(yes: int) -> dict:
+    """The verdict of three readers, as engine/bench/judging.py records it."""
+    element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
+    whole = [element] * judging.MIN_ELEMENTS
+
+    def reading(said: bool, i: int) -> dict:                                                   # three readers, three answers
+        return {'elements': whole + ([] if said else [element | {'grade': 'WRONG'}]), 'worst': str(i), 'same_piece': said}
+    return judging.block(judging.tally([reading(i < yes, i) for i in range(3)]))
+
+
+def test_a_recorded_yes_is_counted_again_by_the_rule_of_today():
+    """A yes of an older rule (RJ-07) counts only if no reader named anything: it was never closed."""
+    said = {k: v for k, v in read_by(yes=3).items() if k not in ('remarks', 'short')} | {'build': 'd1'}
+    minor, main = ['rim (EXTRA, minor)'], ['slats (EXTRA, main)']
+    assert B.judgement({'judged': said}, 'd1')[0] == 'yes'
+    assert B.judgement({'judged': said | {'wrong': [minor, [], []]}}, 'd1')[0] == 'no'
+    assert B.judgement({'judged': said | {'wrong': [[], [], main]}}, 'd1')[0] == 'no'
+    for kept_nothing in (None, [], ['a lobed collar reads badly (one reader)']):
+        same, why = B.judgement({'judged': said | {'wrong': kept_nothing}}, 'd1')
+        assert same == 'not judged' and 'read it again' in why, (kept_nothing, same, why)
+
+
+def test_a_yes_that_no_reader_wrote_is_not_judged():
+    """TD-01: the player who built the piece cannot type its verdict."""
+    for typed in ({'same_piece': True, 'build': 'd1'}, {'same_piece': True, 'build': 'd1', 'card': judging.CARD_NAME},
+                  read_by(yes=1) | {'same_piece': True, 'build': 'd1'}):
+        same, why = B.judgement({'judged': typed}, 'd1')
+        assert same == 'not judged' and 'judged.' in why, (typed, same, why)
+
+
+def test_a_piece_above_5_g_needs_its_second_weight():
+    """TD-02: agent/METHOD.md, every piece above 5 g is delivered in two weights; no reason replaces the file."""
+    assert 'two weights' in B.missing_weight(53.4, None)
+    assert B.missing_weight(53.4, {'cast_g': 30.0}) is None
+    assert B.missing_weight(B.ONE_WEIGHT_UP_TO_G, None) is None
+
+
+def test_a_verdict_read_on_painted_pictures_is_no_yes():
+    """PC-09: met238030's readers saw a painted patina and banded agates that no delivered file carries."""
+    committed = json.loads((B.PIECES / 'met238030' / 'sign_off.json').read_text(encoding='utf-8'))
+    committed['judged']['build'] = 'd1'
+    assert B.judgement(committed, 'd1')[0] == 'judged on pictures the files do not carry'
+
+
+def test_a_data_change_takes_the_verdict_away(tmp):
+    """TD-05: build.py may read a table beside it; the reader's yes is for the shape signed, not for the scripts."""
+    source = BUILD.format(extra="height = __import__('json').loads((__import__('pathlib').Path(__file__).parent"
+                                " / 'rows.json').read_text())[0]", kind='ring', stones='[]')
+    folder = make(tmp, source=source.replace('height=3.0', 'height=height'))
+    (folder / 'rows.json').write_text('[3.0]')
+    exam(tmp, folder)
+    signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
+    shape = json.loads((tmp / 'run' / 'result.json').read_text())['rerun']['shape']
+    make(tmp, source=source.replace('height=3.0', 'height=height'),
+         sign_off=signed | {'shape': shape, 'judged': read_by(yes=3) | {'build': shape}})
+    assert exam(tmp, folder)['same'] == 'yes'
+    (folder / 'rows.json').write_text('[3.4]')
+    res = exam(tmp, folder)
+    assert res['same'] == 'judged an older build' and has(res, 'sign_off.json: shape'), res
+
+
+def test_a_photo_row_with_an_outline_gives_the_cut_out(tmp):
+    """A build that needs the cut-out, where only the museum's whole picture is public: met447021 could not be built from a
+    fresh checkout."""
+    from PIL import Image
+    Image.new('RGB', (60, 40), (200, 160, 120)).save(tmp / 'whole.png')
+    sha = B.P.GR.file_sha256(tmp / 'whole.png')
+    folder = make(tmp)
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto:\n  url: "{(tmp / "whole.png").as_uri()}"\n  sha256: "{sha}"\n'
+                                       '  outline_px:\n    - [[10, 5], [50, 5], [50, 35], [10, 35]]\n'
+                                       '    - [[20, 15], [30, 15], [30, 25], [20, 25]]\n')
+    im = Image.open(B.P.fetch_file(B.photo_row(folder, {})['photo'], tmp / 'in'))
+    assert im.size == (60, 40) and im.getpixel((40, 20)) == (200, 160, 120, 255)
+    assert [im.getpixel(p)[3] for p in ((5, 20), (25, 20), (12, 8))] == [0, 0, 255]       # ground, opening, piece
+
+
+def test_a_piece_names_its_own_photo_row(tmp):
+    """TD-04: a piece outside the known set is examined from the photo row in its own folder."""
+    (tmp / 'ring.png').write_bytes(b'photo bytes')
+    sha = __import__('hashlib').sha256(b'photo bytes').hexdigest()
+    folder = make(tmp)
+    assert B.photo_row(folder, {}) is None
+    assert B.photo_row(folder, {'p1': ROW}) is ROW
+    url = (tmp / 'ring.png').as_uri()
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto: {{url: "{url}", sha256: {sha}}}\n')
+    row = B.photo_row(folder, {})
+    assert row['id'] == 'p1' and row['kind'] == 'ring'
+    assert B.P.fetch_file(row['photo'], tmp / 'in').read_bytes() == b'photo bytes'
+    for bad in ('kind: hat\nphoto: {url: x, sha256: ' + sha + '}\n', 'kind: ring\nphoto: {url: x, sha256: abc}\n',
+                'kind: ring\n'):
+        (folder / 'photo.yaml').write_text(bad)
+        try:
+            B.photo_row(folder, {})
+        except ValueError as e:
+            assert 'photo.yaml' in str(e), e
+        else:
+            raise AssertionError(bad)
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto: {{url: "{url}", sha256: "{"0" * 64}"}}\n')
+    try:
+        B.P.fetch_file(B.photo_row(folder, {})['photo'], tmp / 'other')
+    except B.P.InputProblem as e:
+        assert 'sha256' in str(e), e
+    else:
+        raise AssertionError('another file than the row names was accepted')
 
 
 def test_stone_count_comes_from_the_photo(tmp):
@@ -120,7 +257,7 @@ def test_a_bangle_must_be_ordered_as_one_and_a_crash_keeps_the_table(tmp):
     assert has(exam(tmp, make(tmp, kind='bracelet'), row=ROW | {'kind': 'bangle'}), 'order.bangle is False')
     real, B.exam_piece = B.exam_piece, lambda *a: 1 / 0
     try:
-        res = B.exam_row(make(tmp), ROW, tmp / 'run')
+        res = B.exam_row(make(tmp), {'p1': ROW}, tmp / 'run')
     finally:
         B.exam_piece = real
     assert has(res, 'exam crashed: ZeroDivisionError') and '| p1 |' in B.table([res], 'abc'), res
@@ -189,9 +326,18 @@ def test_a_piece_signs_off_in_one_process_under_the_watchdog():
     assert B.child_env()['SIGN_OFF_GB'] == '0'
 
 
+# The file as one took over 20 minutes on GitHub: these run from test_bench_exam_b.py, every other test from here.
+PART_B = ('test_rerun_matches_its_own_sign_off_and_passes_when_judged', 'test_a_designer_file_read_is_noticed_however_the_name_is_made',
+          'test_broken_pieces_say_what_is_wrong')
+
+
+def run(part_b: bool = False) -> None:
+    every = {n: f for n, f in globals().items() if n.startswith('test_') and callable(f)}
+    for name in PART_B if part_b else [n for n in every if n not in PART_B]:
+        with tempfile.TemporaryDirectory() as t:
+            every[name](*([Path(t)] if every[name].__code__.co_argcount else []))
+        print(f'{name}: ok', flush=True)
+
+
 if __name__ == '__main__':
-    for name, test in list(globals().items()):
-        if name.startswith('test_'):
-            with tempfile.TemporaryDirectory() as t:
-                test(*([Path(t)] if test.__code__.co_argcount else []))
-            print(f'{name}: ok', flush=True)
+    run()

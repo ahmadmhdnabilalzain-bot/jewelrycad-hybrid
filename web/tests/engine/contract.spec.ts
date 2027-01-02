@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createJob, PNG } from "../helpers";
-import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook, work } from "./shop";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook, work, finishTwo, PRODUCTION, TWO_FILES, TWO_RESULT, ANALYSIS, silence } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
@@ -244,4 +244,139 @@ test("the engine's own client speaks this API: it starts a run, and closes one t
 
   await finishBuild(request, run); // a person finished it
   expect((await engine("start", run)).stdout).toContain('"current": "false"');
+});
+
+const REASON = "The wires are too fine to cast at this size.";
+
+test("WB-02: cannot_be_made is being finalized for the customer; the reason is for us only", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  expect(await (await report(request, run, { status: "cannot_be_made", message: REASON })).json()).toMatchObject({ status: "finalizing" });
+  await report(request, run, { status: "cannot_be_made", message: REASON }); // the engine may send again
+
+  const job = await getJob(request, id);
+  expect(job.status).toBe("finalizing");
+  expect(job.error).toBeUndefined();
+  expect(JSON.stringify(job)).not.toMatch(/wires|cannot|can't/i);
+
+  // the private channel carries the reason; the public issue only a reference
+  const { alerts, issues } = await state();
+  expect(alerts).toEqual([expect.objectContaining({ kind: "design_cannot_be_made", reference: run, reason: REASON })]);
+  expect(alerts[0]).toMatchObject({ text: expect.stringContaining("URGENT") });
+  expect(issues).toHaveLength(1);
+  expect(JSON.stringify(issues)).not.toContain("wires");
+  // whoever takes it over reads it with the secret
+  expect((await work(request, run)).escalation).toEqual({ reason: REASON });
+});
+
+test("WB-02: cannot_be_made without a reason still reaches a person", async ({ request }) => {
+  const { run } = await startBuild(request);
+  await report(request, run, { status: "cannot_be_made" });
+  expect((await state()).alerts).toEqual([expect.objectContaining({ kind: "design_cannot_be_made", reason: "no reason given" })]);
+});
+
+test("WB-03: both weights' files and the factory page are for sale, and none before payment", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  expect(await (await finishTwo(request, run)).json()).toMatchObject({ status: "review" });
+  const get = (name: string) => request.get(`/api/jobs/${id}/files/${name}`, { maxRedirects: 0 });
+
+  let job = await getJob(request, id);
+  expect(job.build.weights["18k"]).toEqual({ recommended: { g: 4.2 }, lightest: { g: 3.1 } });
+  expect(job.build.comparison).toBe("sheet.png");
+  expect((await get("sheet.png")).status()).toBe(302);
+  for (const name of PRODUCTION) {
+    expect((await get(name)).status(), name).toBe(402);
+    expect(JSON.stringify(job), name).not.toContain(name);
+  }
+
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
+  await request.post(`/api/jobs/${id}/checkout`);
+  const [session] = Object.keys((await state()).sessions);
+  await control({ pay: session });
+  await webhook(request, session);
+
+  job = await getJob(request, id);
+  expect(job.build.versions.lightest.stl).toMatchObject({ name: "light_metal.stl", size: TWO_FILES["light_metal.stl"].length });
+  expect(job.build.versions.recommended.pdf.name).toBe("design_spec.pdf");
+  expect(job.build.factory_page.name).toBe("FACTORY.md");
+  for (const name of PRODUCTION) expect((await get(name)).status(), name).toBe(302);
+});
+
+test("WB-03: a version or page that is not all there is not for sale", async ({ request }) => {
+  const without = (name: string) => Object.fromEntries(Object.entries(TWO_FILES).filter(([n]) => n !== name));
+  const cases: [string, Record<string, unknown>, Record<string, Buffer>][] = [
+    ["a lightest file is missing", {}, without("light.3dm")],
+    ["only one weight", { versions: { recommended: TWO_RESULT.versions.recommended } }, TWO_FILES],
+    ["the factory page is missing", {}, without("FACTORY.md")],
+    ["the comparison is missing", {}, without("sheet.png")],
+    ["both versions name one file", { versions: { recommended: TWO_RESULT.deliverables, lightest: TWO_RESULT.deliverables } }, TWO_FILES],
+    ["a production file posing as the picture", { comparison: "light_metal.stl" }, TWO_FILES],
+  ];
+  for (const [name, result, given] of cases) {
+    const { run } = await startBuild(request);
+    expect(await (await finishTwo(request, run, result, given)).json(), name).toMatchObject({ status: "finalizing" });
+  }
+});
+
+const runs = async () => (await state()).dispatches.length;
+const reading = async (request: APIRequestContext) => {
+  const job = await (await createJob(request, "ring", undefined, newVisitor())).json();
+  return { id: job.id as string, run: await lastRun() };
+};
+
+test("WB-12: one restart for each stopped run, however often it is reported", async ({ request }) => {
+  const { id, run } = await reading(request);
+  await Promise.all([1, 2, 3].map(() => report(request, run, { status: "failed" })));
+  await report(request, run, { status: "failed" });
+  expect(await runs()).toBe(2);
+  expect((await getJob(request, id)).status).toBe("analyzing");
+});
+
+test("WB-12: after three restarts a person takes it: finalizing, with the reason for us", async ({ request }) => {
+  const { id, run } = await reading(request);
+  for (let i = 0; i < 4; i++) await report(request, await lastRun(), { status: "failed", message: `MemoryError ${i}` });
+  expect(await runs()).toBe(4);
+  const job = await getJob(request, id);
+  expect(job.status).toBe("finalizing");
+  expect(JSON.stringify(job)).not.toContain("MemoryError");
+  expect((await state()).alerts).toContainEqual(expect.objectContaining({ kind: "design_needs_a_person", reason: expect.stringContaining("MemoryError 3") }));
+  expect(run).not.toBe(await lastRun());
+  // whoever takes it over can still deliver it
+  await report(request, await lastRun(), { status: "done", result: ANALYSIS });
+  expect(await getJob(request, id)).toMatchObject({ status: "choose" });
+  expect((await getJob(request, id)).finalizing).toBeUndefined();
+});
+
+test("WB-12: when no further run may start today, it is finalizing too", async ({ request }) => {
+  const { id, run } = await reading(request);
+  await control({ fail: { github: 500 } });
+  await report(request, run, { status: "failed" });
+  expect(await getJob(request, id)).toMatchObject({ status: "finalizing" });
+  expect((await state()).alerts.map((a) => a.kind)).toContain("design_needs_a_person");
+});
+
+test("WB-12: a silent run is started again once, even when two pages look at once; then a person takes it", async ({ request }) => {
+  const { id } = await reading(request);
+  await silence(id);
+  await Promise.all([getJob(request, id), getJob(request, id), getJob(request, id)]);
+  expect(await runs()).toBe(2);
+  for (let i = 0; i < 3; i++) {
+    await silence(id);
+    await getJob(request, id);
+  }
+  expect(await runs()).toBe(4);
+  expect((await getJob(request, id)).status).toBe("finalizing");
+});
+
+test("WB-03: the engine's own notes never reach the customer", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await finishTwo(request, run, { checks: { ...TWO_RESULT.checks, notes: ["wall 0.6 mm fails at the gallery"] } });
+  const job = await getJob(request, id);
+  expect(job.status).toBe("review");
+  expect(JSON.stringify(job)).not.toContain("gallery");
+});
+
+test("WB-02: a new time given with cannot_be_made is the one the customer reads", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "cannot_be_made", message: "x", result: { finalizing: { eta_minutes: 90, attempts: 2 } } });
+  expect((await getJob(request, id)).finalizing).toMatchObject({ eta_minutes: 90, attempts: 2 });
 });

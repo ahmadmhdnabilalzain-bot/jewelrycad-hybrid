@@ -429,12 +429,12 @@ def milgrain(path, bead_d: float = GAUGE["milgrain"], closed: bool = True, pitch
                      note=f"hand milgrain Ø{bead_d:.2f} after casting (under {GAUGE['milgrain_model']} it is not modelled)")
     pitch = pitch or bead_d - GAUGE["milgrain_overlap"]   # techniques.yaml: pitch = bead, overlap 0.05 (fused)
     L = length(path, closed)
-    n = max(2, int(round(L / pitch)) if closed else int(L // pitch) + 1)
-    P = resample(path, L / n if closed else pitch, closed)[: n if closed else None]
+    n = max(2, int(round(L / pitch)) if closed else math.ceil(L / pitch - 1e-9) + 1)   # an open run has both ends
+    used = L / n if closed else L / (n - 1)
+    P = resample(path, used, closed)[: n if closed else None]
     nv = np.zeros_like(P) if normal is None else np.broadcast_to(np.asarray(normal, float), P.shape)
     C = P - sink * bead_d * nv
     beads = [_ball(bead_d / 2, c) for c in C]
-    used = L / n if closed else pitch
     if used > bead_d - 0.01:
         raise ValueError(f"milgrain pitch {used:.3f} leaves Ø{bead_d} beads unfused")
     return _part(name, _union(beads), bead_d=bead_d, pitch_mm=round(used, 4), beads=len(beads),
@@ -874,8 +874,11 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
     Returns a Part with the cut solid."""
     w0, w1 = GAUGE["engrave_width"]
     d0, d1 = GAUGE["engrave_depth"]
+    asked = width, depth
     width = float(np.clip(width, w0, w1))
     depth = float(np.clip(depth, d0, min(d1, width)))
+    note = None if (width, depth) == asked else (f'engraving asked {asked[0]:g} x {asked[1]:g} mm (width {asked[0]:g}, '
+                                                 f'depth {asked[1]:g}), cut {width:g} x {depth:g}: graver limits')
     n = np.asarray(normal, float) / np.linalg.norm(normal)
     if isinstance(solid, Part):
         solid = solid.shape
@@ -900,7 +903,8 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
             continue
         out = out.cut(cut)
         cutters += 1
-    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed)
+    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters, strokes_refused=failed,
+                 **({'note': note} if note else {}))
 
 
 # --- Textures (on the tessellation) -------------------------------------------------------------------------------
@@ -1244,7 +1248,7 @@ def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: floa
     return out
 
 
-def run_end_beads(stones: list) -> list:
+def run_end_beads(stones: list, *, karat: int) -> list:
     """The two beads beyond each end of a pavé run (one run per wing): the shared-bead pair the plan's seat_stones
     puts between neighbours, placed for a virtual neighbour one pitch past the end stone, so the end stone is held
     by four beads like the rest (its outer side was bare: H3's 100 % crop). cad.plan's bead geometry and lift."""
@@ -1269,7 +1273,7 @@ def run_end_beads(stones: list) -> list:
             # crowded the corner where the two runs meet beside the body: H3's final crop)
             if len(others) and np.linalg.norm(others - P[i], axis=1).min() < dm + PL.BEAD_REACH_MM:
                 continue
-            bd = seats.bead_diameter(dm)
+            bd = seats.pave_bead(dm, karat)
             v = P[i] - P[j]
             mid = P[i] + v / 2                       # half a pitch past the end stone
             n = Nn[i] / np.linalg.norm(Nn[i])
@@ -1284,7 +1288,7 @@ def run_end_beads(stones: list) -> list:
     return out
 
 
-def butterfly_head(d: dict, e: dict):
+def butterfly_head(d: dict, e: dict, *, karat: int):
     """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
     their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
     into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""
@@ -1334,7 +1338,7 @@ def butterfly_head(d: dict, e: dict):
                                                        seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
     out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
-    out.retainers = run_end_beads(stones)
+    out.retainers = run_end_beads(stones, karat=karat)
     try:
         out.role = "ornament"
     except Exception:  # pragma: no cover

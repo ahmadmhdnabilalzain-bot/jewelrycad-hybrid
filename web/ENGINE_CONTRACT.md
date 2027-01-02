@@ -36,7 +36,7 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
   "saved_files": [{"name", "size", "sha256", "url"}],  // its work.zip and engine.log
   "records": {"tripo/ledger.json": "…"},               // everything this stage has paid for so far, path → text
   "params": {
-    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
+    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings | anklet, or auto. Not auto:
                                          //   the customer said it, so the reader is told
     "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
                                          // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180} (bracelet:
@@ -73,6 +73,8 @@ asked for. No request that costs credits is ever sent twice, and the credit caps
 - **Before every paid request** the engine posts `{"records": {path: text}}`: the records of everything this stage has paid
   for in all runs of the design, the request it is about to send included. Only a `200` lets it send the request. `409`:
   nobody waits for this run any more. No answer: nothing is bought. At most 200 records, 500 000 characters.
+- While a run goes on it may checkpoint: upload the archive as `work-1.zip`, `work-2.zip`, … (a new name each time) and
+  name it in the `files` of a `running` report. The latest one reported is what the next run gets, as `work.zip`.
 - `work.zip` and `engine.log` come with the final report. `work.zip` holds the whole work folder of a stage that did not
   finish, and of a finished build what was paid for (the 3D mesh).
 - The app keeps both per design and stage (`web/lib/savedWork.ts`), apart from the order's own files. They are given to
@@ -91,9 +93,11 @@ nothing else is bought for this design: a person looks it up in the provider's h
 
 ```jsonc
 {
-  "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | finalizing | failed
+  "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | cannot_be_made | finalizing | failed
   "progress": 0.4,          // 0..1
   "step": "Adding stone holders",   // plain words for the customer, at most 140 characters
+  "stage": "building",      // optional, the agent's build only: reading | building | checks | pictures.
+                            // The page lists them; it only moves forward
   "message": "…",           // needs_attention: shown to the customer. finalizing, failed: for us only
   "result": {…},            // §5
   "files": [{"name", "size", "sha256"}]   // every uploaded file this report is about
@@ -116,9 +120,14 @@ Sending a report twice does no harm.
 - **`finalizing`**: the build did not pass its checks, ran out of time, or broke. The customer reads "Your design is being
   finalized" with an expected time (`result.finalizing.eta_minutes`, default 240) and pays nothing. `engine.log` and
   `work.zip` (the build folder) are saved with it (§3), and we are alerted (below).
-- **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
-  budget. We are alerted. A `failed` build is taken as
-  `finalizing`.
+- **`failed`** is for `analyze` and `variations`: the app starts the stage again itself, once per run, up to 3 times on
+  one credit budget, and the customer only sees it going on. The same happens to any run silent for 45 minutes, when the
+  page is next looked at. After that, and for a `failed` build, the design is `finalizing`, and a later `done` of the
+  last run is still accepted. A replaced run gets `409` or `ignored` from here on.
+- **`cannot_be_made`** (a build): taken as `finalizing`. The customer is never told (founder rule 50). `message` is the
+  reason, for us only: it is kept on the order, returned by §2 as `escalation.reason`, logged, and sent with an urgent
+  alert to `ALERT_WEBHOOK_URL`. The public GitHub issue carries only the reference. A change that cannot be made is
+  `unchanged`, not this.
 - **`unchanged`**: none of the requested changes can be made. Nothing was built, and the customer keeps the design they
   had, with `result.changes` telling them so.
 
@@ -145,12 +154,20 @@ Only pictures the variation judge passed are sent; without a judge, only exact r
   "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf"},
   "checks": {"castable": true, "renders_deliverable": true, "notes": ["…"]},
   "changes": [{"text": "white gold", "applied": true}, {"text": "engrave Sara", "applied": false, "note": "…"}],
-  "order": {"gold_colour": "white"}                       // what a request changed in the order itself
+  "order": {"gold_colour": "white"},                      // what a request changed in the order itself
+  "versions": {                                           // optional: each weight's own files
+    "recommended": {"stl": "…", "3dm": "…", "pdf": "…"},
+    "lightest": {"stl": "…", "3dm": "…", "pdf": "…"}
+  },
+  "factory_page": "FACTORY.md",                           // optional, sold with the files
+  "comparison": "sheet.png"                               // optional, the photo beside the design, shown before payment
 }
 ```
 
 The app offers a build for sale only when `castable` is `true`, the renders are not drafts, at least 6 renders and all
-three deliverables are in storage and not empty. Anything else becomes `finalizing`.
+three deliverables are in storage and not empty. With `versions`, both weights must be there. Each version, the factory page and the comparison must be there too when
+named, and no two versions may share a file. Anything else becomes `finalizing`. All production files, the factory page
+included, are served only after payment.
 
 ### Requested changes
 

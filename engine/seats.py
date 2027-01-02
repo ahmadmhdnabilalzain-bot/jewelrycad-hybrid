@@ -11,7 +11,7 @@ named next to it. All dimensions are mm.
 Local frame of every setting: z is the outward seat axis (the table faces +z), z = 0 is the seat plane
 (the cup rim, the plate top, or the collet ledge). `frame` matrices are 4×4 local → world.
 
-    settings = [prong_head(3.0, frame_at(p, n, u)), pave_field(patch, 1.0)]
+    settings = [prong_head(3.0, frame_at(p, n, u)), pave_field(patch, 1.0, karat=18)]
     metal = apply_settings(metal, settings)   # cast STL: metal only
     gems = stone_solids(settings)             # 3DM only, never in the cast STL
 
@@ -37,6 +37,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+import karat as alloy
 import seat_rules
 from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES, cad_tess
 
@@ -88,6 +89,7 @@ RULES = {
     "pave_gap": 0.05,
     "bead_ratio": _BEAD["value"],  # rg154 rule "beads 0.5 × stone"; 50/51 Ø0.60 on ~1.2 stones
     "bead_d_range": (_BEAD["min_mm"], _BEAD["max_mm"]),
+    "bead_d_min": _BEAD["figurative"]["min_mm"],  # the smallest bead our designers ship, and so the floor
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
     # Figurative/curved pavé on small melee (CONVENTIONS §3 "beads Ø0.35–0.45", a1): measured on a1's crown tiles
@@ -111,7 +113,7 @@ RULES = {
     "collet_seat_below_lip": 0.15,
     # CONVENTIONS §1 head joint: settings sink 0.06–0.21 into the shank top.
     "sink": 0.15,
-    # Cast in place (stone_policy SEAT, ST-E04/ST-E06): resin seat = girdle Ø + 0.03; prong and bead
+    # Cast in place (stone_policy SEAT, ST-E04/ST-E06): resin seat = girdle Ø + 0.03 (from resin, no wax figure found); prong and bead
     # tips reach 0.12 above the girdle top so they close over the crown with no setter.
     "cip_fit": 0.03,
     "cip_prong_overhang": 0.12,
@@ -173,6 +175,9 @@ def girdle_height(stone_d: float, kind: str = "seat", pavilion_deg: float = GEM[
 def girdle_top(stone_d: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
     """Height of the girdle top above the seat plane of a seat/prong/pavé stone."""
     return girdle_height(stone_d, "seat", pavilion_deg) + GEM["girdle"] * stone_d
+
+
+HOLE_PAST = 0.02  # a through-hole runs this far past its depth: stopping on the metal's underside leaves a skin
 
 
 def open_depth(depth: float, culet: float) -> float:
@@ -251,7 +256,8 @@ def cq_to_manifold(obj, tol: float = TESS_TOL, ang: float = TESS_ANG) -> m3d.Man
     v, t = shape.tessellate(tol, ang)
     tm = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(t), process=True)
     tm.merge_vertices()
-    return trimesh_to_manifold(tm)
+    man = trimesh_to_manifold(tm)
+    return tag_seat(man, *obj.seat) if hasattr(obj, "seat") else man
 
 
 def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
@@ -260,13 +266,146 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
     man = m3d.Manifold(mesh)
     if man.status() != m3d.Error.NoError:
         raise ValueError(f"mesh is not manifold: {man.status()}")
+    if record := tm.metadata.get("seats"):
+        # a weld through a trimesh keeps the record: it rides beside the new solid, whose geometry is untouched
+        man = man.as_original()
+        CARRIED[man.original_id()] = record
     return man
 
 
+# The seat record: every library seat cutter is tagged where it is made, the mesh kernel carries the tag and the pose
+# through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
+CUTS: dict[int, tuple] = {}
+CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
+SEAT_KINDS = ("round", "pave", "collet", "fancy", "head", "flat")
+FLAT_OUTLINES = ("round", "oval", "pear", "cushion", "wedge", "marquise", "emerald", "princess")
+FLAT_FIT = 0.04                               # room all round a flat-backed stone in its seat
+CALIBRATED_CUTS = ("hexagon", "kite", "trapezoid", "halfmoon")  # cut by cad.heads only, on export's own outline
+PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
+def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
+    """extra: a fancy seat's pavilion angle, or a head seat's bur."""
+    cutter = cutter.as_original()
+    CUTS[cutter.original_id()] = (kind, shape, float(L), float(W), tuple(float(v) for v in extra))
+    return cutter
+
+
+def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[tuple, np.ndarray]]:
+    """((kind, shape, L, W, extra), 3x4 pose) of every tagged seat that left a face on this solid."""
+    mesh = man.to_mesh() if mesh is None else mesh
+    ids = np.asarray(mesh.run_original_id)
+    if not len(ids):
+        return []
+    moved = np.asarray(mesh.run_transform, float)
+    # the kernel leaves the transforms out when nothing was moved
+    poses = moved.reshape(len(ids), 4, 3) if moved.size else np.tile(np.eye(4, 3), (len(ids), 1, 1))
+    out = []
+    for tag, moved_by in zip(ids.tolist(), poses):
+        pose = moved_by.T
+        if tag in CUTS:
+            out.append((CUTS[tag], pose))
+        for spec, at in CARRIED.get(tag, ()):
+            out.append((spec, np.column_stack([pose[:, :3] @ at[:, :3], pose[:, :3] @ at[:, 3] + pose[:, 3]])))
+    # one record per seat: every run of the mesh repeats it, and each rebuild from a trimesh multiplies the copies
+    return list({(spec, (np.round(pose, 5) + 0.0).tobytes()): (spec, pose) for spec, pose in out}.values())
+
+
+def seat_level(spec: tuple) -> float:
+    """The gem's middle above the seat plane, decided by the kind of seat and never by the record's sender."""
+    kind, shape, L, W, extra = spec
+    if kind == "pave":
+        return -PAVE_UNDER_MM
+    if kind == "head":
+        from cad import heads                                   # heads is built on this module
+        return heads.girdle_z(shape, W) + heads.proportions(shape, W)["girdle"] / 2
+    if kind == "fancy":
+        return girdle_level(shape, W, *extra)
+    if kind == "flat":
+        return 0.0                                              # its back lies on the plane
+    return girdle_level("round", W, kind="collet" if kind == "collet" else "seat")
+
+
+@cache
+def seat_body(spec: tuple) -> m3d.Manifold:
+    """The cutter of a record, rebuilt from kind and size alone, without the light hole (not every seat has one)."""
+    kind, shape, L, W, extra = spec
+    if kind == "head":
+        from cad import heads
+        return heads.seat_cutter(shape, L, W, W, **({"bur": extra} if extra else {"hole_ratio": None}))
+    if kind == "fancy":
+        return fancy_seat_cutter(shape, L, W, W, None, pavilion_deg=extra[0])
+    if kind == "flat":
+        return flat_seat_cutter(shape, L, W, 0.4 * W)
+    return cq_to_manifold((collet_cutter if kind == "collet" else round_seat_cutter)(
+        W, W, **({} if kind == "collet" else {"hole_ratio": None})))
+
+
+def flat_seat_cutter(outline: str | tuple, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline (a name, or the stone's own points), tagged: a flat bed at z = 0, open
+    upwards over the whole stone."""
+    import export
+    if isinstance(outline, str) and outline not in FLAT_OUTLINES:
+        raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
+    cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
+    return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
+
+
+def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
+    """Seat records written as plain data by the sandbox, checked at the edge. They only say where to look."""
+    out = []
+    for row in rows:
+        try:
+            kind, shape, L, W, extra, pose = row
+            L, W, extra = float(L), float(W), tuple(float(v) for v in extra)
+            pose = np.asarray(pose, float)
+            turn = pose[:, :3]
+            own = kind == "flat" and not isinstance(shape, str)                              # a hand-cut stone's own points
+            if own:
+                shape = tuple((float(x), float(y)) for x, y in shape)
+            known = 3 <= len(shape) <= 400 and all(abs(v) <= 40 for p in shape for v in p) if own else (
+                shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS))
+            sound = (kind in SEAT_KINDS and known and 0 < W <= L <= 40
+                     and len(extra) == {"fancy": 1, "head": len(extra) and 3}.get(kind, 0)
+                     and all(math.isfinite(v) and 0 <= v <= 90 for v in extra)
+                     and pose.shape == (3, 4) and np.isfinite(pose).all()
+                     and np.allclose(turn.T @ turn, np.eye(3), atol=1e-3))            # turned and moved, never scaled
+        except (TypeError, ValueError, IndexError):
+            sound = False
+        if not sound:
+            raise ValueError(f"seat record refused, not a kind, size and pose: {str(row)[:120]}")
+        out.append(((kind, shape, L, W, extra), pose))
+    return out
+
+
+def as_one(man: m3d.Manifold) -> m3d.Manifold:
+    """man.as_original(), so that a simplify may collapse edges between the solids it was joined from, with the seat
+    record it would wipe out."""
+    record = read_seats(man)
+    man = man.as_original()
+    if record:
+        CARRIED[man.original_id()] = record
+    return man
+
+
+def join(bodies: list) -> trimesh.Trimesh:
+    """(mesh, move) bodies side by side in one mesh, each moved by (x, y, z), their seat records moved with them:
+    trimesh.util.concatenate alone drops the record. The geometry is exactly what concatenate gives."""
+    moved, record = [], []
+    for mesh, move in bodies:
+        moved.append(mesh.copy().apply_translation(move))
+        for spec, pose in mesh.metadata.get("seats", ()):
+            pose = np.array(pose, float)
+            pose[:, 3] += move
+            record.append((spec, pose))
+    out = trimesh.util.concatenate(moved)
+    out.metadata["seats"] = record
+    return out
+
+
 def manifold_to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:
+    """metadata['seats'] carries the seat record with its own mesh; a later rebuild of the mesh drops it."""
     mesh = man.to_mesh()
     return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts),
-                           process=False)
+                           metadata={"seats": read_seats(man, mesh)}, process=False)
 
 
 def place(man: m3d.Manifold, frame: np.ndarray) -> m3d.Manifold:
@@ -299,15 +438,17 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
     else:
         r_h = hole_ratio * d / 2
         pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
-        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion)))
+        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion))) - HOLE_PAST
         pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
-    return _revolve(pts)
+    cutter = _revolve(pts)
+    cutter.seat = ("round", "round", d, d)      # read by cq_to_manifold
+    return cutter
 
 
 def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = RULES["cip_fit"],
                  pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"],
                  clearance: float = 1.0) -> cq.Workplane:
-    """Cast-in-place cutter: the stone body itself, grown by `fit` on the diameter (resin seat =
+    """Cast-in-place cutter: the stone body itself, grown by `fit` on the diameter (from resin, no wax figure found: seat =
     girdle Ø + 0.03), at the same height as the setter-set stone (pavilion on the 0.37 D circle of
     the seat plane). The through-hole (never blind: the culet must be open to the investment) runs
     from −depth up into the pavilion; above the crown only the table is cleared, `clearance` high, so
@@ -322,7 +463,7 @@ def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = R
     crown = crown_height(d, crown_deg)
     r_h = hole_ratio * d / 2
     z_h = zg - (r - r_h) * math.tan(math.radians(pavilion_deg))
-    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg)
+    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg) - HOLE_PAST
     return _revolve([(0, bottom), (r_h, bottom), (r_h, z_h), (r, zg), (r, zc), (rt, zc + crown),
                      (rt, zc + crown + clearance), (0, zc + crown + clearance)])
 
@@ -416,8 +557,10 @@ def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> 
     r_bore = _collet_bore_r(d)
     cd = (d / 2 - r_bore) / math.tan(math.radians(RULES["cone_half_angle_deg"]))
     bottom = -bore_depth
-    return _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
-                     (r_bore, bottom), (0, bottom)])
+    cutter = _revolve([(0, clearance), (d / 2, clearance), (d / 2, 0), (r_bore, -cd),
+                       (r_bore, bottom), (0, bottom)])
+    cutter.seat = ("collet", "round", d, d)      # read by cq_to_manifold
+    return cutter
 
 
 def bead_pin(diameter: float, height: float = RULES["bead_height"],
@@ -435,7 +578,10 @@ def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifol
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args), *tess)
+    man = cq_to_manifold(makers[kind](*args), *tess)
+    if kind == "stone_cutter":      # cast in place and tension seats are recorded like every other
+        man = tag_seat(man, "round", "round", args[0], args[0])
+    return man
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -630,7 +776,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
               bead_height: float = RULES["bead_height"], hole_ratio: float | None = RULES["hole_ratio"],
               prong_d: float | None = None, style: str = "waisted",
               cone_half_angle_deg: float = RULES["cone_half_angle_deg"], stone_type: str = "diamond",
-              pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"]) -> Setting:
+              pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"], *, karat: int) -> Setting:
     """Halo: a centre stone in its own prong head, raised over a ring of melee seated in a plate
     (rg168, analysis/pairs/rg168.md). No prong is shared between the centre and the halo
     (cluster_head's shared triangle prongs buried 17–24 % of the centre stone, issue #84).
@@ -650,7 +796,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
     n = n_halo or int(math.floor(2 * math.pi * R / pave_pitch(m)))
     if 2 * R * math.sin(math.pi / n) < m + 0.02:
         raise ValueError(f"{n} halo stones of {m} do not fit on radius {R:.3f}")
-    bd = bead_diameter(m)
+    bd = pave_bead(m, karat)
     r_in, r_out = _ring_beads(R, n, m, bd)
     top = plate - sink                                  # plate top = melee seat plane
     od = max(c + 2 * m + 0.2, 2 * (r_out + bd / 2) + 0.1)
@@ -669,7 +815,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
     st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
     # host metal above the plate would bury the melee: clear the halo annulus up to under the centre cup
     # centre prong bottoms (prong_embed below the centre's surface) clear the bead tips by the 0.3 casting
-    # clearance (CONVENTIONS §5: a narrower resin gap fuses in the flask)
+    # clearance (CONVENTIONS §5; printed or injected wax takes the same: wax_printed_minimums gap 0.3)
     lift = bead_height + RULES["prong_embed"] + RULES["halo_tier_gap"]
     post_r = max(min(c / 2, R - m / 2 - 0.05), (hole_ratio or 0.3) * c / 2 + 0.3)
     slab = (m3d.Manifold.cylinder(lift - 0.25, od / 2 + 0.3, od / 2 + 0.3, 96)
@@ -761,13 +907,14 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # Outline in the local XY plane: length L along x, width W along y; pear and heart point to +x
 # (engine/export.py's gem solids use the same frame).
 
-FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
-                "heart", "baguette", "lozenge")
+FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "emerald", "radiant", "asscher",
+                "heart", "baguette", "lozenge", "trillion")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
 # 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43, lozenge 0.36). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
-                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
-                "baguette": 1.044, "lozenge": 0.835}
+                "cushion": 1.16, "wedge": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
+                "baguette": 1.044, "lozenge": 0.835, "trillion": 0.627,  # trillion: cut_proportions.csv tr_depth_kd
+                "hexagon": 1.044, "kite": 0.928, "trapezoid": 1.044, "halfmoon": 1.044}  # export.CUTS / the round's
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
@@ -785,12 +932,31 @@ def _ccw(p: np.ndarray) -> np.ndarray:
     return p if area > 0 else p[::-1]
 
 
+WEDGE_TAPER = 0.3  # share of its width that a wedge cut loses from its +x end to its -x end
+
+
+def _taper(u):
+    return 1.0 - WEDGE_TAPER * (1.0 - np.asarray(u, float)) / 2
+
+
+_U = np.linspace(-1.0, 1.0, 4001)
+_WEDGE_WIDEST = float(((1.0 - _U ** 4) ** 0.25 * _taper(_U)).max())  # the cushion's rounded square, once narrowed
+
+
+def wedge_taper(u):
+    """What narrows a cushion outline to the wedge cut at u = x / half-length, so that its widest place is W."""
+    return _taper(u) / _WEDGE_WIDEST
+
+
 def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
     """Girdle outline of a cut, (n, 2) counter-clockwise, centred on its bounding box."""
-    if shape not in FANCY_SHAPES:
-        raise ValueError(f"unknown cut {shape!r}; known: {FANCY_SHAPES}")
+    if shape not in (*FANCY_SHAPES, *CALIBRATED_CUTS):
+        raise ValueError(f"unknown cut {shape!r}; known: {(*FANCY_SHAPES, *CALIBRATED_CUTS)}")
     if shape in ("round", "asscher"):
         L = W
+    if shape == "trillion" or shape in CALIBRATED_CUTS:  # the 3DM gem's own outline (trillion: three bowed sides)
+        import export
+        return export._outline(shape, L, W, n)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     a, b = L / 2, W / 2
@@ -825,9 +991,11 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         p = (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
     elif shape == "lozenge":  # a rhombus: its points on the axes, four straight sides between them
         p = np.array([(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)])
-    elif shape == "cushion":
+    elif shape in ("cushion", "wedge"):
         e = 0.5
         p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
+        if shape == "wedge":  # a cushion narrowed towards -x: the stones of a ring round a centre stone
+            p[:, 1] *= wedge_taper(p[:, 0] / a)
     else:
         k = CORNER_CUT[shape] * W
         poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
@@ -853,7 +1021,7 @@ def fancy_girdle_height(shape: str, W: float, pavilion_deg: float = GEM["pavilio
 
 def seat_levels(shape: str, w: float) -> tuple[float, float]:
     """(girdle top above the seat plane, crown height) of a stone `w` wide; a cut without a pavilion of its own
-    (a cabochon, a trillion) counts as round."""
+    (a cabochon) counts as round."""
     zg = fancy_girdle_height(shape, w) if shape in PAVILION_REL else girdle_height(w)
     return zg + GEM["girdle"] * w, crown_height(w)
 
@@ -894,9 +1062,10 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
     if hole_ratio is not None:
         h = cs.scale((hole_ratio, hole_ratio))
-        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg)
+        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg) - HOLE_PAST
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
-    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    cutter = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    return tag_seat(cutter, "fancy", shape, L, W, (pavilion_deg,))
 
 
 def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: float,
@@ -971,10 +1140,11 @@ def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float 
                   stone_type: str = "diamond") -> Setting:
     """A flat ledge for a cabochon's back, open over the whole outline, with a light hole through the ledge."""
     cs = _stone_section("cabochon", L, W)
-    cut = m3d.Manifold.extrude(cs, table_level("cabochon", W) + 1.0)
+    cut = flat_seat_cutter("oval", L, W, table_level("cabochon", W) + 1.0)   # FLAT_FIT of room, as the record says
     if hole_ratio is not None:
         cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
             (0, 0, -RIM_BELOW))
+    cut = tag_seat(cut, "flat", "oval", L, W)
     slot = StoneSlot(W, seat_frame, "seat", stone_type, shape="cabochon", length=L)
     return Setting(kind="seat", stone_d=W, cutters=[place(cut, seat_frame)], stones=[slot],
                    meta={"seat_frame": seat_frame, "shape": "cabochon", "size_mm": (L, W), "cast_in_place": False})
@@ -1119,7 +1289,7 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
                  windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
                  ledge: float = GALLERY["seat_ledge"], metal=None) -> Setting:
     """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
-    z = −floor_depth (the shank top, which stays whole):
+    z = −floor_depth (the shank top, which stays whole; the core also runs up to the girdle, inside the stone's seat):
     - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
       stone is the AI's head wall plus `wall` under the girdle; given the piece (`metal`, a trimesh or
       Manifold), the core also keeps `wall` inside the head's own outline at every level (_following_core),
@@ -1142,6 +1312,8 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
         meta["following"] = True
     else:
         core = m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth))
+    # up through the seat plane to the girdle: ending on the plane left a knife edge where the seat's cone runs into it
+    core += m3d.Manifold.extrude(core.slice(-0.01), fancy_girdle_height(shape, W) + 0.02).translate((0, 0, -0.02))
     cutters = [place(core, seat_frame)]
     h = floor_depth - ledge
     if windows and h >= GALLERY["window_min_h"]:
@@ -1225,6 +1397,27 @@ def _rail_layout(stone_d, size_u, pitch=None):
     return [np.array([u, 0.0]) for u in us], beads, [], (n, 1)
 
 
+def pave_bead(stone_d: float, karat: int = 18, bead_d: float | None = None, usual: float | None = None) -> float:
+    """The bead Ø of a pavé route. 21k and 22k beads are softer and start at the karat's floor (karat.pave_rules:
+    0.50, 0.55), and 22k sets no micro pavé under 1.0 mm. usual: the route's own size where the order says nothing."""
+    rules = alloy.pave_rules(karat, stone_d)
+    if not rules['micro_pave_allowed']:
+        raise ValueError(f"no micro pavé under 1.0 mm in {karat}k (stone {stone_d:g}; engine_defaults "
+                         "minimums_mm.pave_bead.note): use stones of 1.0 mm and up, make the part in 18k, or leave it "
+                         "a plain plate")
+    least = RULES["bead_d_min"] if rules['bead_mm'] <= alloy.pave_rules(18)['bead_mm'] else rules['bead_mm']
+    bd = max(bead_diameter(stone_d) if usual is None else usual, least) if bead_d is None else float(bead_d)
+    if bead_d is not None and bd < least:
+        raise ValueError(f"bead Ø{bd:g} is under {least:g}, the smallest bead that casts and holds in {karat}k "
+                         "(knowledge/decisions/settings.yaml#pave_bead)")
+    return bd
+
+
+def bead_floor(stone_d: float, karat: int) -> float:
+    """The smallest pavé bead of the karat; raises where the karat sets no such stone."""
+    return pave_bead(stone_d, karat, usual=0.0)
+
+
 def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto",
                plate: float | None = RULES["pave_plate"], hole_ratio: float | None = RULES["hole_ratio"],
                bead_height: float = RULES["bead_height"], clearance: float = 1.0,
@@ -1232,7 +1425,8 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
                cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
                stone_type: str = "diamond", pavilion_deg: float = GEM["pavilion_deg"],
-               crown_deg: float = GEM["crown_deg"]) -> Setting:
+               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None,
+               mill: bool = True, *, karat: int) -> Setting:
     """Fill a surface patch with pavé: a plate (0.40) under the stones, a seat + through-hole per
     stone, shared domed bead pins, and a clearance slab that removes any (melted) metal above the
     plate. layout: 'hex' (3 beads per stone), 'rail' (one row, 4 per stone) or 'auto'. `pitch`
@@ -1240,10 +1434,14 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     of cast in place) in both layouts.
     Holes go through the plate, or 1.25 deep without one (rg154: through a 1.0 band; B C12 pavé
     bands are 0.95–1.2 thick). Cast in place: the seats are the stone bodies + seat_fit, cut after
-    the beads so the beads are notched to the stones."""
+    the beads so the beads are notched to the stones. `bead_d` overrides the bead Ø (a photo with finer
+    beads), never under the smallest bead that casts. karat: 21k and 22k beads are softer and start at the karat's
+    floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm.
+    mill=False: for stones sunk under a face, no clearance slab (it cuts a channel with a step at both ends); each
+    stone's own round pocket, `clearance` high, is opened instead."""
     if cast_in_place and bead_height < _cip_tip(stone_d, pavilion_deg, prong_overhang):
         raise ValueError(f"bead height {bead_height} cannot close over a {stone_d} girdle")
-    bd = bead_diameter(stone_d)
+    bd = pave_bead(stone_d, karat, bead_d)
     margin = stone_d / 2
     if layout == "auto":
         layout = "rail" if surface_patch.size_v < (pitch or pave_pitch(stone_d)) * (1 + math.sqrt(3) / 2) else "hex"
@@ -1268,7 +1466,9 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     seat_cuts = [place(cutter, f) for f in seat_frames]
     bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st = Setting(kind="pave", stone_d=stone_d,
-                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
+                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance) if mill else
+                          m3d.Manifold.batch_boolean([place(m3d.Manifold.cylinder(clearance, margin, margin, 64), f)
+                                                      for f in seat_frames], m3d.OpType.Add)]
                  + ([] if cast_in_place else seat_cuts),
                  post_cutters=seat_cuts if cast_in_place else [],
                  retainers=[m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames],
@@ -1557,6 +1757,26 @@ def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = 
         import repair  # lazy: repair is heavy and seats is imported by every builder
         man, _ = repair.decimate_clean(man, max_faces)
     return manifold_to_trimesh(man) if is_tm else man
+
+
+# --- one casting ------------------------------------------------------------------------------------
+
+CRUMB_MM3 = 1.0  # a loose piece under this is a cut-off end, not a part of the design (cad.plan.DEBRIS_MM3)
+
+
+def one_casting(man: m3d.Manifold, step: str, refuse: bool = True) -> m3d.Manifold:
+    """The largest body of `man`, for a step that means to leave one casting. Another body of CRUMB_MM3 or more is a
+    part that did not join (rg230 lost its collet so): refused with its volume. refuse=False, for the meshes of an
+    image-to-3D model, drops it and says so."""
+    kept, *rest = sorted(man.decompose(), key=lambda b: -b.volume())
+    lost = [round(b.volume(), 2) for b in rest if b.volume() >= CRUMB_MM3]
+    if lost:
+        said = (f'{step}: keeping the largest body ({kept.volume():.2f} mm3) would drop {len(lost)} more of '
+                f'{", ".join(f"{v:.2f}" for v in lost[:5])} mm3')
+        if refuse:
+            raise ValueError(f'{said}; join them to it')
+        print(said, flush=True)
+    return kept
 
 
 # --- Gem bodies (3DM only) ------------------------------------------------------------------------

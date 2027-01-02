@@ -3,28 +3,36 @@ readings at the assumed and at ordered lengths, small and wide stones, heavy kar
 
     python cad/test_bracelet_line.py          every size; the slow stone check on short bracelets of the same links
     python cad/test_bracelet_line.py --full   cad.bracelets.verify, stones included, on every reading and length"""
+import itertools
 import json
 import sys
 import time
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
+from bench import closures, split  # noqa: E402
 import export  # noqa: E402
+import final_check  # noqa: E402
+import findings as F  # noqa: E402
 import joints as J  # noqa: E402
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
 from cad import plan  # noqa: E402
+from cad import quality  # noqa: E402
 from cad.bracelets import check, line, seat  # noqa: E402
 
 READINGS = ENGINE.parent / "analysis" / "understanding"
 CURL_DEG = 25.0  # a closed bracelet of 15 links turns 24 deg per joint; the longest pitch here needs less
 SHORT_MM = 62.0  # a few links: every rule but the count
+build = lru_cache(maxsize=None)(K.build)  # one build per design; no test changes a built piece
 
 
 def read(file: str, key: str, length: float | None = None, karat: int = 18) -> K.Design:
@@ -49,7 +57,7 @@ def checks_the_readings(full: bool):
             for length in (None, 165.0, 200.0):
                 t0 = time.monotonic()
                 design = read(file, key, length)
-                piece = K.build(design)
+                piece = build(design)
                 built = time.monotonic() - t0
                 assert abs(piece.size_mm - (length or 179.0)) < 1e-6, (key, length, piece.size_mm)
                 shapes = [s.shape for s in piece.stones]
@@ -72,11 +80,12 @@ def seats_every_stone():
                tennis("round", 4, 4, 22), tennis("emerald", 5, 3.75, 14),
                replace(read("readings.json", "glbr0013"), order=K.Order(length_mm=SHORT_MM + 10))]
     for design in designs:
-        piece = K.build(design)
+        piece = build(design)
         report = K.verify(piece, design)
         assert check.link_failures(piece) == [], check.link_failures(piece)
+        metal = piece.metal()
         for stone in piece.stones:
-            inside = (seat.gem_solid(stone) ^ piece.metal()).volume()
+            inside = (seat.gem_solid(stone) ^ metal).volume()
             assert inside < 1e-3, f"{stone.name} at x = {stone.position[0]:.1f}: {inside:.4f} mm3 inside metal"
         print(f"  {design.kind} {design.karat}k {design.gems[0].shape} {design.gems[0].length}: {report}", flush=True)
 
@@ -84,7 +93,7 @@ def seats_every_stone():
 def links_curl():
     """Each link turns CURL_DEG round its hinge, towards the wrist, without touching its neighbour."""
     for design in (tennis("princess", 5, 5), tennis("round", 2.5, 2.5), read("readings.json", "glbr0013", 80.0)):
-        piece = K.build(design)
+        piece = build(design)
         for i in range(len(piece.parts) - 1):
             a, b, pin = piece.parts[i][1], piece.parts[i + 1][1], piece.solid(f"pin_{i:02d}")
             bb = pin.bounding_box()
@@ -100,10 +109,10 @@ def prints_fine():
     detail edge 0.167 mm and turn 14.5 deg, GLBR-0013 0.14 and 18), and an STL with no face of no area and no pinch."""
     for name, design in (("tennis", read("readings.json", "glbr0031", SHORT_MM)),
                          ("line", read("readings_r2.json", "glbr0013", 200.0))):
-        piece = K.build(design)
+        piece = build(design)
         solid = m3d.Manifold.batch_boolean([m for _, m in piece.parts], m3d.OpType.Add)
         mesh = seats.manifold_to_trimesh(solid.refine_to_length(plan.MAX_EDGE_MM))
-        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh))
+        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh, stones=piece.stones))
         assert grade["pass"], (name, grade["fails"])
         _, rep = export.clean_for_stl(mesh, bodies=len(piece.parts))
         bad = export.stl_ok(rep["topology"], export.STL_INTEGRITY | {"bodies": len(piece.parts)})
@@ -121,7 +130,7 @@ def loose_joints(piece: K.Piece, pins: dict) -> list:
 
 def needs_its_joint():
     """SURFACE-01: neighbours hold by their hinge alone; without the pin, or with one that has no heads, they fail."""
-    piece = K.build(tennis("princess", 5, 5))
+    piece = build(tennis("princess", 5, 5))
     joints = len(piece.parts) - 1
     pins = {n: m for n, m in piece.hardware if n.startswith("pin")}
     assert loose_joints(piece, pins) == [], loose_joints(piece, pins)
@@ -137,6 +146,147 @@ def needs_its_joint():
     assert sum(b.startswith("holds: pin_") for b in bad) == joints, f"pins with no heads were accepted: {bad}"
 
 
+def a_pin_kept_by_two_loose_ends():
+    """A hinge pin riveted over, or with a nut at each end, is held by its ends and not by a head of its own: declared as
+    Pin.ends it holds; with nothing at one end it stays refused."""
+    def rod(r, x0, x1):
+        return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+    knuckle = m3d.Manifold.cube([4.0, 3.0, 3.0], True) - rod(0.45, -3, 3)
+    nut = lambda x0: rod(0.8, x0, x0 + 0.6) - rod(0.4, x0 - 1, x0 + 2)  # noqa: E731
+
+    def refused(ends: dict, declare: tuple) -> list:
+        piece = K.Piece("tennis", [("knuckle", knuckle)], 180.0, 180.0, hardware=[("pin", rod(0.4, -2.9, 2.9)), *ends.items()],
+                        links=[("knuckle", "pin"), *(("pin", n) for n in ends)],
+                        pins=[closures.Pin("pin", (1.0, 0.0, 0.0), ends=declare)] if declare else [])
+        return check.link_failures(piece)
+
+    both = {"nut_a": nut(-2.7), "nut_b": nut(2.1)}
+    assert refused(both, ("nut_a", "nut_b")) == []
+    assert refused(both, ()), "two loose nuts held the pin with nothing declared"
+    bad = refused({"nut_a": both["nut_a"]}, ("nut_a",))
+    assert any(b.startswith("holds: pin") for b in bad), f"a pin with nothing at one end passed: {bad}"
+    bad = refused({**both, "nut_b": nut(4.0)}, ("nut_a", "nut_b"))
+    assert any("nut_b" in b and "not on" in b for b in bad), bad
+    bad = refused(both, ("nut_a", "nut_c"))
+    assert any("nut_c" in b for b in bad), bad
+
+
+def a_pin_kept_by_ends_cast_in_their_own_files():
+    """A flower head cast by itself and soldered on a hinge wire keeps it as a bought nut does; one that shares its file with
+    another part is no loose end, and one that is not on the pin keeps nothing."""
+    def rod(r, x0, x1):
+        return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+    knuckle = m3d.Manifold.cube([4.0, 3.0, 3.0], True) - rod(0.45, -3, 3)
+    flower = lambda x0: rod(0.8, x0, x0 + 0.6) - rod(0.4, x0 - 1, x0 + 2)  # noqa: E731
+
+    def refused(castings: tuple, second: float = 2.1) -> list:
+        parts = [("knuckle", knuckle), ("flower_a", flower(-2.7)), ("flower_b", flower(second))]
+        piece = K.Piece("tennis", parts, 180.0, 180.0, hardware=[("pin", rod(0.4, -2.9, 2.9))], castings=castings,
+                        links=[("knuckle", "pin"), ("pin", "flower_a"), ("pin", "flower_b")],
+                        pins=[closures.Pin("pin", (1.0, 0.0, 0.0), ends=("flower_a", "flower_b"))])
+        return check.link_failures(piece)
+
+    apart = (("knuckle",), ("flower_a",), ("flower_b",))
+    assert refused(apart) == []
+    for shared in ((("knuckle", "flower_b"), ("flower_a",)), (("knuckle",), ("flower_a", "flower_b")), ()):
+        bad = refused(shared)
+        assert any("flower_b" in b and "bought, or cast in a file of its own" in b for b in bad), (shared, bad)
+    bad = refused(apart, second=4.0)
+    assert any("flower_b" in b and "not on" in b for b in bad), bad
+
+
+def box_clasp_is_built_when_read():
+    """WN-03: a box clasp and safety catch read in the photo are cast and latch; no lobster stands in for them."""
+    design = read("readings.json", "glbr0031")
+    assert {"clasp.box", "safety_catch"} <= design.findings, design.findings
+    piece = build(design)
+    items = [b["item"] for b in piece.bought]
+    assert not {"lobster clasp", "jump ring"} & set(items), items
+    assert any(i.startswith("safety catch") for i in items) and [n for n, _ in piece.hardware].count("safety") == 1, items
+    assert not any("safety" in x for x in design.unbuilt), design.unbuilt
+    assert abs(piece.size_mm - 179.0) < 1e-6, piece.size_mm
+    first, last = piece.parts[0][1], piece.parts[-1][1].translate([-piece.closed_mm, 0, 0])   # as it lies; size_mm is pulled straight
+    assert J.escape_offset(last, first, tilts=False) is None, "the clasp lets go of the tongue"
+    assert J.check.overlap(last, first) < 1e-4, "box and tongue collide when closed"
+    assert metal_failures(piece) == [], metal_failures(piece)
+    K.verify(piece, design)
+    assert [b["item"] for b in build(replace(design, findings=frozenset())).bought].count("lobster clasp") == 1
+
+
+def finds_the_metal_within_reach():
+    """quality.within stops its search at the reach, and answers as a full search of every distance does."""
+    rng = np.random.default_rng(1)
+    surface, points = rng.random((2000, 3)), rng.random((3000, 3)) * 1.4 - 0.2
+    nearest = np.linalg.norm(points[:, None] - surface[None], axis=2).min(axis=1)
+    for reach in (0.02, 0.06, 0.3):
+        near = quality.within(surface, points, reach)
+        assert np.array_equal(near, nearest <= reach) and 0 < near.sum() < len(points), (reach, near.sum())
+
+
+def the_light_version_takes_gold_only_from_the_wrist_side():
+    """Row 122: every design is offered lighter. What no wearing view shows of a link is the middle of the lower ring's
+    end walls and of their backing, under its stone on the wrist side: it goes, the sides stay, every link is one body."""
+    from bench import checklist, shown_loss
+    from bench.piece import Piece
+    design = read("readings.json", "glbr0031", 170.0)
+    standard, light = build(design), build(replace(design, light=True))
+    assert [s.position for s in light.stones] == [s.position for s in standard.stones]
+    full, left = standard.metal(), light.metal()
+    taken = full - left
+    assert taken.volume() > 0.02 * full.volume(), f"{taken.volume():.1f} mm3 of {full.volume():.0f} taken: not a saving"
+    assert (left - full).volume() < 0.01, "the light version has metal the standard one has not"
+    for name, link in light.parts:
+        bodies = [c for c in link.decompose() if c.volume() > 0.01]
+        assert len(bodies) == 1, f"{name} of the light version is {len(bodies)} bodies"
+    top = max(c.bounding_box()[5] for c in taken.decompose() if c.volume() > 0.01)  # boolean crumbs aside
+    frame_bottom = -seat.FRAME_T - 0.05
+    assert top < frame_bottom - 1.0, f"metal is taken up to z {top:.2f}, near the girdle frame at {frame_bottom:.2f}"
+    def piece(linked):
+        return Piece(seats.manifold_to_trimesh(linked.metal()), list(linked.stones),
+                     checklist.Order(kind="bracelet", length_mm=170.0, design="tennis", bodies=len(linked.parts)), None, [],
+                     findings=tuple((n, seats.manifold_to_trimesh(m)) for n, m in linked.hardware), assembly=linked)
+    seen = shown_loss.find(piece(standard), piece(light))
+    assert not seen, shown_loss.words(seen)
+
+
+def no_sharp_corner_under_a_hinge():
+    """A root that reaches the basket's bottom under the hinge clearance ended there in a 36-53 degree corner, under
+    0.15 mm across at its tip: the sign-off's hair check failed on it or not as its sample points happened to fall."""
+    along_y = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)  # x-z drawn as x-y, at y = 0
+    for key in ("glbr0031", "glbr0013"):
+        design = read("readings.json", key, 170.0)
+        sharp = []
+        for (name, link), stone, gem in zip(build(design).parts, build(design).stones, itertools.cycle(design.gems)):
+            low = seat.basket(gem.shape, gem.length, gem.width, design.karat, within=True).bottom
+            y = 0.45 * stone.dims[1]  # through the root and the basket's rings, beside the light hole
+            for q in link.translate([0, -y, 0]).transform(along_y).slice(0.0).simplify(0.005).to_polygons():
+                for a, p, b in zip(np.roll(q, 1, 0), q, np.roll(q, -1, 0)):
+                    if abs(p[1] - low) < 0.01:
+                        u, v = a - p, b - p
+                        angle = np.degrees(np.arccos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+                        if angle < 75:
+                            sharp.append((name, round(float(p[0]), 2), round(float(angle))))
+        assert not sharp, f"{key}: {len(sharp)} sharp corners at a basket's bottom, e.g. {sharp[:4]}"
+
+
+def neighbours_stones_nearly_touch():
+    """GLBR-0031: 5.5 mm stones 5.76 mm apart (x1.05). Claws stand within the stone's end, so links sit at x1.04-1.08 of
+    the stone and two links' claws still stand a casting gap apart. Under 4.75 mm the riveted hinge between two links
+    sets the pitch, 4.99 mm, whatever the claws do."""
+    for shape, size in (("princess", 5.0), ("round", 5.0), ("princess", 6.0), ("round", 4.0)):
+        design = tennis(shape, size, size)
+        piece = build(design)
+        xs = sorted(float(s.position[0]) for s in piece.stones)
+        pitch = (xs[-1] - xs[0]) / (len(xs) - 1)
+        low, high = (1.04 * size, 1.08 * size) if size >= 4.75 else (4.98, 5.0)
+        assert low <= pitch <= high, f"{shape} {size}: pitch {pitch:.2f} is x{pitch / size:.3f}"
+        for i in range(len(piece.parts) - 1):
+            gap = piece.parts[i][1].min_gap(piece.parts[i + 1][1], 1.0)
+            assert gap >= J.CLEARANCE - 0.01, f"{shape} {size}: links {i} and {i + 1} stand {gap:.3f} apart"
+
+
 def refuses_what_it_cannot_build():
     good = tennis("round", 4, 4)
     for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
@@ -150,8 +300,15 @@ def refuses_what_it_cannot_build():
 
 
 def main():
+    finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    neighbours_stones_nearly_touch()
+    no_sharp_corner_under_a_hinge()
+    a_pin_kept_by_two_loose_ends()
+    a_pin_kept_by_ends_cast_in_their_own_files()
+    box_clasp_is_built_when_read()
+    the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
     prints_fine()
     checks_the_readings("--full" in sys.argv)

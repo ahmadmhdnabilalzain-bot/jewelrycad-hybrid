@@ -93,6 +93,10 @@ eternity:
   sources: [debebians.eternity, repo.group_classic, gk]
   conflicts: "Washington Diamond lists 14-18 stones for 2 ctw vs Debebians 20-22."
 
+small_stone_details:   # measured on one family of 9 small rose-gold ring files; mm; D = stone diameter
+  - {rule: "Cluster of 7: hex pattern, pitch = stone + 0.05-0.07; bead or ball diameter about 0.38 x D, tips 0.6-1.0 above the cup rim, shared between neighbours.", sources: [repo.group_rosegold]}
+  - {rule: "A teardrop or eye cut into a shoulder is a blind pocket, not a hole: depth = shoulder thickness - 1.0.", sources: [repo.group_rosegold]}
+
 prongs:
   designer_measured: "stone <= 1.6: 0.35-0.38 x stone; up to 3: 0.60; 3-5: 0.70; >= 5: 0.85-1.08; tips 0.6-1.0 above seat"
   gk_defaults: {under_0_25ct: [0.6, 0.8], "0_5_to_1ct": [0.9, 1.1], "1_to_2ct": [1.1, 1.3], over_2ct: [1.3, 1.5]}

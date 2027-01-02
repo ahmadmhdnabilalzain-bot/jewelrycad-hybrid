@@ -24,7 +24,8 @@ EYE_MOTIF = "custom:eye"
 FORK_DEG = 30.0        # the wires meet again this far from the head (ring008: +-31 deg, on the band's 5 deg samples)
 RAIL_W = 1.1           # each wire of the frame, seen from the top (ring008: 0.9-1.0; never under the shank floor)
 GRID_GAP = 0.05        # pave pitch = stone + 0.05 (CONV §3)
-FIELD_WALL = 0.3       # metal round the outer stones
+BEAD_BITE_MM = 0.14      # over the girdle: on the dome's down slope a 0.1 bite left 162 deg bare (limit 150)
+FIELD_WALL = 0.37      # metal round the outer stones: the seat cut reaches 0.064 in, and 0.3 left a 0.236 web
 TIE_W = 0.8            # a tie bar from a tip of the field to the frame
 TIE_REACH = 0.2        # the see-through gap the two side ties bridge
 TIE_OVERLAP = 0.3      # a tie starts this far inside the field
@@ -184,13 +185,13 @@ def _field(p: dict) -> m3d.Manifold:
     return slab.warp(bend).simplify(SLIVER_MM)
 
 
-def _beads(p: dict) -> list:
-    """The grid's raised beads, each reaching plan.BEAD_BITE_MM over the girdles of the four stones round it."""
+def _beads(p: dict, karat: int) -> list:
+    """The grid's raised beads, each reaching BEAD_BITE_MM over the girdles of the four stones round it."""
     import seats
 
     from cad import plan
     d, pitch = p["stone"], p["stone"] + GRID_GAP
-    bd = max(seats.bead_diameter(d), 2 * (pitch / math.sqrt(2) - d / 2 + plan.BEAD_BITE_MM))
+    bd = max(seats.pave_bead(d, karat), 2 * (pitch / math.sqrt(2) - d / 2 + BEAD_BITE_MM))
     bead = plan._bead(bd, plan.BEAD_LIFT * d)
     return [seats.place(bead, plan.stone_frame(_girdle(x, y, p), _normal(x, y, p)))
             for x, y in _bead_places(math.isqrt(p["count"]), pitch)]
@@ -204,5 +205,6 @@ def build_eye(d: dict, e: dict, karat: int) -> list[Part]:
     if len(st) != p["count"]:
         raise PlanGap(f"{e['name']}: the eye's field holds {p['count']} stones, the design has {len(st)}")
     cutters, _, stones = plan.seat_stones(st, e["name"], karat)  # its row beads are for one line, not a grid
-    return [Part(e["name"], "head", _field(p), stones, cutters=cutters, retainers=_beads(p),
+    cutters += plan.bright_cuts(st, GRID_GAP)
+    return [Part(e["name"], "head", _field(p), stones, cutters=cutters, retainers=_beads(p, karat),
                  meta={"kind": "eye_pave", "stones": len(stones)})]

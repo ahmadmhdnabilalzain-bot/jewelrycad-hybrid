@@ -1,0 +1,6 @@
+ring        held out, L: turned 0.7 deg; held-out miss median 0.14, 90 % 0.27; shift forward +0.05, down +0.02 mm
+ring        held out, R: turned 1.9 deg; held-out miss median 0.18, 90 % 0.41; shift forward +0.10, down -0.00 mm
+cobra+disc  held out, L: turned 0.7 deg; held-out miss median 0.14, 90 % 0.38; shift forward -0.02, down -0.02 mm
+cobra+disc  held out, R: turned 0.6 deg; held-out miss median 0.25, 90 % 0.39; shift forward -0.08, down +0.00 mm
+muzzle      held out, L: turned 0.7 deg; held-out miss median 0.12, 90 % 0.22; shift forward +0.02, down -0.05 mm
+muzzle      held out, R: turned 2.8 deg; held-out miss median 0.32, 90 % 0.44; shift forward +0.24, down -0.18 mm

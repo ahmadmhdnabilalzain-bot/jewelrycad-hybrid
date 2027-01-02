@@ -1,0 +1,18 @@
+# A reserved designer piece's own numbers, one a line: pattern => the range an exam run (--hide) is told in its place.
+# analysis/ is closed to such a run.
+(?<![\d.])27\.8(?!\d) => 25–35
+(?<![\d.])59\.8(?!\d) => 56–64
+(?<![\d.])50\.8(?!\d) => 47–54
+(?<![\d.])60\.3 ?([×x,]) ?50(?![\d.]) => 56–64 \1 47–54
+(?<![\d.])45\.4(?!\d) => 40–60
+(?<![\d.])24\.4(?= ?[×x/] ?(?:45\.4|40–60)) => 20–30
+# a rule from several rings, rounded, and still a list of numbers where code reads it
+(?<![\d.])3\.3( ?(?:[–-]|,) ?)4\.0(?!\d) => 3\g<1>4
+(?<![\d.])1\.25( ?(?:[–-]|,) ?)1\.6(?!\d) => 1.2\g<1>1.6
+pitch 6\.0(?!\d) => pitch 5–6.5
+height ≈ ?1\.8(?!\d) => height 1.5–2.2
+rods Ø1\.0, stem 1\.2 => rods Ø0.8–1.2, stem 1.0–1.4
+runner Ø2\.0 => runner Ø1.8–2.2
+(?<![\d.])4 mm inside the band => 3–5 mm inside the band
+every 7\.5–8 mm => every 6–9 mm
+\*\*0\.40\*\* constant => **0.40–0.45**

@@ -12,6 +12,7 @@ be too small to cast is closed on purpose with a web. Gauges: CONVENTIONS §4 th
 from __future__ import annotations
 
 import math
+from collections import Counter
 from dataclasses import dataclass
 
 import lattice as engine_lattice
@@ -32,6 +33,7 @@ from .wires import Wire
 INFILL, FRAME = engine_lattice.GAUGES['infill'], engine_lattice.GAUGES['outline']     # 0.28 and 0.62 mm
 FRAME_MIN = engine_lattice.GAUGES['outline_range'][0]
 HOLE_MIN = SEAT['cip_hole_min_mm']        # 0.4 mm: a smaller opening may fill in casting (CHECKLIST, CIP-034)
+NECK = 0.1                                # mm, half the width of a neck between wires that a fillet fills
 HOLE_SPARE = 0.05                         # mm more in the layout, for the fillets in the opening's corners
 DRAIN = 0.8                               # mm, vents of a hollow (CONVENTIONS §4 hollow links)
 LINE_STEP = 0.05                          # mm between the points of a curved pattern line
@@ -43,6 +45,7 @@ CROSS = math.radians(60)                  # lattice.diamond's angle between its 
 # mm along s after which each pattern of engine/lattice.py repeats, for a cell of 1 mm
 REPEAT = {'flower_of_life': 1.0, 'hex': 1.0, 'scales': 1.0, 'grid': 1.0,
           'diamond': 1 / (math.sin(CROSS) * math.sin(CROSS / 2))}
+FRAMED = ('star',)      # not round a whole turn: its sharp corners leave pinholes on a coarse grid
 
 
 @dataclass(frozen=True)
@@ -197,6 +200,37 @@ def _slivers(field, lines: np.ndarray, panel: Panel, wire: float) -> list[Polygo
     return list(air[small])
 
 
+def _merged(field, lines: np.ndarray, panel: Panel, wire: float) -> np.ndarray:
+    """The pieces of the lines between their crossings, less the shortest one beside each opening too small to cast, and
+    less what that leaves ending in the air."""
+    pieces = list(shapely.get_parts(shapely.union_all(shapely.set_precision(lines, 1e-6))))
+    edge = field.boundary
+    while True:
+        small = _slivers(field, np.array(pieces, dtype=object), panel, wire)
+        # a pocket behind a neck that the fillet closes is an opening of its own on the metal
+        air = field.buffer(-panel.frame / 2).difference(shapely.union_all(shapely.buffer(pieces, wire / 2)))
+        cores = shapely.get_parts(air.buffer(-NECK))
+        room = 2 * (shapely.length(shapely.maximum_inscribed_circle(cores, 0.01)) + NECK)
+        small += list(shapely.buffer(cores[room < HOLE_MIN + HOLE_SPARE], NECK))
+        drop = set()
+        for opening in small:
+            beside = [i for i, q in enumerate(pieces) if q.distance(opening) < wire / 2 + 0.02]
+            if beside and not drop.intersection(beside):
+                drop.add(min(beside, key=lambda i: pieces[i].length))
+        if not drop:
+            break                       # the frame itself closes it: a web
+        pieces = [q for i, q in enumerate(pieces) if i not in drop]
+        while True:
+            ends = [[tuple(np.round(q.coords[k], 4)) for k in (0, -1)] for q in pieces]
+            met = Counter(e for pair in ends for e in pair)
+            loose = {i for i, pair in enumerate(ends)
+                     if any(met[e] == 1 and edge.distance(Point(e)) > 1e-3 for e in pair)}
+            if not loose:
+                break
+            pieces = [q for i, q in enumerate(pieces) if i not in loose]
+    return np.array(pieces, dtype=object)
+
+
 def _web(name: str, openings, wire: float) -> Dots:
     """A plate as thick as the wire over the openings, up to the middles of the wires round them."""
     places = []
@@ -209,24 +243,35 @@ def _web(name: str, openings, wire: float) -> Dots:
 
 
 def lattice(panel: Panel, cell: float, pattern: str = 'flower_of_life', wire: float = INFILL,
-            height: float | None = None) -> list:
+            height: float | None = None, ribs=(), merge: bool = False) -> list:
     """The wires that fill the panel, and the web over the openings too small to cast. On a whole turn the cell is
-    changed a little so that the pattern comes round even."""
-    if pattern not in REPEAT:
-        raise ValueError(f'{panel.name}: no pattern {pattern!r}; known: {sorted(REPEAT)}')
+    changed a little so that the pattern comes round even. ribs: (s, v) polylines of inner rails of the frame's width
+    (their wires are the caller's); what they cut off too small is webbed as at the frame. merge (a framed panel, not a
+    whole turn): the wires come as their pieces between crossings, and instead of a web the shortest wire beside a
+    too small opening is left out."""
+    if pattern not in (*REPEAT, *FRAMED):
+        raise ValueError(f'{panel.name}: no pattern {pattern!r}; known: {sorted((*REPEAT, *FRAMED))}')
     height = wire if height is None else height
     if min(wire, height) < WIRE_MIN or wire > panel.frame:
         raise ValueError(f'{panel.name}: infill of {wire} x {height} mm, from {WIRE_MIN} mm up to the frame {panel.frame} mm')
     field, turn = panel.field, _turn(panel.chart) if panel.whole_turn else None
     s0, v0, s1, v1 = field.bounds
     if turn:
+        if pattern in FRAMED:
+            raise ValueError(f'{panel.name}: {pattern} is for a framed panel, not round a whole turn')
         n = round(turn / (cell * REPEAT[pattern]))
         if n < 3:
             raise ValueError(f'{panel.name}: a cell of {cell} mm goes only {n} times round {turn:.1f} mm')
         cell = turn / (n * REPEAT[pattern])
         beside = [shapely.affinity.translate(field, k * turn) for k in (-1, 0, 1)]
         field = shapely.union_all([*beside, *(box(e - 1e-6, v0, e + 1e-6, v1) for e in (s0, s1))])
+    if ribs:
+        field = field.difference(shapely.union_all([LineString(q).buffer(1e-3) for q in ribs]))
     lines = _inside(_curves(pattern, cell, field), field)
+    if merge:
+        if turn:
+            raise ValueError(f'{panel.name}: merge is for a framed panel, not a whole turn')
+        lines = _merged(field, lines, panel, wire)
     small = np.array(_slivers(field, lines, panel, wire), dtype=object)
     if turn:
         seam = -turn / 2 + 0.13 * cell      # off the pattern's own lines

@@ -1,0 +1,13 @@
+# Decisions every cast piece takes whatever its kind; rows are in knowledge/decisions/.
+kind: every_piece
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar]
+asked: 'polish(?:ing)? allowance|quality check|what (?:should|must) (?:the )?(?:customer|order)'
+places:
+- decision: model size, polish and floors
+  axes: [karat, face]
+  rows: [casting_and_finishing]
+  state: weak
+- {decision: hollow or solid, axes: [karat, face], rows: [hollow_or_solid], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo, pendant, brooch]}
+- {decision: checks before the file leaves, axes: [detail], rows: [file_checks_before_sending, ai_picture_impossible_details], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo, pendant, bracelet, necklace]}
+- {decision: delivery time and old gold, axes: [detail], rows: [delivery_time_custom, old_gold_reused], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo, brooch]}
+- {decision: copying a design, axes: [rights], rows: [brand_design_copy, character_charm_copyright], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo, pendant, bracelet, necklace, brooch]}

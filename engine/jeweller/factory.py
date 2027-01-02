@@ -9,14 +9,15 @@ from __future__ import annotations
 
 import stone_policy
 from bench import finish, machines
+from bench import versions as versions_
 
 
 def _weights(versions: dict[str, dict]) -> list[str]:
-    rows = ['| | cast, gold only | after polishing (estimate) | gold to melt (estimate) | with stones |', '|---|---|---|---|---|']
+    rows = ['| | cast, gold only | bought parts, gold | after polishing (estimate) | gold to melt (estimate) | with stones |', '|---|---|---|---|---|---|']
     for name, rep in versions.items():
         w = rep['weight']
         low, high = w['polished_g_range']
-        rows.append(f'| {name} | **{w["cast_g"]:.2f} g** | {low:.2f} to {high:.2f} g | {w["melt_g"][0]:.1f} to '
+        rows.append(f'| {name} | **{w["cast_g"]:.2f} g** | {w.get("bought_g", 0.0):.2f} g | {low:.2f} to {high:.2f} g | {w["melt_g"][0]:.1f} to '
                     f'{w["melt_g"][1]:.1f} g | {w["total_g"]:.2f} g |')
     return rows
 
@@ -74,13 +75,16 @@ def _grouped(pairs) -> dict:
     return out
 
 
-def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, notes: str) -> str:
+def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, notes: str, changed: list = ()) -> str:
     order, versions = piece.order, {'standard': standard} | ({'lightweight': lightweight} if lightweight else {})
     size = ' x '.join(f'{x:g}' for x in standard['size_mm'])
     out = [f'# {order.design}', '', f'{order.kind}, {order.karat} {order.colour} gold, {size} mm'
            + (f', inside {order.inner_diameter_mm:g} mm' if order.inner_diameter_mm else ''), '', '## Weight', '',
            *_weights(versions)]
+    out += ['', '## Changed from the customer\'s picture', '', *(f'- {line}' for line in changed)] if changed else []
     out += [] if lightweight else ['', f'No lightweight version: {why_not}']
+    if lightweight and lightweight.get('lightening', {}).get('strategy') == versions_.NOTHING:
+        out += ['', f'Lightweight: {lightweight["lightening"]["says"]}; its files are the standard\'s.']
     out += _stones(standard['stone_plan'], order)
     for name, rep in versions.items():
         out += ['', f'## Machines, {name}', '', *machines_said(rep['machines'])]

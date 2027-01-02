@@ -1,0 +1,6 @@
+# Bypass and two stone rings; rows are in knowledge/decisions/.
+kind: bypass
+for: [ring.bypass, ring.toi_et_moi]
+asked: 'bypass|toi et moi'
+places:
+- {decision: bypass keeps shape, axes: [detail], rows: [bypass_keeps_shape], state: weak}

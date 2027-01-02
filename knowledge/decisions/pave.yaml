@@ -1,0 +1,239 @@
+# Pave and eternity: one answer per place of knowledge/coverage/map_pave_eternity.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top).
+decisions:
+
+  pave_largest_stone_for_band:
+    question: What is the largest pave stone for a band of a given width, and how much metal stays at both edges?
+    when: the photo gives the band width and the stone size has to be chosen or checked (narrow shank, 1.5 to 3 mm)
+    for: [ring.eternity, shank.pave, pave.bead_set]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Bright cut row: stone = width - 1.0 (0.5 mm of metal each side). Thin fashion bead row as designers draw it: stone = 0.75 x width (2.0 band: 1.5 stone, 0.25 each side). Shared prong, U cut or French row: stone 0.9 to 1.0 x width, the prongs stand at the edges; measure the photo, ask the setter. Field of rows: outer border 0.45-0.5"
+    short: "Bright cut: stone = width - 1.0 (0.5 each side). Fashion bead row: 0.75 x width (2.0 band: 1.5, 0.25 side). Shared/U/French: 0.9-1.0 x width. Field border 0.45-0.5; ask setter."
+    grade: C
+    basis: bright cut allowance GIA melee and Ganoksin single row guide (PV-001, PV-002); 0.75 x width measured on a designer family (GROUP_rosegold); the U cut and shared prong share is our judgement, measure on the model
+    agrees: []
+    supersedes: []
+
+  pave_row_offset_and_band_width:
+    question: How are rows of pave offset in a two or three row band, and how big may the stones be for the band width?
+    when: a band carries two, three or more rows of small stones side by side
+    for: [ring.eternity, ring.band.wide, pave.bead_set]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Calculation: stagger the next row by half a stone pitch, row centres 0.866 x (d + g) apart (g = 0.05). Band width W = d + (rows - 1) x 0.866 x (d + g) + 2 x border, so d = (W - 2 x border - (rows - 1) x 0.866 x g) / (1 + (rows - 1) x 0.866). 4 mm, three rows, border 0.45: stone 1.10; border 0.2: 1.29. Two rows: 1.64 and 1.91"
+    short: "Stagger half a pitch; rows 0.866(d+g), g 0.05. d = (W - 2 border - (rows-1) 0.866g)/(1+(rows-1) 0.866). W 4, three rows: border 0.45 stone 1.10, border 0.2 1.29; two rows 1.64, 1.91."
+    grade: A
+    basis: calculation (hexagonal packing, PV-015 and PV-016 give the same offset); border 0.45 to 0.5 designers and GIA; 0.2 fashion rows (GROUP_rosegold); no code holds it
+    agrees: []
+    supersedes: []
+
+  eternity_gap_between_stones:
+    question: How much gap stays between neighbouring stones of an eternity ring, girdle to girdle, so they do not chip?
+    when: laying out any full or half eternity row of rounds, shared prong or bead set, on a curved shank
+    for: [ring.eternity, shank.pave, shank.shared_prong]
+    page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
+    answer: "0.10 to 0.20 mm measured at girdle depth (not at the tables), never under 0.05 and never touching; 0.3 is loose and reads as a gap. The girdle circle is smaller than the outer one, so a row that just fits on the surface collides once the seats are cut; ask the setter. That is stones touching side by side (shared prong, U-cut); a flat field keeps 0.05 and a single row with beads between the stones 0.35 to 0.5 (pave_gap)."
+    short: "Side by side (shared, U-cut): 0.10-0.20 at girdle depth (not tables), never under 0.05, never touching; 0.3 reads loose. Flat field 0.05; single row with beads between 0.35-0.5 (pave_gap). Ask setter."
+    grade: C
+    basis: proportions.yaml eternity (gap 0.1-0.3); Orchid thread 56969 (stones sit lower once seated, the circle shrinks, girdles that touch chip); a designer forum complaint of gaps too wide (thread 45998); measure on the model
+    agrees: []
+    supersedes: []
+
+  eternity_stone_count:
+    question: How many stones go round a full eternity ring of a given stone size and ring size, and how does the last one close evenly?
+    when: full eternity or a diamond wedding band set all round; how many to model, the count is read from the photo or worked out for another size
+    for: [ring.eternity, shank.pave, shank.shared_prong, shank.channel]
+    page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
+    answer: "Calculation: girdle circle D = bore + 2 x h (h = metal from the finger to the girdle, about 1.5-1.7 for 2.5 mm stones). N = floor(pi x D / (d + gap 0.1)), then gap = pi x D / N - d: share the rest evenly, never one odd stone. Example, bore 17.32 (a 7), d 2.5, h 1.5: D 20.32, N 24, gap 0.16. Gap over 0.25: change h a little or the stone by 0.1"
+    short: "Girdle circle D = bore + 2h (h 1.5-1.7 for 2.5 stones). N = floor(pi D/(d+0.1)); gap = pi D/N - d, shared evenly, never odd stone. Bore 17.32 (7), d 2.5, h 1.5: D 20.32, N 24, gap 0.16. Over 0.25: adjust h, or stone 0.1."
+    grade: A
+    basis: calculation (circle geometry); proportions.yaml eternity has the same count formula; no code holds it
+    agrees: []
+    supersedes: []
+
+  stones_on_part_of_a_ring:
+    question: How many stones fit on a given arc or straight length, and how far round does a half or three quarter eternity go?
+    when: coverage is half, three quarters, a third or the shoulders only
+    for: [ring.eternity.half, ring.eternity, shank.pave]
+    page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
+    answer: "Coverage is the arc centred on top: third 120, half 180 (to the sides of the finger, 3 and 9 o'clock), three quarter 270 degrees. N on an arc = floor(angle / 360 x pi x D / (d + gap)), D the girdle circle; straight length L: floor((L + gap) / (d + gap)). Example, bore 17.32, d 2.5, h 1.5, gap 0.1: half 12 stones, three quarter 18. End on a whole stone and both prongs"
+    short: "Centred on top: third 120, half 180 (3 to 9 o'clock), three quarter 270 degrees. N = floor(angle/360 x pi D/(d+gap)); straight: floor((L+gap)/(d+gap)). Bore 17.32, d 2.5, h 1.5, gap 0.1: half 12, three quarter 18."
+    grade: A
+    basis: calculation (arc length); the arc names are the trade words of the coverage; no code holds it
+    agrees: []
+    supersedes: []
+
+  eternity_resize_coverage:
+    question: How far down the sides may pave or eternity stones go if the ring must still be resized later?
+    when: a half or three quarter eternity or pave shoulders, and the customer may need another size
+    for: [ring.eternity, shank.pave, ring.solitaire.accented]
+    page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
+    answer: "Calculation: one US size is 2.55 mm of shank. Keep a plain stretch at the bottom of at least 2.55 x sizes + 10 mm (5 mm each side of the joint for the heat). For two sizes: 15 mm, 100 degrees at bore 17.32, so stones reach at most 260 degrees; keep to 180-210 for comfort. A full eternity takes about a quarter to half size only; ask the setter or ask the caster"
+    short: "US size = 2.55 mm shank. Plain bottom 2.55 x sizes + 10 (5 each side). Two sizes: 15 mm, 100 degrees at 17.32, stones max 260; comfort 180-210. Full eternity: quarter to half size only; ask setter, caster."
+    grade: C
+    basis: 2.55 mm per size is a sum (DQ-003); the 5 mm margin is our judgement, range 3 to 8 mm, ask the caster or setter; full eternity is a forum answer (DQ-003)
+    agrees: []
+    supersedes: []
+
+  u_cut_and_french_pave:
+    question: How deep and how wide is the cut between two stones in U cut, French or fishtail pave?
+    when: the photo shows open scallops or V and U shaped cuts in the side of the band under each stone
+    for: [ring.eternity, shank.shared_prong, shank.pave]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Each prong stays 0.5 to 0.6 mm; the opening along the band is pitch minus prong, about d + gap - 0.55 (2 mm stone: 1.5 mm). Depth below the girdle: bead bright cut 0.1-0.2 mm; open U or French cut 0.3 to 0.5 x stone, and at least 0.4 mm of metal stays under it to the finger. Round the foot of the U, radius 0.2 or more; measure the photo, ask the setter"
+    short: "Prong 0.5-0.6; opening about d+gap-0.55 (2 stone: 1.5). Below girdle: bright cut 0.1-0.2; U/French 0.3-0.5 x stone, 0.4+ metal under to finger. U foot radius 0.2+; ask setter."
+    grade: C
+    basis: bright and relief cuts just below the girdle (PV-048, PV-049, Ganoksin single row guide); prong 0.5-0.6 (PV-024); the open U depth and floor are our judgement, no dimensioned source found
+    agrees: []
+    supersedes: []
+
+  shared_prong_size:
+    question: How thick and how tall are the shared prongs of an eternity or pave row, and how many per stone?
+    when: modelling the claws or beads between neighbouring stones in a row
+    for: [ring.eternity, shank.shared_prong, shank.pave]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Two prongs between each pair of stones, one each side, so 4 touch each stone; the two end stones get their own pair. Thickness: stone to 1.6 mm 0.53-0.60; 2 to 3 mm 0.60-0.75. Modelled 0.6-1.0 above the seat, the setter trims to a domed tip. Bead set instead: bead 0.5 x stone, 0.43-0.65; ask the setter, measure the photo"
+    short: "Two prongs between stones, 4 touch each; end stones own pair. Stone to 1.6: 0.53-0.60; 2-3: 0.60-0.75; model 0.6-1.0 above seat, setter domes. Bead set: 0.5 x stone, 0.43-0.65."
+    grade: C
+    basis: claw and bead tables of settings.yaml (designer files) and Stuller pave prong 0.5-0.6 (PV-024); 0.60-0.75 for 2-3 mm shared prongs is our judgement, ask the setter
+    agrees: []
+    supersedes: []
+
+  pave_band_thickness_under_stone:
+    question: How thick must a pave or eternity band be under the stones, and how much metal stays below the culet?
+    when: choosing the radial thickness of a band that carries stones, before cutting seats and holes
+    for: [ring.eternity, shank.pave, shank.shared_prong, shank.channel]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Calculation: a round stone is about 0.6 x d deep, table near flush, so thickness = 0.6 x d + metal under the culet. Open hole under the stone (usual): 0.2-0.4, so 1.3 stone 1.0-1.2, 2.0 stone 1.4-1.6, 2.5 stone 1.7-1.9, 3.0 stone 2.0-2.2. Closed seat: 0.5 or more. The culet never comes through the inside; measure the stones. This is the whole band with the stone in it, and the shank floor of its karat wins where higher (shank_thickness). The 0.40 of metal_under_pave is a plate or skin where the culet sits in the through-hole; a channel keeps 0.5 under the culet."
+    short: "Thickness = 0.6d + under culet (open hole 0.2-0.4; closed 0.5+): stone 1.3→1.0-1.2, 2.0→1.4-1.6, 2.5→1.7-1.9, 3.0→2.0-2.2. Culet never through; karat shank floor wins (shank_thickness). Plate under pavé 0.40; channel 0.5."
+    grade: C
+    basis: depth about 0.6 x d from GIA round proportions (pavilion 43 percent, table 57, crown 34 degrees); the metal left is our judgement over the designers' plate 0.40 (CONVENTIONS), measure on the model; shank floor 1.0 still holds
+    agrees: []
+    supersedes: []
+
+  eternity_band_width:
+    question: How wide is an eternity band for a given stone size?
+    when: the stones are known and the band width has to follow, or the width in the photo must be checked
+    for: [ring.eternity]
+    page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
+    answer: "Shared prong or French: width = stone to stone + 0.3 (2.5 stone: 2.5-2.8). Channel: 0.93 x stone + 2 walls of 0.55-0.8 (2.5 stone: 3.4-3.9). Bright cut or bead with rails: stone + 1.0 (3.5). Fashion bead row: stone / 0.75 (3.3). Read the photo; measure"
+    grade: C
+    basis: channel and bright cut sums from settings and workshop rows (channel_wall, metal_left_for_the_setter); shared prong margin is our judgement
+    agrees: []
+    supersedes: []
+
+  pave_field_count_and_layout:
+    question: How are stones laid out in a pave field and how many fit in a given area?
+    when: a face or surface (top of a ring, dome, pendant face) is filled with stones, not a single row
+    for: [pave.bead_set, head.dome_pave, head.signet_table, shank.pave]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Calculation: hexagonal rows, centres d + 0.05 apart along the row, rows 0.866 x (d + 0.05) apart, each row shifted half a pitch. Count about area / (0.866 x (d + 0.05)^2): 100 mm2 of 1.3 stones gives 63. Start at the edge or the centre line the photo shows, keep border 0.45-0.5, fill gaps with a bead, not a much smaller stone"
+    short: "Hex rows: centres d+0.05, rows 0.866(d+0.05), shifted half. Count about area/(0.866(d+0.05)^2): 100 mm2, 1.3 stones, 63. Start at photo's edge, border 0.45-0.5, fill gaps with bead, not much smaller stone."
+    grade: A
+    basis: calculation (hexagonal packing); gap and border from settings.yaml and PV-001; no code holds it
+    agrees: []
+    supersedes: []
+
+  pave_stones_on_a_curve:
+    question: How tightly curved may a surface be for pave, and how are stones tilted on a dome?
+    when: stones on a dome, a sculpted form or a small radius
+    for: [head.dome_pave, pave.bead_set, shank.pave]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Each stone's axis is the surface normal under it. A flat stone on a curve stands off by d^2 / (8 x R): keep that at 0.1 mm or less, so R at least d^2 / 0.8 (1.0 stone: 1.3 mm; 1.5: 2.8; 2.0: 5). Tighter than that, use smaller stones. Gap up to 0.15 on a curve, checked at the girdles"
+    short: "Stone axis = surface normal. Lift d^2/(8R) max 0.1, so R at least d^2/0.8 (stone 1.0: 1.3; 1.5: 2.8; 2.0: 5). Tighter: smaller stones. Gap to 0.15 at girdles."
+    grade: A
+    basis: calculation (sagitta of a chord), no code holds it; gap on a curve from settings.yaml pave_gap; the 0.1 mm limit is our choice
+    agrees: []
+    supersedes: []
+
+  pave_field_ends:
+    question: How does a pave row or a half eternity end where the plain shank begins?
+    when: the last stone on a shoulder or the side of a band, where the row is finished off
+    for: [ring.eternity.half, shank.pave, ring.solitaire.accented]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "End on a whole stone, its own two end prongs or beads, then an end wall 0.5 to 0.8 mm long as thick as the rails, blending into the plain shank over 2 to 4 mm with no step on the inside. Sizes may step down toward the end, by at most 0.1-0.15 mm from stone to stone. Ask the setter; measure the photo"
+    short: "End on whole stone with its own prongs/beads, end wall 0.5-0.8 as thick as rails, blend into shank over 2-4 mm, no inside step. Step down max 0.1-0.15 per stone; ask setter."
+    grade: C
+    basis: the end prongs hold one stone (Ganoksin single row guide); matching step from GIA melee (PV-003, visible from 0.2); wall and blend lengths are our judgement
+    agrees: []
+    supersedes: []
+
+  eternity_wear_and_choice:
+    question: Which setting holds best for an eternity ring worn every day, and full or half?
+    when: everyday or daily wear; the order leaves the construction open, or the photo shows only the top
+    for: [ring.eternity]
+    page: 'agent/skills/stones.md'
+    answer: "Half or three quarter unless the photo shows stones all round: it sizes, and no stone takes knocks on the palm side. Channel guards stones best, then bezel, bright cut bead, shared prong (most light, most exposed). Claws on stones to 1.6 mm are 0.53-0.60 mm; check prongs yearly; ask the caster"
+    grade: C
+    basis: trade habit, forum setters (Orchid thread 71569) and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  eternity_weight:
+    question: How much does an eternity or pave band weigh in 18k, and how is a lighter version made?
+    when: estimating weight before modelling, or the order asks for light
+    for: [ring.eternity]
+    page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
+    answer: "Calculation: volume about pi x (bore + t) x W x t x 0.65 (holes and cuts), 18k 15.5 mg/mm3. Bore 17.32, W 2.6, t 1.8: about 2.8 g (2.4-3.3) before stones; sellers list 4-5 g for 3.2 mm bands. Light: t down to 0.6 x d + 0.2 and larger azures, never thinner prongs or walls; measure the model"
+    short: "Volume about pi(bore+t) W t 0.65; 18k 15.5 mg/mm3. Bore 17.32, W 2.6, t 1.8: 2.8 g (2.4-3.3) before stones; 3.2 wide bands; sellers 4-5 g at 3.2 wide. Light: t to 0.6d+0.2, larger azures, never thinner prongs or walls."
+    grade: C
+    basis: our sum; the fill 0.55 to 0.75 is our judgement; seller weights in taxonomy eternity_ring_weight (weak)
+    agrees: []
+    supersedes: []
+
+  pave_setting_access_and_order:
+    question: Are pave stones set before or after casting, and what room does the setter need in the model?
+    when: deciding the stone plan and whether walls, heads or curls stand over the stones
+    for: [ring.eternity, pave.bead_set, shank.pave]
+    page: 'agent/skills/stones.md'
+    answer: "Set by hand after casting is the default; cast in place only diamond, sapphire, ruby or CZ, girdles not touching. The setter comes from straight above each table: nothing overhangs a stone, keep 0.5-1.0 mm of free metal between a stone and a higher wall and 0.6 round a big centre stone, no pave deep inside a narrow hollow; ask the setter or ask the caster"
+    short: "Default hand set after casting; cast in place only diamond, sapphire, ruby, CZ, not touching. Setter comes from above: nothing overhangs; 0.5-1.0 free to higher wall, 0.6 round big centre; no deep narrow pavé; ask."
+    grade: C
+    basis: pads of metal_left_for_the_setter (Stuller) and stones_before_casting rules; the free room from a higher wall is our judgement, range 0.5 to 1.0 mm
+    agrees: []
+    supersedes: []
+
+  pave_inside_and_finish:
+    question: How is the inside and the underside of a pave band finished?
+    when: last step of a paved or eternity ring
+    for: [ring.eternity, shank.pave]
+    page: 'analysis/CONVENTIONS.md#5. Hidden side, finish, production files'
+    answer: "One azure under every stone, 0.45 x stone (0.4-0.55), never under 0.4 mm, tapering wider toward the finger; holes keep 0.25 mm or more of metal between them and to the edge. Inside surface smooth, edges rounded 0.2 to 0.3 mm (comfort) without thinning under any hole. No polish allowance is added; ask the caster"
+    short: "One azure per stone, 0.45 x stone (0.4-0.55), never under 0.4, widening to finger; 0.25+ metal between holes and edge. Inside smooth, edges 0.2-0.3, not thinned under holes. No polish allowance; ask caster."
+    grade: C
+    basis: azure_behind_stone (five designer rings); web between holes and edge round are our judgement
+    agrees: []
+    supersedes: []
+
+  pave_table_height:
+    question: How high do pave stones sit, the tables level with the metal or above it?
+    when: placing each stone in depth; tops of the stones against the surface of the gold
+    for: [ring.eternity, shank.pave, pave.bead_set]
+    page: 'knowledge/expert/bench_setting/rules_pave_bead.csv'
+    answer: "Table flush with the metal surface it is set into; in shared bead pave with stones about 3 mm the table may just peek above; smaller stones sit flush. Girdle about crown height (0.15 x stone) under the surface"
+    grade: B
+    basis: Stuller CAD production standard (PV-031, PV-032); 0.15 x stone is the crown of a round (GIA proportions); no code holds it
+    agrees: []
+    supersedes: [PV-031, PV-032]
+
+  pave_beads_cast_or_raised:
+    question: Are pave beads and claws cast with the piece, or raised by the setter from solid metal?
+    when: 'pave, bead or bright cut setting: whether to model the beads or leave plain metal'
+    for: [pave, shank.pave, head.dome_pave]
+    page: agent/skills/stones.md
+    answer: 'Model what the setter named asks for, else: cast beads 0.45 to 0.6 across in 18k, at least 0.50 in 21k and 0.55 in 22k (pave_bead); plain metal with drilled seats only for a hand pave setter, who raises and bright cuts beads from dense metal. Never cast beads on porous or heavy sections; ask the setter; measure it on the model'
+    short: "Follow the setter, else cast beads 0.45-0.6 (18k), 0.50+ (21k), 0.55+ (22k). Hand setter: plain metal, drilled seats, raised bright-cut beads. Never cast beads on porous or heavy sections; ask, measure."
+    grade: C
+    basis: 'Ganoksin, bead stone setting (opened: cut the seat deep enough to leave metal for the beads) and engine fancy_pave BEAD_MM; no published comparison of cast and raised beads; our judgement, ask the setter'
+    agrees: []
+    supersedes: []
+
+  pave_on_a_flexing_part:
+    question: May stones go across a part that flexes or a split arm, and how are they kept?
+    when: pave or shared prongs on a split or thin shank, a curved arm, a springy part or across a joint
+    for: [pave, shank.pave, shank.split, bracelet, shank.channel]
+    page: agent/skills/stones.md
+    answer: 'No stone spans a joint or a part that springs. Stiffen it first: tie split arms with a bridge every 4 to 6 mm and under the head, keep 0.6 or more under each culet and no stones on the palm side; else channel or bezel there, not shared prongs. Measure the deflection by hand on the first casting; ask the setter; measure it on the model'
+    grade: C
+    basis: 'our judgement: flexing opens the seats (bench threads on Orchid and jewellery forums, search excerpts, say thin drilled shanks warp and drop stones; no published spacing found); ask the setter'
+    agrees: []
+    supersedes: []

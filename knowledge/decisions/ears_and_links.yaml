@@ -1,0 +1,151 @@
+# What stays in an ear, cufflinks that take knocks, and peg heads. The row's format is in settings.yaml.
+decisions:
+
+  ear_wire_keeper:
+    question: What keeps a French wire or fish hook earring from slipping out of the ear?
+    when: a drop on an open hook, the customer fears losing it
+    for: [earring]
+    page: 'agent/skills/findings.md'
+    answer: "Nothing on a plain hook: give a longer back leg, about as long as the front or longer on a heavy drop, to balance it, and add a silicone or metal stopper on the wire (wire 0.7 to 0.9, measure it), or fit a lever back or kidney wire that closes. Draw the wire springy, not dead soft"
+    grade: C
+    basis: "jewellers' replies in https://orchid.ganoksin.com/t/earwire-for-heavier-earrings/26297 and https://orchid.ganoksin.com/t/source-ear-wire-stoppers/41070 opened"
+    agrees: []
+    supersedes: []
+
+  wire_that_stays_in_the_ear:
+    question: What must be true of any wire or post that passes through the ear?
+    when: posts, ear wires, hoop wires and hinged posts, before delivery
+    for: [earring]
+    page: 'agent/skills/findings.md'
+    answer: "Round, drawn and work hardened, 0.7 to 1.0 thick, polished bright with a rounded end; no solder, seam, casting skin, plating edge or thread inside the hole; nickel within the limit for posts. On the part, measure the wire, test by pulling the joint and passing it through a soft cloth; ask the customer about allergy"
+    grade: C
+    basis: "post sizes from ear_post and https://orchid.ganoksin.com/t/how-does-one-make-the-sturdiest-earring-posts/46835 opened; the rest is our judgement"
+    agrees: []
+    supersedes: []
+
+  pear_point_up_cap:
+    question: A pear stone hangs with its point up, how is the point capped and held?
+    when: a pear drop on an earring or pendant with the sharp end toward the bail
+    for: [earring, stones]
+    page: 'agent/skills/prongs_and_studs.md'
+    answer: "A V cap or V claw wraps the point, about 1.0 to 1.5 down each side, and carries the jump ring; two claws at the shoulders, one or two at the round end. Never hang from a bare point; ask the setter, measure the stone"
+    grade: C
+    basis: "our judgement; no page read gives the cap depth; heart_and_square_claws covers V claws"
+    agrees: []
+    supersedes: []
+
+  hoop_cast_with_stock_hinge:
+    question: Can one hoop half be cast and the hinge tube be taken from stock?
+    when: a hoop or huggie with a shaped half that is cast and a hinge that must run true
+    for: [earring.hoop]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Yes, better: cast the halves with a half round groove for each knuckle of drawn tube, solder all three in one go on a pin, then cut apart. Groove 0.05 to 0.1 wider than the tube radius (our judgement); measure the tube"
+    grade: C
+    basis: "our judgement from ear_hoop_hinge (ready drawn pin); no page read on cast halves; ask the bench"
+    agrees: []
+    supersedes: []
+
+  hoop_twist_at_the_joint:
+    question: The hoop is twisted like rope, how is the twist closed at the hinge and the catch?
+    when: a rope, twisted or fluted hoop must open and still read as one twist
+    for: [earring.hoop]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Do not cut through the twist pattern at an angle: end the twist each side in a short plain collar, 1.5 to 2.5 long, that holds the hinge tube and the catch. Make a whole number of twists round the hoop so the two sides of each collar meet in the same phase (our judgement); measure on the model"
+    grade: C
+    basis: "our judgement; no page read treats a twisted hoop"
+    agrees: []
+    supersedes: []
+
+  cufflink_chain_link_strength:
+    question: In chain link cufflinks, how are the chain links made strong enough?
+    when: two faces joined by a short chain or oval links
+    for: [cufflinks]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Three or so oval links of wire 1.2 to 1.6 thick, every one hard soldered closed, drawn or wrought not cast; the eye on each face is a full ring cast or soldered with 1.0 or more of metal all round. Pull each joint by hand hard before polishing (our judgement); measure the wire"
+    grade: C
+    basis: "our judgement; jump rings worn thin are replaced (Brepohl repair chapter); no page read on cufflink chain"
+    agrees: []
+    supersedes: []
+
+  cufflink_stone_setting:
+    question: A stone set in each cufflink face, which setting survives knocks against a desk?
+    when: gem cufflinks, choosing bezel, claws or flush
+    for: [cufflinks]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Bezel or flush, the stone's table level with or under the metal round it, rim 0.5 to 0.8; not claws, which are caught and bent. Avoid brittle stones such as emerald or opal, or tell the customer (our judgement); measure the rim on the model and ask the setter"
+    grade: C
+    basis: "our judgement; stone_corners_and_brittle gives the brittle stones; no page read on cufflinks"
+    agrees: []
+    supersedes: []
+
+  cufflink_monogram_wear:
+    question: The customer's initials on each cufflink face, raised or engraved, for wear against a desk?
+    when: letters or a crest on a cufflink face
+    for: [cufflinks]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Engraved or sunk, 0.3 to 0.5 deep: raised letters take the knocks and polish flat. If raised is asked for, sink the field and keep the letters inside a rim 0.3 higher than them, strokes 0.6 or wider (our judgement); measure the depth on the casting"
+    grade: C
+    basis: "our judgement; the cut depth is that of cufflink_enamel_cells; no page read"
+    agrees: []
+    supersedes: []
+
+  cufflink_stamp_place:
+    question: Where on a cufflink is the hallmark or karat stamp struck?
+    when: leaving the stamp flat on a pair of cufflinks
+    for: [cufflinks]
+    page: 'agent/skills/other_pieces.md'
+    answer: "On the back of each face plate or on its fixed post, on a flat patch at least 3 by 1 with metal behind it, not on a supplier's swivel part that may be replaced; mark both of the pair. Ask the assay office which part it marks; measure the patch on the model"
+    grade: C
+    basis: "our judgement; patch size is engine_defaults.yaml mark_area (our proposal); no assay rule read for cufflinks"
+    agrees: []
+    supersedes: []
+
+  peg_head_fit:
+    question: How is a peg head fitted into a ring or earring, what peg, hole and solder gap?
+    when: a claw or cup head on a peg soldered into the shank, a ready made or modelled head
+    for: [head.peg]
+    page: 'agent/skills/prongs_and_studs.md'
+    answer: "Peg round, 1.2 to 2.0 thick and 1.5 to 3 long, in a drilled hole with 0.05 to 0.1 clearance each side, seated on a flat so the head cannot tilt; hard solder, and protect or set the stone afterwards. The clearance follows separate_part_gap; peg size is our judgement; measure the head supplied"
+    grade: C
+    basis: "clearance from separate_part_gap; peg size is our judgement; no page read on peg heads"
+    agrees: []
+    supersedes: []
+
+  pearl_replaceable_in_gold_work:
+    question: Pearls mixed into high karat work, how are they fixed so they can be replaced?
+    when: pearl drops or set pearls in gulf or other gold sets that will be repaired
+    for: [stones, earring, necklace]
+    page: 'agent/skills/wear_repair.md'
+    answer: "Headed wire or pin with a remakeable loop, not a wedge slit peg, which cannot be undone; on a cup, peg 0.65 to 0.7 in a 0.8 hole, two part epoxy a jeweller can soften, never heat a pearl; measure the drill"
+    grade: C
+    basis: "jewellers' replies in https://orchid.ganoksin.com/t/matching-pearls-to-pearl-pegs/53806 opened; the headed wire is our judgement"
+    agrees: []
+    supersedes: []
+
+  cufflink_post_thickness:
+    question: How thick is a cufflink post so it does not bend?
+    when: cufflink post, stem or swivel back thickness; solid fixed back
+    for:
+    - cufflinks
+    page: agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)
+    answer: 'No page gives a number: ask the caster. Buy a hard swivel back and rivet it; soldering softens a post
+      so it bends. For scale only, a 14k shirt-stud post measures 1.95 thick by 4.65 long; faces run 10-19'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/annealed-sterling-silver-findings/7237 opened (softening, rivet cure); https://nanabijou.com/products/14k-gold-thick-round-button-shape-tuxedo-shirt-stud-set
+      opened; faces from findings.md (V&A)
+    agrees: []
+    supersedes: []
+
+  shirt_studs_matching:
+    question: What size are shirt studs that match a pair of cufflinks?
+    when: matching tuxedo or dress shirt studs ordered with cufflinks
+    for:
+    - cufflinks
+    page: agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)
+    answer: 'Face about 10 mm, like a shirt button; one 14k set: face 10.75 by 2.75 thick, back 8.65, post 1.95 by
+      4.65 long. Usually 4-5 to a set; some shirts take 3. The back must pass the buttonhole; measure the shirt'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/tux-shirt-studs/22343 and https://nanabijou.com/products/14k-gold-thick-round-button-shape-tuxedo-shirt-stud-set
+      opened; set of 3 from a mengrip.com search excerpt
+    agrees: []
+    supersedes: []

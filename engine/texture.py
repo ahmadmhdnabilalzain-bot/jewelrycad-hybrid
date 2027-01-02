@@ -75,6 +75,8 @@ WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designe
 SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
 CLEAN_CAP = 0.10      # how far the base clean may move a vertex: after #197's polish only fine noise is left (0.3 bulged N8)
 FADE_MM = 0.06        # the texture's border: crisp, one or two mesh edges wide
+EDGE_LAND_MM = 0.15   # uncut beside a sharp edge, so its corner stays as drawn (over the 0.12 a resin prints; not confirmed for wax)
+EDGE_RAMP_MM = 0.3    # then the cut comes to its full depth over this much (edge_ramp)
 BORE_CLEAR = 0.25     # never touch the bore, or anything within this of it
 FRONT_MIN = 0.5       # a flat piece's textures must cover this share of its visible front (SURFACE-16)
 
@@ -1004,6 +1006,8 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     rep["wall"] = {"floor_mm": sorted({float(x) for x in np.unique(floor[cut])}) if cut.any() else [],
                    "capped_vertices": int(capped.sum()),
                    "capped_share": round(float(capped.sum() / max(1, cut.sum())), 4)}
+    if band:
+        h = h * edge_ramp(out)
     out = trimesh.Trimesh(V + h[:, None] * N, out.faces, process=False)
     out.metadata["texture_h"] = h          # the cut (mm, ≤ 0) per vertex, along texture_n: V − h·n is the base
     out.metadata["texture_n"] = N
@@ -1025,6 +1029,18 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     if finish_layers:
         rep["finish_map_input"] = face_finish
     return out, rep
+
+
+def edge_ramp(mesh: trimesh.Trimesh) -> np.ndarray:
+    """What a cut is multiplied by on a band: 0 within EDGE_LAND_MM of a sharp edge, 1 from EDGE_RAMP_MM further in.
+    The mean normal of an edge vertex leans 45°, so a cut along it dragged the edge past its neighbours and left a
+    folded lip of 0.08 mm on the flank, which no resin prints (not confirmed for wax); a cut right up to the edge also sharpens its corner."""
+    V = np.asarray(mesh.vertices, float)
+    sharp = np.unique(mesh.face_adjacency_edges[mesh.face_adjacency_angles > np.radians(40)])
+    if not len(sharp):
+        return np.ones(len(V))
+    d, _ = cKDTree(V[sharp]).query(V, distance_upper_bound=EDGE_LAND_MM + EDGE_RAMP_MM, workers=-1)
+    return np.clip((d - EDGE_LAND_MM) / EDGE_RAMP_MM, 0, 1)
 
 
 def front_share(mesh: trimesh.Trimesh, weight, protect=None, cell: float = 0.15) -> float:
@@ -1050,7 +1066,7 @@ def wall_at(mesh: trimesh.Trimesh, idx, spacing: float = 0.03, lam: float = 2.0,
         return t
     P, PN, _ = Fi.FM.samples(mesh, spacing, seed)
     V, VN = np.asarray(mesh.vertices)[idx], np.asarray(mesh.vertex_normals)[idx]
-    tree = cKDTree(np.hstack([P, lam * PN]))
+    tree = cKDTree(np.hstack([P, lam * PN]), balanced_tree=False, compact_nodes=False)   # as finish.wall_thickness
     for c in range(0, len(idx), 50000):
         v, n = V[c:c + 50000], VN[c:c + 50000]
         _, nb = tree.query(np.hstack([v, -lam * n]), k=8, workers=-1)
@@ -1316,7 +1332,8 @@ def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0), protect=None):
     out = SD.apply(mesh, [st])
     rep = {"layers": [{k: v for k, v in ly.items() if k != "rings"} for ly in rep["layers"]],
            "notes": rep.get("notes", []), "plate_p5_mm": rep.get("plate_p5_mm"), "face": face.to_json(),
-           "flattened": flatten, "watertight": bool(out.is_watertight)}
+           "flattened": flatten, "watertight": bool(out.is_watertight),
+           **({"verdict": rep["verdict"]} if "verdict" in rep else {})}      # a refused layer: not a pass (SF-04)
     for ly, src in zip(rep["layers"], layers):
         if "scroll" in src:
             ly["scroll"] = src["scroll"]
@@ -1446,15 +1463,18 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
     out, rep = apply_layers(mesh, layers, ring=ring, chart=chart, protect=protect, bore_r=bore)
     rep.pop("finish_map", None)
     rep.pop("finish_map_input", None)
+    if hand := sorted({ly["kind"].removeprefix("hand_") for ly in layers if ly["kind"].startswith("hand_")}):
+        rep["why"] = f"texture in the photo, not built: {', '.join(hand)} is left to be chased by hand"
+    done = "warn" if hand else "pass"
     if out is mesh:   # finishes and hand-chasing only: notes for the spec sheet, the geometry untouched
-        return mesh, {"verdict": "pass", **rep}
+        return mesh, {"verdict": done, **rep}
     if not keeps_solid(mesh, out):
         return mesh, {"verdict": "warn", "kept": "input (the textured mesh is not a valid solid)", **rep}
     share = rep.get("front_share")
     if share is not None and share < FRONT_MIN:
-        return out, {"verdict": "fail", "why": f"texture covers {share:.0%} of the visible front "
-                                               f"(under {FRONT_MIN:.0%})", **rep}
-    return out, {"verdict": "pass", **rep}
+        return out, {**rep, "verdict": "fail", "why": f"texture covers {share:.0%} of the visible front "
+                                                      f"(under {FRONT_MIN:.0%})"}
+    return out, {"verdict": done, **rep}
 
 
 def bangle_chart(mesh: trimesh.Trimesh) -> BandChart:

@@ -1,0 +1,221 @@
+# Design, openwork and the unseen side. Format: the header of settings.yaml.
+decisions:
+
+  azure_behind_stone:
+    question: How wide is the azure (light hole) behind a set stone?
+    when: any stone on a plate, in pave, in a halo or in a basket
+    for: [stones]
+    page: 'agent/skills/openwork.md#Azures behind stones'
+    answer: "Pave or halo stone on a plate: 0.41-0.55 x stone, take 0.45 (5 designer rings). Centre stone through a disc: up to 0.9 (1 ring). Basket or bezel pendant: 0.35-0.55 (2 pendants). One hole under each stone, never under 0.4 mm"
+    grade: A
+    basis: designers' training files (analysis/pairs rg154, rg168, rg173, rg180, rg188, gpd0006, neck10010)
+    agrees:
+      - {at: 'seats:RULES.hole_ratio', value: 0.45}
+    supersedes: []
+
+  openwork_bar_width:
+    question: How wide is a bar of a pierced field, by what it carries?
+    when: any pierced plate, gallery or lattice
+    for: [openwork, head.none_openwork, gallery, filigree]
+    page: 'agent/skills/openwork.md#Bar width, by span and load'
+    answer: "Infill 0.3-0.5 mm (1 lattice hoop); plate work of a pierced head 0.5-0.75 in a plate about 1 thick (2 pieces); looped wire gallery under a large stone about 0.9 (1); rim of a 9 mm pierced disc 0.6 (1). A bar with a stone, claw or joint goes one rank heavier"
+    grade: A
+    basis: designers' training files measured in projection, one to two pieces each; no code holds it
+    agrees: []
+    supersedes: []
+
+  openwork_nodes:
+    question: How many bars meet at a node of a lattice, and how is the corner finished?
+    when: any lattice or pierced field
+    for: [openwork, head.none_openwork, filigree]
+    page: 'agent/skills/openwork.md#Where bars meet'
+    answer: "Three or four at a node; where more arrive, end them on a ring, boss or bead, never a point. Round each inside corner 0.1 to 0.15 mm on bars of 0.6 to 0.9; measure the photo"
+    grade: C
+    basis: two designer files (honeycomb 3 to a node, 8-fold star on a centre ring); the radius is our judgement
+    agrees: []
+    supersedes: []
+
+  openwork_inner_walls:
+    question: How deep may an opening be, and how are its inside walls finished?
+    when: any pierced part, above all behind a stone or a second layer
+    for: [openwork, gallery, stones]
+    page: 'agent/skills/openwork.md#Inner walls'
+    answer: "Walls straight through or opening toward the back, no floor behind a hole; an opening's depth at most twice its width, or investment breaks off in it; openings at least 0.4-0.5 wide; what no tool reaches after assembly is polished before it or left matte"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (depth, width); the finishing lines are our judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  openwork_on_a_curve:
+    question: How is a pierced lattice laid on a dome or curved band?
+    when: a pierced dome, bombe head, band or hoop
+    for: [openwork, ring.cocktail.dome, head.dome_plate, head.dome_pave, bracelet.bangle, earring.hoop]
+    page: 'agent/skills/openwork.md#Lattice on a dome or curve'
+    answer: "Lay the pattern on the surface's own chart and cut along the normal, with a rail at the foot. A sheet pressed by moving points in Z thins by the cosine of the slope (45 degrees keeps 0.71 of the wall): thicken it first"
+    grade: A
+    basis: plain geometry, as bench.pierced states; no code holds it
+    agrees: []
+    supersedes: []
+
+  unseen_side_choice:
+    question: What goes behind and under what the one front photo does not show?
+    when: the customer sends a front photo only
+    for: [every]
+    page: 'agent/skills/back.md#No hint: what a senior designer chooses'
+    choices: [closed plate with an azure per stone, open gallery under a raised head, open back with a full rim, hollow behind a sculpted form]
+    answer: "First read the hints (holes, stone height, edges, shadow, joints). With none: cluster plate closed but for azures (3 rings); raised head on open bars; pendant basket or pierced disc open at the back (1 pendant each); sculpted form hollowed; worn face smooth"
+    grade: C
+    basis: designers' training files where a count is given, else our judgement
+    agrees: []
+    supersedes: []
+
+  unseen_side_told:
+    question: What is the customer told about a back that was assumed?
+    when: every hand-over built from one view
+    for: [every]
+    page: 'agent/skills/back.md#Tell the customer'
+    answer: "Three short lines in the notes: the back assumed (open, pierced or closed), the depth, the weight; ask for a back or side photo if it must match. Never present an assumed back as copied"
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+
+  leader_size:
+    question: How big is the leading stone or motif against a framed piece?
+    when: a brooch, pendant, medallion or cluster whose leader the photo blurs or hides
+    for: [brooch, pendant, head.cluster, ring.cluster]
+    page: 'agent/skills/judgement.md#Hierarchy and proportion, measured'
+    answer: "0.31-0.43 of the piece's shorter side (4 museum pieces, straight-on views). The photo decides; far outside this, look again. Not for line pieces, animals or bands"
+    grade: A
+    basis: museum photos against the recorded size, about 5 percent error; no code holds it
+    agrees: []
+    supersedes: []
+
+  casting_and_finishing:
+    question: What do I allow for casting and finishing in 14k, 18k, 21k or 22k gold, yellow, white or rose?
+    when: casting and finishing metal of any ring, earring, pendant, bracelet, necklace, brooch, cufflinks or tie bar
+    for: [every]
+    page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
+    answer: "Model true size, no shrinkage added unless ordered. Designer gauges are final: add no stock to them. Finishing takes about 0.1 mm, up to 0.2 (grooves shallower than that vanish); optional +0.1 on plain broad polished faces only, never on wire or filigree. Floors 18k/14k, 21k, 22k: shank 1.0, 1.25, 1.4; small claw 0.55, 0.65, 0.70; bezel 0.45, 0.60, 0.65. White and rose take the floors of their karat"
+    short: "True size (no shrinkage unless ordered); add no stock; finishing 0.1-0.2; optional +0.1 broad plain faces only, never wire/filigree. Floors 18k/14k, 21k, 22k: shank 1.0/1.25/1.4; claw 0.55/0.65/0.70; bezel 0.45/0.60/0.65."
+    grade: A
+    basis: designer floors scaled by karat (minimums_mm), CHECKLIST; no added stock is the designer files (vs.finishing); removal from allow.finish.stuller
+    agrees:
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.21', value: 1.25}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.18', value: 0.55}
+      - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.bezel_wall_base.by_karat.22', value: 0.65}
+    supersedes: []
+
+  weight_by_kind:
+    question: What weight in grams does a ring, band, signet, pendant, bracelet, cuff, bangle, brooch or other piece come to?
+    when: weight grams before modelling of a stacking, east-west, bolo, martini, ring, earring stud huggie hoop drop jacket chandelier, pendant charm locket, bracelet tennis bangle, necklace station, brooch, cufflinks, tie bar, anklet
+    for: [every]
+    page: 'agent/skills/weight.md#Targets: two weights for every piece'
+    answer: "18k, recommended: thin ring 1.3-2.2; band 4 mm 4.3-5.9; man's band 8 mm 10-17; signet 7-16 (one piece each); small pendant 1.1-1.7; line bracelet 10-31; heavy link bracelet 37-55; cuff 18-38; tube bangle 25-31; kada 43-53; brooch 22-27 (one piece); earring 1-7 each, worn limit. Charm, necklace, anklet, chain, cufflinks, tie bar: none measured, take the model's volume times density and tell the customer"
+    grade: A
+    basis: our finished and measured files (weight.md, HANDOVER.md); no code holds it
+    agrees: []
+    supersedes: []
+
+  size_by_kind:
+    question: What size, diameter or length is a ring, pendant, earring, bracelet, anklet, brooch, cufflink or tie bar when the order gives none?
+    when: size diameter length of any piece the order does not give
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "Ring: ordered US size, bore 11.63 + 0.8128 x size (ask; a stacking or wide band is sized by a gauge of its own width). Pendant, earring, brooch: the ordered length, else cad.pendant_size.size_of. Bracelet 165-191, anklet 241-254, bangle 54-76 inside. Cufflink face 10-25, tie bar 35-55. Say the assumption; measure the wearer"
+    grade: C
+    basis: retail guides and listings; the pendant size from the order or stone is the engine's; ask and measure
+    agrees: []
+    supersedes: []
+
+  head_wall:
+    question: How thick is the metal of a halo, cluster, shared-prong, bar or tension head?
+    when: thickness of a halo, hidden halo, cluster, flower cluster, shared prong row, bar, crown, coronet or tension head
+    for: [ring, pendant, earring, bracelet, necklace, brooch]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Claws and bezels as their own rows. Halo: the wall that carries its outline down 0.5-0.6 mm, frames under the centre stone 0.8-1.3. Cluster and shared-prong row: no wall under 0.5-0.8 between seats. Tension: shank ends at least 2.2, or half the stone plus 0.6 if more, 14k or 18k only; ask the caster and measure on the model"
+    short: "Claws, bezels: own rows. Halo outline wall down 0.5-0.6; frames under centre 0.8-1.3. Cluster/shared prong: no wall under 0.5-0.8. Tension: ends 2.2+ or half stone + 0.6; 14k/18k only; ask caster, measure."
+    grade: C
+    basis: two designer frames (one piece) and the engine's halo skirt; the tension figure is the engine head.tension block, not measured on a file; ask the caster
+    agrees: []
+    supersedes: []
+
+  thickness_of_a_style:
+    question: How thick is the metal in a piece of a named style, Georgian, Victorian, Art Deco, retro, Egyptian, Viking or Maghreb?
+    when: thickness in any style, georgian, victorian, art nouveau, edwardian, art deco, retro, mid-century, minimal, heraldic, botanical, baroque, greek, roman, medieval, mughal, ottoman, yemeni, maghreb, viking
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "A style sets no gauge of its own: take the construction's. Sheet and plate 0.6-1.0 with rounded edges, filigree frame wire 0.6-1.2 with infill 0.25-0.6, shank by karat, nothing under the casting floor; measure the photo against a known stone or finger and ask the caster below 0.5"
+    grade: C
+    basis: floors from the designer files, the ranges are our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  motif_depth_and_wall:
+    question: How thick is a motif or ornament, and how deep is its engraving or pattern?
+    when: thickness of a motif sunburst, fleur-de-lis, flower, scroll, wing, star, guilloche engine turning, machine or hand engraving
+    for: [every]
+    page: 'agent/CHECKLIST.md'
+    answer: "A motif takes the wall of what carries it, never under the casting floor (sheet 0.6-1.0); pierced or applied petals and rays 0.6-0.9. Pattern depth: engraved and engine-turned lines 0.1-0.3, so they survive polishing; measure on the photo and ask the caster for finer"
+    grade: C
+    basis: texture depths of the surface page and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  chain_gauge:
+    question: How thick is a chain, cable, curb, rope, box, snake, mariner or figaro?
+    when: thickness or wire of any chain
+    for: [necklace, bracelet, anklet, pendant]
+    page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
+    answer: "A chain is a bought finding, not cast: take its width from the photo against a known size, name the type on the spec sheet and ask the supplier for the gauge; no gauge per chain type is in the pool. Its end ring passes the clasp by 0.5-1.5; ask the caster and measure the bought chain"
+    short: "Chain is bought, not cast: width from photo, name type on spec, ask supplier gauge; no gauge per type is held. End ring exceeds clasp by 0.5-1.5; ask caster, measure."
+    grade: C
+    basis: our judgement; the vocabulary records that gauges per chain type were not found
+    agrees: []
+    supersedes: []
+
+  photo_asymmetry_keep_or_mirror:
+    question: 'The piece in the photo looks asymmetrical or uneven: do I copy the asymmetry or make it symmetrical?'
+    when: left and right side of the photo do not match, one petal, shoulder, scroll or earring differs; copy or mirror
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/composition.md#Read it on the photo before building
+    answer: 'First rule out tilt, lens and drape. A difference seen on both a shoulder and its outline, or meant by
+      the design (spray, animal, bypass, hand-made unit), is kept. A small wobble in a piece plainly meant to mirror
+      is made symmetrical and said so. Mirror what cannot be seen. Unsure: ask the customer'
+    short: 'Rule out tilt, lens, drape first. Meant difference (spray, animal, bypass, hand-made unit): keep. Small
+      wobble in plainly mirrored design: make symmetrical, say so. Mirror only what cannot be seen; never assume two
+      sides alike. Unsure: ask.'
+    grade: C
+    basis: knowledge/expert/design_vocabulary/design_craft.yaml reading_a_photo_honestly and balance_symmetry_asymmetry
+      (trade opinion, no source); our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  changed_design_told_customer:
+    question: How do I tell the customer that the picture cannot be made as shown, without putting them off?
+    when: 'the photo or AI design has to change: floating stone, too thin, impossible part; what to write to the customer'
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/back.md#Decide it in this order
+    answer: 'Say first what you keep and like, then each change in one line: what, why (would break, lose a stone
+      or not cast) and how it will look; offer a way to the same effect. Show a render beside their picture and ask
+      for approval before casting. Never present a changed piece as an exact copy'
+    short: 'Say what you keep, then each change: what, why (breaks, loses stone, will not cast), look; offer same
+      effect. Show render beside picture, approval before casting. Never present changed piece as exact copy.'
+    grade: C
+    basis: https://cadjewelleryskills.com/cad-jewellery-skills-how-to/what-to-do-when-ai-jewellery-image-cannot-be-made
+      opened (keep the idea, ask priorities, offer alternatives, say final differs); wording our judgement; ask the
+      customer
+    agrees: []
+    supersedes: []

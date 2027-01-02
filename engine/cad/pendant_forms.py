@@ -33,7 +33,7 @@ OUTLINES = ("round", "oval", "heart")
 WALL_MIN = 0.8        # structural wall: casting_rules.csv cast.wall.cook_struct / cast.wall.shapeways_au
 BAR_MIN = 0.7         # pierced-pattern web: karat_min_dimensions.csv min.wall.22k.derived (0.68), rounded up
 DETAIL_MIN = 0.6      # small raised or lattice detail: above min.wall.18k.stuller 0.5 (neck10010 struts are 0.5)
-HOLE_MIN = 0.6        # a pierced hole or letter counter narrower than this fills in: rules_casting_design.csv CD-030
+HOLE_MIN = 0.6        # narrower holes and letter counters fill in: our judgement, stricter than CD-030's openings of 0.4 or more
 NECK_MIN = 0.9        # a letter's neck to its dot, and the name's bar: above cast.wire.shapeways supported wire 0.8
 LATTICE_DEPTH_MIN = 1.0  # neck10010 front openwork plate 1.02 thick
 GROOVE_W = 0.5        # locket parting groove, 0.25 deep: CD-040 recessed detail no deeper than 0.5
@@ -281,7 +281,7 @@ def _build_locket(size: float, t: float, *, outline: str = "oval"):
                - m3d.Manifold.cylinder(gap + 1, barrel / 2 - 0.3, barrel / 2 - 0.3, n, True))
         hinge -= cut.rotate([90, 0, 0]).translate([float(x), float(y + dy), 0])
     return PD.union([case, hinge]), {"face_z": t / 2, "stone_xy": (0.0, 0.0), "knuckles": 3,
-                                     "note": "outside shape only: a solid closed case, it does not open"}
+                                     "note": "outside shape only, one solid; the locket that opens is cad.locket"}
 
 
 def _build_cross(size: float, t: float):

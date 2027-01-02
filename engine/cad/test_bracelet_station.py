@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "engine"))
 import castability  # noqa: E402
 import design_spec  # noqa: E402
 import detail_metrics as DM  # noqa: E402
-import export as E  # noqa: E402
+import export as E
+import final_check  # noqa: E402
 import joints as J  # noqa: E402
 import seats as S  # noqa: E402
 from cad import bracelets as K  # noqa: E402
@@ -57,7 +58,7 @@ def prints_clean(label: str, piece: K.Piece):
     mesh = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM))
     clean, report = E.clean_for_stl(mesh, bodies=len(piece.parts))
     why = E.stl_ok(report["topology"], E.STL_INTEGRITY | {"bodies": len(piece.parts)})
-    detail = DM.measure(mesh)  # as cad.quality does: before the STL cleaning
+    detail = DM.measure(mesh, stones=piece.stones)  # as cad.quality does: before the STL cleaning
     print(f"  {label}: {len(clean.faces)} faces, detail edge {detail['detail_edge_mm']['p95']} mm, "
           f"turn {detail['turn_surface_deg']} deg")
     fails = why + DM.printer_ready(detail)["fails"]
@@ -69,6 +70,9 @@ def casts_without_feathers(piece: K.Piece):
     triangles = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM)).triangles
     thickness = castability.analyse(triangles, kind=None, scale=1.0)[0]["checks"]["thickness"]
     assert thickness["verdict"] == "pass", thickness["reasons"]
+    mesh = S.manifold_to_trimesh(piece.metal())
+    holes = final_check.check_narrow_holes(final_check._surface(mesh))
+    assert holes.status == final_check.PASS, holes.reason
 
 
 def names_what_is_bought(piece: K.Piece):
@@ -147,6 +151,18 @@ def cluster_links():
     assert rep["pass"] and rep["stones"] in (share, share + 1), (rep["stones"], share, rep["problems"])
 
 
+def builds_each_cluster_link_once():
+    """CB23 repeats a few links: each different one is built once in a bracelet, and none is kept for the next."""
+    real, built = station._cluster_link, []
+    station._cluster_link = lambda stones, karat: built.append(stones) or real(stones, karat)
+    try:
+        piece = station.build(reading("readings_r2.json", "CB23"))
+    finally:
+        station._cluster_link = real
+    links = sum(n.startswith("station_") for n, _ in piece.parts)
+    assert len(built) == len(set(built)) and built and links > 0, (len(built), len(set(built)), links)
+
+
 def refusals():
     order = K.Order(length_mm=170.0)
     refused(K.Design("station", order), "no stones")
@@ -167,6 +183,7 @@ def main():
     other_karats()
     charms()
     cluster_links()
+    builds_each_cluster_link_once()
     refusals()
     prints_clean("H4 at 180 mm", K.build(reading("readings_r2.json", "H4", 180.0)))
     prints_clean("H4", halos)

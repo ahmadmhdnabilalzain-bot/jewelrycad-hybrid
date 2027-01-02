@@ -146,7 +146,8 @@ def ring_solid(inner_d: float, wire: float, axis: str = "Z", seg: int = 64, wire
 def eye(centre, karat: int = 18) -> m3d.Manifold:
     """Cast round-wire eye in the XY face plane (axis Z) centred at `centre`."""
     j = joint_sizes(karat)
-    return ring_solid(j["eye_id"], j["eye_wire"], "Z").translate(list(map(float, centre)))
+    # cast metal is read by the detail gate (facets turning 5 deg at most); a bought ring is not, and stays coarse
+    return ring_solid(j["eye_id"], j["eye_wire"], "Z", 96, 96).translate(list(map(float, centre)))
 
 
 def eye_offset(karat: int = 18) -> float:
@@ -210,6 +211,17 @@ def _plate(outline, z0, z1) -> m3d.Manifold:
 TOP_TURN = {"turn": False}  # set by build_part: the top eye of an interlocked part stands in the YZ plane
 
 
+def _edge_under(body: m3d.Manifold, x: float, bb) -> float:
+    """The body's lowest metal over a bottom eye at x. A slanted outline's lowest corner lies beside it, and an eye
+    hung from the corner floats free."""
+    strip = m3d.Manifold.cube((0.4, bb[4] - bb[1] + 2.0, bb[5] - bb[2] + 2.0)).translate([x - 0.2, bb[1] - 1.0, bb[2] - 1.0])
+    over = body ^ strip
+    if over.is_empty():
+        return bb[1]
+    edge = over.bounding_box()[1]
+    return edge if edge - bb[1] > 0.05 else bb[1]
+
+
 def _with_eyes(body: m3d.Manifold, karat: int, bottom_x=(0.0,)) -> tuple[m3d.Manifold, list]:
     """Put a body (top edge at y = 0) under a top eye at the origin and add bottom eyes at `bottom_x`. The top eye
     lies in the face plane (for a jump ring), or across it when TOP_TURN is set (interlocked with the eye above)."""
@@ -218,7 +230,7 @@ def _with_eyes(body: m3d.Manifold, karat: int, bottom_x=(0.0,)) -> tuple[m3d.Man
     bb = b.bounding_box()
     top = eye((0, 0, 0), karat)
     parts = [b, top.transform(_rot_y(90)) if TOP_TURN["turn"] else top]
-    bottom = [(float(x), bb[1] - off, 0.0) for x in bottom_x]
+    bottom = [(float(x), _edge_under(b, float(x), bb) - off, 0.0) for x in bottom_x]
     parts += [eye(p, karat) for p in bottom]
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add), bottom
 
@@ -252,7 +264,7 @@ def bar_link(length: float, width: float, thick: float = 1.4, karat: int = 18, i
                       "cell_depth": cell_depth if inlay is not None else 0.0, "inlay": inlay})
 
 
-def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.35):
+def _pave_in(outline, melee: float, z_face: float, depth: float, karat: int, rim: float = 0.35):
     """Pavé inside an arbitrary outline on a flat front face at z = z_face (seats.py rules: seat + through-hole
     per stone, pitch stone + 0.05, shared domed beads 3 per stone). Returns (cutters, beads, centres)."""
     from shapely.geometry import Point, Polygon
@@ -264,9 +276,15 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
     stones = [p + c for p in st if inner.buffer(-melee / 2 - 0.02).contains(Point(*(p + c)))]
     if not stones:  # too narrow for a field: one stone on the axis
         stones = [np.array([c[0], c[1]])]
-    bd = S.bead_diameter(melee)
+    bd = S.pave_bead(melee, karat)
     beads = [p + c for p in bd_pts if inner.buffer(-bd * 0.25).contains(Point(*(p + c)))
              and min(np.linalg.norm(p + c - q) for q in stones) < melee / 2 + bd / 2 + 0.05]
+    # an outline cuts beads off the hex grid: a border stone left with one side bare takes a bead there (cad.plan's rule)
+    from cad import plan
+    placed = [plan._loose_placement({"shape": "round", "size_mm": [melee], "position": [p[0], p[1], z_face]}, "p")
+              for p in stones]
+    shared = [(np.array([p[0], p[1], z_face]), np.array([0.0, 0.0, 1.0]), melee) for p in beads]
+    beads = [b[0][:2] for b in plan._close_sides(placed, shared, karat=karat)]
     cutter = S._cached("seat_cutter", melee, depth, S.RULES["hole_ratio"], 0.0, S.RULES["cone_half_angle_deg"],
                        tess=S.MELEE_TESS)
     bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.bead_tess(bd))
@@ -279,7 +297,7 @@ def _pave_plate(outline, thick: float, melee: float, karat: int):
     """A plate of `outline` with pavé on its front face; returns (manifold, stone centres, bead count)."""
     z1 = thick / 2
     body = _plate(outline, -thick / 2, z1)
-    cuts, pins, centres = _pave_in(outline, melee, z1, min(thick - 0.3, 0.9))
+    cuts, pins, centres = _pave_in(outline, melee, z1, min(thick - 0.3, 0.9), karat)
     if cuts:
         body = m3d.Manifold.batch_boolean([body, *cuts], m3d.OpType.Subtract)
     if pins:
@@ -295,8 +313,8 @@ def lozenge(length: float, width: float, skew: float = 0.35):
     return np.asarray(poly.exterior.coords)[:-1]
 
 
-def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.1, karat: int = 18,
-              shape: str = "lozenge") -> Part:
+def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.1, shape: str = "lozenge", *,
+              karat: int) -> Part:
     """Pavé link: a plate of the link outline (a slanted lozenge as CB17, or any export outline) with pavé on its
     front face (seats, holes and shared beads by the seats.py rules), eyes top and bottom."""
     outer = lozenge(length, width) if shape == "lozenge" else _vertical(_outline(shape, length, width, 96))
@@ -311,7 +329,7 @@ def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.
 
 
 def pave_drop(shape: str = "pear", length: float = 5.0, width: float | None = None, thick: float = 1.4,
-              melee: float = 1.0, karat: int = 18, last: bool = True) -> Part:
+              melee: float = 1.0, last: bool = True, *, karat: int) -> Part:
     """Pavé drop (CB17's pear drops are pavé-set pear plates): a plate of the outline, point up under the top eye,
     pavé on the front."""
     width = width or {"pear": 0.64, "marquise": 0.5, "oval": 0.72}.get(shape, 1.0) * length
@@ -823,13 +841,14 @@ def _build_part(spec: dict, karat: int, last: bool) -> Part:
     if kind == "bar_link":
         p = bar_link(L, W, spec.get("thick", 1.4), karat, spec.get("inlay") or None)
     elif kind == "pave_link":
-        p = pave_link(L, W, spec.get("thick", 1.3), spec.get("stone_mm") or 0.9, karat, spec.get("outline", "lozenge"))
+        p = pave_link(L, W, spec.get("thick", 1.3), spec.get("stone_mm") or 0.9, spec.get("outline", "lozenge"),
+                      karat=karat)
     elif kind == "drop":
         p = drop(spec.get("stone", "pear"), spec.get("stone_mm") or L, spec.get("stone_w"), karat, last=last,
                  material=spec.get("material", "diamond"))
     elif kind == "pave_drop":
-        p = pave_drop(spec.get("stone", "pear"), L, W, spec.get("thick", 1.4), spec.get("stone_mm") or 0.9, karat,
-                      last=last)
+        p = pave_drop(spec.get("stone", "pear"), L, W, spec.get("thick", 1.4), spec.get("stone_mm") or 0.9,
+                      karat=karat, last=last)
     else:
         raise ValueError(f"no engineered builder for {kind!r}")
     p.name = spec["id"]
@@ -1399,7 +1418,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     # 1 µm: removes the boolean slivers that castability's vertex weld (5 decimals) turns into non-manifold edges
     # (CB16: the paved head read as a 4227 mm² open surface with 436 non-manifold edges, #68 run 15)
     paved = paved.simplify(SLIVER_MM)
-    paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
+    paved = S.one_casting(paved, 'pave_sculpted', refuse=False)
     dec = {}
     if paved.num_tri() > PAVED_FACES:  # repair.decimate_clean keeps every bead attached (same shells) or skips
         import repair as R
@@ -1546,8 +1565,7 @@ def apply_face(man: m3d.Manifold, face: dict) -> m3d.Manifold:
     if face["cutters"]:
         man = m3d.Manifold.batch_boolean([man, *face["cutters"]], m3d.OpType.Subtract)
     man = man.simplify(SLIVER_MM)
-    bodies = man.decompose()
-    return max(bodies, key=lambda b: b.volume()) if len(bodies) > 1 else man
+    return S.one_casting(man, 'apply_face', refuse=False)
 
 
 # --- 10. Open back (cast heads are shells, not blocks) ---------------------------------------------------
@@ -1570,7 +1588,7 @@ def open_back(man: m3d.Manifold, wall: float = 1.0, pitch: float = SEG_PITCH) ->
     carve = core | (foot[:, :, None] & (k <= zmin_core[:, :, None]))
     cutter = _boxes(carve, lo, pitch)  # the grid has 2 empty voxels behind the part: the tunnel opens through
     out = (man - cutter).simplify(SLIVER_MM)
-    out = max(out.decompose(), key=lambda b: b.volume())
+    out = S.one_casting(out, 'open_back', refuse=False)
     return out, {"hollowed": True, "wall": wall, "volume_before": round(man.volume(), 1),
                  "volume_after": round(out.volume(), 1)}
 
@@ -1586,5 +1604,5 @@ def mirror_complete(man: m3d.Manifold, half_height: float | None = None) -> tupl
     band = man.trim_by_plane([0, -1, 0], -(y0 + h))  # keep y ≤ y0 + h
     mirrored = band.mirror([0, 1, 0]).translate([0, 2 * y0, 0])
     out = man + mirrored.translate([0, 0.02, 0])  # 0.02 overlap at the seam so the union is one body
-    out = max(out.decompose(), key=lambda b: b.volume())
+    out = S.one_casting(out, 'mirror_complete', refuse=False)
     return out, {"mirrored_band_mm": round(h, 2), "seam_y": round(float(y0), 2)}

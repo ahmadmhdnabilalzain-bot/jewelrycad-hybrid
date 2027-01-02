@@ -55,7 +55,7 @@ also carries `answered_by: {judge, judge_id}`.
    (each request.json and its sheet, with `manifest.json`).
 2. The coordinator puts the zip on a release and dispatches `judge` with `release`, `sheets`, `dry_run` and
    `max_calls`.
-3. One API call per sheet (`claude-opus-5-5`, adaptive thinking, effort `high`, structured output): engine/judge.py's
+3. One API call per sheet (`claude-opus-5-6`, adaptive thinking, effort `high`, structured output): engine/judge.py's
    `RUBRIC` as the system prompt plus the compare `QUESTIONS`; the sheet is cut back into its tiles, the photo and
    its zooms sent as the rubric's REFERENCE, the CAD renders and the CAD zooms as the CANDIDATE. The answer is
    validated by `judge.parse_judgment` and scored by `judge.rubric_verdict` (the calibrated rules).

@@ -18,6 +18,7 @@ from typing import Callable
 import numpy as np
 from scipy import ndimage
 
+import final_check
 from bench.clay import Clay
 
 AXIS = 1                     # clay space: the finger runs along +Y
@@ -30,7 +31,7 @@ def _ball(radius_cells: int) -> np.ndarray:
     return (g ** 2).sum(0) <= r * r
 
 
-def shell(clay: Clay, wall: float, bore_mm: float, vent: float = 1.6, spacing: float = 7.0,
+def shell(clay: Clay, wall: float, bore_mm: float, vent: float = final_check.DRAIN_HOLE_MM, spacing: float = 7.0,
           least_mm3: float = 3.0, keep: Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[Clay, dict]:
     """wall: mm of metal under every surface. vent: drain hole diameter. spacing: mm between the vents of one
     cavity. keep(points (N, 3) mm) -> bool (N,): where the metal stays solid (seats cut later, claws)."""

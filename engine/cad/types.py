@@ -163,6 +163,7 @@ class Assembly:
         return [s for p in self.parts for s in p.stones]
 
     def union(self, chord: float = CHORD_MM, angle_deg: float = ANGLE_DEG):
+        import detail_metrics
         import manifold3d as m3d
         conv = lambda xs: [_to_manifold(x, chord, angle_deg) for x in xs]  # noqa: E731
         metal = _batch(conv([p.shape for p in self.parts]), m3d.OpType.Add)
@@ -172,6 +173,10 @@ class Assembly:
         keep = _batch(conv([r for p in self.parts for r in p.retainers]), m3d.OpType.Add)
         if not keep.is_empty():
             metal = metal + keep
+        # a large pave is past the face budget mostly on flat splits the booleans leave: merging those (1 nm) takes an
+        # eighth of them and moves no surface
+        if metal.num_tri() > detail_metrics.DELIVER_FACES:
+            metal = metal.simplify(1e-6)
         return metal
 
     def to_mesh(self, chord: float = CHORD_MM, angle_deg: float = ANGLE_DEG):

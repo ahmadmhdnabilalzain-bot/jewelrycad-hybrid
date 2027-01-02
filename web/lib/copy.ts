@@ -8,6 +8,7 @@ export const PIECE_LABEL: Record<PieceType, string> = {
   necklace: "Necklace / chain",
   pendant: "Pendant",
   earrings: "Earrings",
+  anklet: "Anklet",
   auto: "Not sure",
 };
 
@@ -49,7 +50,7 @@ export const REPORT_CATEGORIES = {
   incomplete_fill: "Incomplete fill (the metal did not reach everywhere)",
   broken_prong: "Broken or bent prong",
   stone_loose: "Stone loose or fell out",
-  size_wrong: "Wrong ring size",
+  size_wrong: "Wrong size",
   surface_defect: "Surface defect (rough, pitted, lines)",
   print_failed: "The resin print failed",
   other: "Other",

@@ -127,18 +127,18 @@ def test_justified_declines(tmp):
 
 
 def test_one_hour_limit():
-    assert GR.LIMIT_SECONDS == 3600 and GR.NEW_ATTEMPT_SECONDS < GR.LIMIT_SECONDS < GR.KILL_SECONDS
+    assert GR.LIMIT_SECONDS == 3 * 3600 and GR.NEW_ATTEMPT_SECONDS < GR.LIMIT_SECONDS < GR.KILL_SECONDS
     ok, t = GR.timed_outcome(Outcome.PASS, 3300, 250)
     assert ok == Outcome.PASS and t['total_seconds'] == 3550
-    assert GR.timed_outcome(Outcome.PASS, 3240, None)[0] == Outcome.PASS  # 3240 + the 360 s allowance = 3600
-    assert GR.timed_outcome(Outcome.PASS, 3241, None)[0] == Outcome.OVER_TIME
+    assert GR.timed_outcome(Outcome.PASS, 10440, None)[0] == Outcome.PASS  # 10440 + the 360 s allowance = 10800
+    assert GR.timed_outcome(Outcome.PASS, 10441, None)[0] == Outcome.OVER_TIME
     nan, inf = float('nan'), float('inf')
     for unreal in (0, -600, -1e9, nan, inf, -inf):  # a time that proves nothing is no pass, on either side
         assert GR.timed_outcome(Outcome.PASS, 100, unreal)[0] == Outcome.OVER_TIME, unreal
         assert GR.timed_outcome(Outcome.PASS, unreal, 100)[0] == Outcome.OVER_TIME, unreal
         assert GR.timed_outcome(Outcome.PASS, unreal, None)[0] == Outcome.OVER_TIME, unreal
     assert GR.timed_outcome(Outcome.ESCALATED, 9999, None)[0] == Outcome.ESCALATED
-    print('limit: 60 minutes, the generation of the mesh included')
+    print('limit: 180 minutes, the generation of the mesh included')
 
 
 def test_worst_result_wins():

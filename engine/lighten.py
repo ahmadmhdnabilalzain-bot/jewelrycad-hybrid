@@ -16,7 +16,7 @@ Methods used (nothing else, so the visible design never changes):
   - GROUP_nonring: pendant heads with an open back.
 - **hollow, vented** (`hollow_vented`): a sealed-profile core cavity with vent/drain holes on the concealed
   side. Used only where designers do it: hollow links (91: 0.25 wall + vents; 20: 0.31–0.40 wall, genus 18).
-  CONVENTIONS §4 floors for resin: wall ≥ 0.4, vents ≥ 0.8.
+  CONVENTIONS §4 floors for resin (not confirmed for wax): wall ≥ 0.4, vents ≥ 0.8.
 - **openwork back** (`openwork_back`): the cavity keeps a liner on the concealed side, and windows are pierced
   only through that concealed liner. Pavedome-style boxes on a 0.6 liner, vented by holes (GROUP_figurative §4.5);
   "open window under each stone" (ADCAD-323). Visible faces are never pierced. Used ONLY when the design already
@@ -97,7 +97,7 @@ RULES = {
     "max_back_depth": 6.0,       # deepest existing open back looked for (panther haunch 5.1)
     "back_dot": 0.5,             # non-rings: faces whose normal points this much toward the body are concealed
     "side_dot": 0.7,             # side faces (rings: |n·axis|; flat: |n·back| < 1 − side_dot) get the rail floor
-    "vent_d": 0.8,               # CONVENTIONS §4: hollow links vented, ≥ 0.8 for resin
+    "vent_d": 2.5,               # resin figure, not confirmed for wax: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
     "vents_per_cavity": 2,
     "liner": 0.6,                # openwork back: pavedome liner 0.6
     "window_d": 1.6,             # openwork back windows (concealed liner only)
@@ -111,6 +111,7 @@ RULES = {
     # the staircase back (6.2°). The walls are still graded by `_checks` (every visible face ≥ the floor).
     "smooth_vox": 1.5,           # Gaussian sigma, in voxels
     "level_set_frac": 0.5,       # the cavity's level-set edge, x pitch
+    "spline_field": False,       # read the cavity's field as a cubic B-spline (`_spline_voxels`): bench.versions' second pass
 }
 
 
@@ -343,6 +344,13 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
                  vis[:: max(1, len(vis) // 200000)])
 
 
+def keep_visible(f: Field, points: np.ndarray) -> None:
+    """Take the skin at these points for a visible face from now on, whatever `classify_faces` made of it (an inner wall
+    seen through an openwork head): it keeps its full wall like every other one."""
+    f.d_top = np.minimum(f.d_top, _edt_to(points, f.origin, f.pitch, f.inside.shape))
+    f.visible_pts = np.concatenate([f.visible_pts, points])
+
+
 def _grid_points(origin, pitch, shape) -> np.ndarray:
     ii = [origin[a] + np.arange(shape[a]) * pitch for a in range(3)]
     return np.stack(np.meshgrid(*ii, indexing="ij"), -1).reshape(-1, 3)
@@ -407,6 +415,31 @@ def _between_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x
     return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
 
 
+@nb.njit(cache=True)
+def _spline(t: float):
+    """The weights of a cubic B-spline's four voxels round a point t of the way from the second to the third."""
+    return ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t ** 2 + 4) / 6, (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6, t ** 3 / 6)
+
+
+@nb.njit(cache=True)
+def _spline_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x: float, y: float, z: float) -> float:
+    """`_between_voxels` without its kinks: a cubic B-spline over the voxels. Linear between voxels the field has a kink at
+    every voxel plane, the level set leaves needle facets 0.002-0.02 mm high there, and a shallow scoop can fail the
+    printer's turn grade on them alone (plain band 21.0 x 1.3: 7.7 deg against 5; with this 1.8). It rounds by 0.6 voxel
+    more than the linear reading, so it is the second pass only; the walls are checked on the cut metal."""
+    u, v, w = (x - ox) / p, (y - oy) / p, (z - oz) / p
+    i, j, k = int(u), int(v), int(w)
+    if u < 1 or v < 1 or w < 1 or i >= sd.shape[0] - 2 or j >= sd.shape[1] - 2 or k >= sd.shape[2] - 2:
+        return -3 * p
+    wx, wy, wz = _spline(u - i), _spline(v - j), _spline(w - k)
+    out = 0.0
+    for a in range(4):
+        for b in range(4):
+            for c in range(4):
+                out += wx[a] * wy[b] * wz[c] * sd[i - 1 + a, j - 1 + b, k - 1 + c]
+    return out
+
+
 def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     """Binary voxel cavity → watertight manifold via level set of a signed distance (positive inside)."""
     if not mask.any():
@@ -425,7 +458,8 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
     o = f.origin + (lo - 1) * f.pitch
     p = f.pitch
-    distance = partial(_between_voxels, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
+    read = _spline_voxels if RULES["spline_field"] else _between_voxels
+    distance = partial(read, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
     b0 = o + 0.5 * p
     b1 = o + (np.array(sd.shape) - 1.5) * p
     return m3d.Manifold.level_set(distance, [*b0, *b1], p * RULES["level_set_frac"])
@@ -446,6 +480,30 @@ def _protect(f: Field, wall: float, rail: float) -> np.ndarray:
     return (f.d_top > wall + m) & (f.d_side > rail + m) & f.allowed
 
 
+def _sight(f: Field, pts: np.ndarray) -> np.ndarray:
+    """From each point, the way to the concealed side: radially inward on a ring, toward the body on a flat piece."""
+    if f.frame.kind == "ring":
+        q = pts - f.frame.center
+        rad = q - np.outer(q @ f.frame.axis, f.frame.axis)
+        return -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
+    return np.broadcast_to(f.frame.axis, pts.shape)
+
+
+def _carried_out(f: Field, cav: np.ndarray, reach: int) -> np.ndarray:
+    """The air `reach` voxels straight beyond each mouth of the cavity, whatever floors pass near: there is no metal there
+    to keep, and a floor held in the air left the mouth narrower than the scoop, its lips a knife edge."""
+    out = np.zeros_like(cav)
+    mouth = np.argwhere(cav & ndimage.binary_dilation(~f.inside))
+    if not len(mouth):
+        return out
+    pts = f.origin + mouth * f.pitch
+    dirs = _sight(f, pts)
+    for step in np.arange(0.5, reach + 0.25, 0.5):
+        at = np.clip(np.rint((pts + step * f.pitch * dirs - f.origin) / f.pitch).astype(int), 0, np.array(cav.shape) - 1)
+        out[tuple(at.T)] = True
+    return out & ~f.inside
+
+
 def _line_of_sight(f: Field, cav: np.ndarray, region: np.ndarray | None = None) -> np.ndarray:
     """Cavity voxels with a straight, metal-free line to the concealed side (radially inward on a ring, toward the
     body on a flat piece): a U-channel without undercuts, which investment fills and a polisher reaches. With a
@@ -456,12 +514,7 @@ def _line_of_sight(f: Field, cav: np.ndarray, region: np.ndarray | None = None) 
     if not len(idx):
         return cav
     pts = f.origin + idx * f.pitch
-    if f.frame.kind == "ring":
-        q = pts - f.frame.center
-        rad = q - np.outer(q @ f.frame.axis, f.frame.axis)
-        dirs = -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
-    else:
-        dirs = np.broadcast_to(f.frame.axis, pts.shape)
+    dirs = _sight(f, pts)
     nxt = np.rint((pts + 1.5 * f.pitch * dirs - f.origin) / f.pitch).astype(int)
     nxt = np.clip(nxt, 0, np.array(cav.shape) - 1)
     flat_next = np.ravel_multi_index(nxt.T, cav.shape)
@@ -527,9 +580,17 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     if n:
         near_air = ndimage.binary_dilation(~f.inside, iterations=2)
         cav = np.isin(lab, np.unique(lab[cav & near_air]))
-    # extend one or two voxels through the concealed face so the boolean cuts cleanly (never toward visible faces)
-    grow = ndimage.binary_dilation(cav, iterations=2) & ~f.inside & _protect(f, wall, rail)
-    return cav | grow
+    # carried through the concealed face past the reach of the smoothing (4 sigma), never toward visible faces: two voxels
+    # left the rounded end of the cut inside the metal, a film of 0.001 to 0.16 mm over the channel along its mouth
+    reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
+    grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
+    # the straight columns end in a staircase of voxels at the mouth, which turned the surface of a plain band's channel
+    # 4.9 degrees: one voxel wider takes it to 1.8. The wider voxel takes metal only where `_protect` allows; air needs no
+    # safety voxel, only the floors themselves (the band's mouth lies just there). Air nearer a visible face than its floor
+    # fails visible_unchanged and the head's core scoop was thrown away
+    carried = _carried_out(f, cav, reach)
+    air = ~f.inside & (f.d_top > wall) & (f.d_side > rail) & f.allowed
+    return cav | grow | carried | (ndimage.binary_dilation(carried) & (air | _protect(f, wall, rail)))
 
 
 def hollow_mask(f: Field, wall: float, min_depth: float, liner: float | None = None) -> np.ndarray:
@@ -601,8 +662,10 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
             holes.append(cyl.transform(_align_z(dirn, p)))
             if not spacing and len(chosen) >= per_cavity:
                 break
-        if chosen:
+        if len(chosen) >= (1 if spacing else per_cavity):      # one vent alone lets nothing wash through
             opened[sl] |= sub
+        else:
+            del holes[len(holes) - len(chosen):]
     return holes, opened
 
 
@@ -723,8 +786,16 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
         liner = RULES["liner"] if strategy == "openwork_back" else wall
         cav_mask = hollow_mask(f, wall, min_depth, liner)
         if strategy == "hollow_vented":
-            holes, cav_mask = _drill(f, cav_mask, RULES["vent_d"], None, RULES["vents_per_cavity"])
-            params.update(vent_d=RULES["vent_d"], vents=len(holes))
+            core = cav_mask
+            # the back is opened first, as the designer does (metals_casting/README.md); vents only for what that
+            # does not reach, and what neither opens stays solid
+            scoop = open_back_mask(f, wall, rail, min_depth, region=core)
+            opened = ndimage.label(scoop)[1]
+            left = core & ~scoop
+            holes, cav_mask = _drill(f, left, RULES["vent_d"], None, RULES["vents_per_cavity"]) if left.any() \
+                else ([], left)
+            cav_mask = cav_mask | scoop
+            params.update(vent_d=RULES["vent_d"] if holes else None, vents=len(holes) + opened, open_backs=opened)
         else:
             holes, cav_mask = _drill(f, cav_mask, RULES["window_d"], RULES["window_d"] + RULES["window_bridge"], 0)
             params.update(liner=liner, window_d=RULES["window_d"], windows=len(holes))

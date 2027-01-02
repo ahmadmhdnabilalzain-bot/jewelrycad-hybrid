@@ -1,0 +1,38 @@
+# The decisions a designer takes for openwork and scroll pieces, photo to castable file, in order; rows are in knowledge/decisions/.
+kind: openwork_scroll
+for: [openwork, filigree, motif.scroll, motif.acanthus]
+asked: 'openwork|filigree|pierced|scroll|acanthus'
+places:
+- {decision: 'Which technique made this openwork, and how do I tell from a photo?', stage: read the photo, axes: [photo], rows: [openwork_kind], state: closed}
+- {decision: 'How wide is a bar of a pierced field, by what it carries?', stage: frame and rails, axes: [karat, width of piece], rows: [openwork_bar_width], state: closed}
+- {decision: 'How wide are the edge rails of an openwork hoop against its whole width W, and the field between them?', stage: frame and rails, axes: [band width W], rows: [openwork_band_rails], state: closed}
+- {decision: 'How heavy is the outer frame of an openwork pendant or earring compared with the scrolls inside it?', stage: frame and rails, axes: [piece outline, karat], rows: [openwork_outer_frame], state: closed}
+- {decision: 'How deep may an opening be, and how are its inside walls finished?', stage: layout, axes: [plate], rows: [openwork_inner_walls], state: closed}
+- {decision: 'How much of an openwork area is open and how much is metal?', stage: layout, axes: [piece style], rows: [openwork_open_share], state: closed}
+- {decision: 'What pitch does a lattice or grid need for a wire width and a wanted open share?', stage: layout, axes: [wire width w, open share s], rows: [openwork_lattice_pitch], state: closed}
+- {decision: 'How large may an opening in openwork be before it snags or looks empty, and how long may a bar run free?', stage: layout, axes: [wear place, finger size], rows: [openwork_max_opening], state: weak}
+- {decision: 'How thick and how tall are the arms of a scroll?', stage: scroll forms, axes: [piece width], rows: [scroll_wire_size], state: closed}
+- {decision: 'How does a scroll taper from its root to the eye of the curl?', stage: scroll forms, axes: [root width, length], rows: [scroll_taper], state: weak}
+- {decision: 'How many turns does a curl make and what gap is between its coils?', stage: scroll forms, axes: [outer diameter of the curl], rows: [scroll_spiral], state: weak}
+- {decision: 'How big is a ball at the end of a scroll arm or a granule on openwork?', stage: scroll forms, axes: [wire diameter w], rows: [ball_ends], state: closed}
+- {decision: 'Where two scrolls touch, how much must they merge?', stage: joints, axes: [wire width], rows: [scroll_touching], state: closed}
+- {decision: 'How many bars meet at a node of a lattice, and how is the corner finished?', stage: joints, axes: [node], rows: [openwork_nodes], state: weak}
+- {decision: 'How small a gap between two cast parts stays open?', stage: joints, axes: [any], rows: [gap_that_stays_open], state: closed}
+- {decision: 'How heavy in section is an openwork plate, and how deep may it be against its bar width?', stage: depth, axes: [width of piece, karat], rows: [openwork_thickness], state: closed}
+- {decision: 'How is a two-level openwork built, with an ornament raised above a lattice?', stage: depth, axes: [piece height], rows: [openwork_layers], state: closed}
+- {decision: 'Should the walls of the openings be bevelled, and how much is the top edge rounded?', stage: depth, axes: [plate thickness t], rows: [openwork_bevel], state: weak}
+- {decision: 'What size of milgrain goes on an openwork or bezel edge?', stage: depth, axes: [edge width], rows: [openwork_milgrain], state: weak}
+- {decision: 'What wire sizes does hand filigree use for frame and filler?', stage: filigree, axes: [piece type], rows: [filigree_wire_gauges], state: closed}
+- {decision: 'How big may a filigree panel be before it needs a support, and how is it vented?', stage: filigree, axes: [panel size], rows: [filigree_support], state: closed}
+- {decision: 'How wide is the azure (light hole) behind a set stone?', stage: stones and backs, axes: [stone size], rows: [azure_behind_stone], state: closed}
+- {decision: 'Does openwork on a ring or pendant need a solid liner or back, and how is the back finished?', stage: stones and backs, axes: [plate, wear], rows: [openwork_backing], state: weak}
+- {decision: 'How is a pierced lattice laid on a dome or curved band?', stage: stones and backs, axes: [radius], rows: [openwork_on_a_curve], state: closed}
+- {decision: 'How is an openwork ring made so that it can still be resized?', stage: ring parts, axes: [finger size], rows: [openwork_sizing_segment], state: closed}
+- {decision: 'Is an openwork ring or bangle strong enough not to be squeezed out of round?', stage: ring parts, axes: [band width, wall], rows: [openwork_crush_strength], state: weak}
+- {decision: 'How much metal stays behind a low scroll relief on a band?', stage: weight and finish, axes: [band], rows: [wall_under_scroll_relief], state: closed}
+- {decision: 'How much weight does lightening openwork save and where is it taken from?', stage: weight and finish, axes: [karat, standard or light], rows: [openwork_weight_light], state: closed}
+- {decision: 'How is openwork finished and in what order, so that thin parts are not rounded away?', stage: weight and finish, axes: [surface], rows: [openwork_finish], state: weak}
+- {decision: 'By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of a scroll pattern)?', stage: layout, axes: [motif width], rows: [scroll_grammar], state: open}
+- {decision: soldering fine wire, axes: [wire size], rows: [filigree_solder_fine_wire], state: weak}
+- {decision: strand spacing in a plait, axes: [detail], rows: [strand_spacing_in_a_plait], state: weak}
+- {decision: granule diameter, axes: [detail], rows: [granule_diameter], state: weak}

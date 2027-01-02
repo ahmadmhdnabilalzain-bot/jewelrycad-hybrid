@@ -99,7 +99,7 @@ piece_types:
   ring.cocktail.dome:
     name: Dome ring
     parent: ring.cocktail
-    definition: "Head is a dome of pave or tiles over the finger."
+    definition: "Head is a dome over the finger: plain polished, or covered with pave or tiles; the photo says which."
     sources: [repo.group_figurative]
   ring.stacking:
     name: Stacking ring
@@ -176,6 +176,10 @@ piece_types:
     name: Charm bracelet
     definition: "Link chain (usually rolo/cable) carrying dangling charms."
     sources: [jewelersmutual.bracelets]
+  bracelet.anklet:
+    name: Anklet
+    definition: "Chain worn round the ankle; 9-10 in (23-25 cm) fits most adult women."
+    sources: [atolea.anklet]
   bracelet.bolo:
     name: Bolo / slider
     definition: "Adjustable by sliding a bead or clasp along the chain."
@@ -237,6 +241,13 @@ piece_types:
     definition: "An ornament fastened to clothing by a pin stem on its back that closes into a catch."
     photo_cues: ["no shank, bail or post; an ornament seen from the front"]
     sources: [repo.pieces]
+
+  # ------------------------------------------------------------- anklets
+  anklet.chain:
+    name: Anklet
+    definition: "A chain or line bracelet worn round the ankle, longer than a wrist bracelet and with a sturdy clasp."
+    photo_cues: ["a chain worn on the ankle, often with small charms"]
+    sources: [gk]
 
   # ------------------------------------------------------------- earrings
   earring.stud:
@@ -339,7 +350,7 @@ heads:
   head.cluster: {name: Cluster head, definition: "Hex (1+6) or other grouping, pitch = stone + 0.05-0.07, shared prongs.", sources: [repo.group_rosegold]}
   head.flower_cluster: {name: Flower cluster, definition: "Cluster arranged as petals around a centre.", sources: [repo.group_rosegold, repo.group_figurative]}
   head.shared_prong: {name: Shared-prong row, definition: "Row of stones with U-prong bars between neighbours.", sources: [repo.group_classic]}
-  head.bar: {name: Bar, definition: "Straight bar carrying a row of bead-set stones.", sources: [repo.group_classic]}
+  head.bar: {name: Bar, definition: "Straight bar-shaped top with one row of stones held by beads between rails. Not a bar SETTING: there each stone stands between upright metal bars, its sides open (GIA 4Cs, ring settings).", sources: [repo.group_classic]}
   head.signet_table: {name: Signet table, definition: "Flat or domed plate for engraving/relief.", sources: [repo.group_classic]}
   head.dome_plate: {name: Oval dome plate, definition: "Bombe or saddle oval plate over a flared gallery onto a tapered shank, pierced or carved with a motif, often a rosette centrepiece (cocktail / signet).", sources: [repo.takim6, repo.group_classic]}
   head.dome_pave: {name: Pave dome, definition: "Dome of pave tiles.", sources: [repo.group_figurative]}
@@ -355,6 +366,79 @@ galleries:
   gallery.peekaboo_windows: {name: Peek-a-boo / windows, definition: "Openings or accent stones in the side of the gallery or under each row stone.", sources: [repo.group_classic, gk]}
   gallery.bridge: {name: Bridge, definition: "Structure under the head toward the finger.", sources: [brilliantearth.anatomy], conflicts: "One source uses 'bridge' for the top section of the shank."}
   gallery.hidden_halo: {name: Hidden halo, definition: "See ring.halo.hidden.", sources: [liori.hidden_halo]}
+
+# kinds only the agent's workbench takes: the app does not offer them. design_spec lets a reader name them and refuses the
+# reading (design_spec.BenchKind), so the older path never builds them as something else
+bench_kinds:
+  cufflinks.swivel:
+    name: Cufflinks
+    definition: "A pair of faces, each on a post with a back that passes both buttonholes and turns across them."
+    photo_cues: ["a face with a short post and a small swivel or whale-tail bar behind it; often a pair"]
+    sources: [gentlemansgazette.cufflinks]
+  cufflinks.toggle:
+    name: Toggle (whale back) cufflinks
+    definition: "A pair; each a face on a post with a bar that turns through the buttonhole. Faces about 15-20 mm (listings run 10-25)."
+    sources: [sizecharts.cufflinks]
+  cufflinks.chain:
+    name: Chain-link cufflinks
+    definition: "A pair; two faces joined by a short chain."
+    sources: [sizecharts.cufflinks]
+  cufflinks.fixed:
+    name: Fixed-back cufflinks
+    definition: "A pair; each a face, a curved post and a fixed back."
+    sources: [sizecharts.cufflinks]
+  tie_bar.clip:
+    name: Tie bar / tie clip
+    definition: "A sprung bar holding the tie to the shirt, about three quarters of the tie's width."
+    sources: [otaa.tie_bar]
+  bracelet.armlet:
+    name: Armlet
+    definition: "A rigid band or open cuff worn above the elbow."
+    sources: [vam.armlet]
+  bracelet.hand_chain:
+    name: Hand chain (panja, kaff, hathphool)
+    definition: "A bracelet joined by chains to one or more finger rings."
+    sources: [vam.hand]
+  bracelet.belt:
+    name: Belt (hizam, kemer)
+    definition: "Linked plates or a chain worn round the waist, closed by a buckle or clasp."
+    sources: [vam.belt]
+  ring.toe:
+    name: Toe ring
+    definition: "A small ring, usually open behind, worn on a toe."
+    sources: [sizecharts.toe_ring]
+  brooch.bodice:
+    name: Bodice ornament
+    definition: "A large ornament pinned or sewn to the front of a garment."
+    sources: [vam.bodice]
+  head_ornament.tiara:
+    name: Tiara / diadem
+    definition: "A band with a raised front worn on the head; held by loops for pins or a comb."
+    sources: [vam.tiara]
+  head_ornament.crown:
+    name: Crown
+    definition: "A closed circlet worn round the head."
+    sources: [vam.tiara]
+  head_ornament.comb:
+    name: Hair comb
+    definition: "A decorated head on teeth that go into the hair."
+    sources: [vam.comb]
+  head_ornament.hairpin:
+    name: Hairpin
+    definition: "A decorated head on one stem or two tines that go into the hair."
+    sources: [vam.comb]
+  head_ornament.tikka:
+    name: Maang tikka / forehead pendant
+    definition: "A pendant on the forehead, hung by a chain that hooks into the hair at the parting."
+    sources: [vam.tikka]
+  head_ornament.passa:
+    name: Passa / jhumar
+    definition: "A fan-shaped pendant worn on one side of the head, hung from the hair."
+    sources: [nmaa.jhumar]
+  head_ornament.hilal:
+    name: Hilal (crescent head ornament)
+    definition: "A gold crescent worn at the parting, fixed to the head cover or the hair."
+    sources: [qm.hilali]
 
 chains:
   # widths are typical retail ranges; gauges per chain type were not found (gap)

@@ -173,6 +173,7 @@ with tempfile.TemporaryDirectory() as tmp:
     res4 = FR.run(FR.validate({**RAW, 'category': 'size_wrong', 'piece': 'pendant'}), d4, reports=reports)
     assert res4['caught'] == 'not_measured' and res4['candidate']['kind'] == 'none', (res4['caught'], res4['candidate'])
     assert 'did not measure the size' in FR.comment_md(res4)
+    assert res4['category_label'] == 'Wrong size', 'a pendant has no ring size'
 
     # 6c. a customer's report end to end against a stand-in for the shop: read with the secret, answered privately,
     # nothing of it in the public log, no file left behind

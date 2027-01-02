@@ -243,12 +243,16 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
     the group above kill_gb or after timeout_s. → {exit, seconds, peak_rss_gb, killed, killed_for}."""
     cap = int(mem_cap_gb * GB) if mem_cap_gb else None
 
+    held = {signal.SIGTERM, signal.SIGINT}   # held back until `stop` is in place, or a stop then orphans the child
+
     def pre():
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, held)
         os.setsid()
         if cap:
             resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
 
     t0 = time.time()
+    signal.pthread_sigmask(signal.SIG_BLOCK, held)
     with open(log, 'ab') as fh:
         proc = subprocess.Popen(cmd, env=env, stdout=fh, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=ROOT)
     peak, killed, killed_for, done = 0, None, None, threading.Event()
@@ -262,6 +266,7 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
 
     old = {sg: signal.signal(sg, stop) for sg in (signal.SIGTERM, signal.SIGINT)} \
         if threading.current_thread() is threading.main_thread() else {}
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, held)
 
     def sample():
         nonlocal peak, killed, killed_for

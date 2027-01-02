@@ -18,7 +18,8 @@ import seats as S
 ROUNDS = (1.2, 3.0, 6.5, 9.0)
 FANCY = {"oval": (8.0, 6.0), "pear": (9.0, 6.0), "marquise": (10.0, 5.0), "cushion": (6.0, 6.0),
          "princess": (5.5, 5.5), "emerald": (7.0, 5.0), "radiant": (7.0, 5.0), "asscher": (6.0, 6.0),
-         "heart": (6.0, 6.0), "lozenge": (7.6, 4.88)}
+         "heart": (6.0, 6.0), "lozenge": (7.6, 4.88), "hexagon": (7.0, 6.0), "kite": (7.0, 5.0), "trapezoid": (6.0, 4.0),
+         "halfmoon": (7.0, 3.5)}
 BURIED_MAX = 0.005
 UP = S.frame_at([0, 0, 0], [0, 0, 1], [1, 0, 0])
 
@@ -121,6 +122,26 @@ def test_pavilion_depths_match_the_exported_gems():
         if shape in export.CUTS:
             ours = S.pavilion_depth(shape, 1.0)
             assert abs(ours - export.CUTS[shape][3]) < 0.02, (shape, ours, export.CUTS[shape][3])
+
+
+def test_every_exported_cut_has_a_seat_that_takes_it():
+    """Every cut the 3DM can draw (export.CUTS) sits in seats.fancy_seat at the ordered length and width: the seat is as
+    wide as the stone at the girdle, and the gem itself (export.gem_mesh, its own outline) is clear of the metal."""
+    sizes = {**FANCY, "round": (5.0, 5.0), "wedge": (7.0, 4.5), "baguette": (5.0, 2.5), "trillion": (6.0, 6.0)}
+    assert set(sizes) == set(export.CUTS), set(export.CUTS) ^ set(sizes)
+    for shape, (L, W) in sizes.items():
+        setting = S.fancy_seat(shape, L, W, UP, depth=6.0)
+        zg = S.fancy_girdle_height(shape, W)
+        girdle = export.CUTS[shape][2] * W
+        stone = export.Stone(shape, (W,) if shape == "round" else (L, W), (0, 0, zg + girdle / 2))
+        gem = S.trimesh_to_manifold(export.gem_mesh(stone))
+        cutter = setting.cutters[0]
+        out = (gem - cutter).volume() / gem.volume()
+        assert out < BURIED_MAX, f"{shape}: {out:.1%} of the stone lies in metal"
+        x0, y0, x1, y1 = cutter.slice(zg + girdle / 2).bounds()
+        box = gem.bounding_box()
+        for name, seat, want in (("length", x1 - x0, box[3] - box[0]), ("width", y1 - y0, box[4] - box[1])):
+            assert abs(seat - want) < 0.02, f"{shape}: the seat's {name} is {seat:.3f}, the stone's {want:.3f}"
 
 
 if __name__ == "__main__":

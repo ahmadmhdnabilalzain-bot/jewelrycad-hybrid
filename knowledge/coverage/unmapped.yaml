@@ -1,0 +1,3 @@
+# Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
+# map names it; tools/test_knowledge_maps.py holds every row to one of the two.
+unmapped: {}

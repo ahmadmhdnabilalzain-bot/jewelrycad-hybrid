@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { formatGrams } from "@/lib/copy";
+import { formatGrams, WEIGHT_INFO } from "@/lib/copy";
 import { sizeLabel } from "@/lib/sizes";
 import type { PublicJob } from "@/lib/types";
 import { fileUrl, previewUrl } from "../client";
@@ -18,6 +18,13 @@ export function Review({ job, onJob }: StepProps) {
       <p className="lead">These pictures are made from the exact 3D model the factory will cast. Look at every angle.</p>
       <ChangeOutcomes job={job} />
       <Gallery job={job} />
+      {job.build?.comparison && (
+        <figure style={{ margin: "16px 0 0" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fileUrl(job, job.build.comparison)} alt="Your photo beside your design" style={{ width: "100%" }} />
+          <figcaption className="hint">Your photo beside your design</figcaption>
+        </figure>
+      )}
       <Facts job={job} />
       {changing ? (
         <ChangeForm job={job} onJob={onJob} onCancel={() => setChanging(false)} />
@@ -83,11 +90,15 @@ function Gallery({ job }: { job: PublicJob }) {
 /** The things a customer must have right before paying. */
 function Facts({ job }: { job: PublicJob }) {
   const karat = job.choices?.karat ?? "18k";
-  const g = (job.build?.weights ?? job.analysis?.weights)?.[karat]?.[job.choices?.weight_version ?? "recommended"];
+  const weights = (job.build?.weights ?? job.analysis?.weights)?.[karat];
+  const g = weights?.[job.choices?.weight_version ?? "recommended"];
+  const offered = job.build?.weights_offered;
+  const grams = (w: NonNullable<typeof g>) => formatGrams(w).replace("≈ ", "");
   return (
     <ul className="pros checked" data-testid="facts">
       {job.size.kind !== "none" && <li className="pro">{sizeLabel(job.size)}</li>}
-      {g && <li className="pro">About {formatGrams(g).replace("≈ ", "")} of {karat} gold</li>}
+      {!offered && g && <li className="pro">About {grams(g)} of {karat} gold</li>}
+      {offered?.map((v) => weights?.[v] && <li key={v} className="pro">{WEIGHT_INFO[v].title}: {grams(weights[v])} of {karat} gold</li>)}
       {job.build?.checks?.castable && <li className="pro">This exact model passed our casting checks</li>}
     </ul>
   );

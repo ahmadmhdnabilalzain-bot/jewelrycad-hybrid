@@ -137,13 +137,14 @@ def merge_file(path: Path, pool_path: Path) -> int:
 
 
 def pages_for(element: str) -> list[str]:
-    """The skill pages that name the element's id, or else those that use every word of it, most used first."""
+    """The skill pages that name the element's id, or else those with every word of it in one paragraph or list item, most used
+    first: two words far apart on a long page say nothing of the element."""
     pages = {p: p.read_text(encoding='utf-8') for p in sorted(SKILLS.glob('*.md'))}
     named = [p for p, text in pages.items() if re.search(rf'{re.escape(element)}\b', text)]
     if not named:
         asked = set(words(element.replace('.', ' ')))
         said = {p: words(text) for p, text in pages.items()}
-        using = [p for p in pages if asked <= set(said[p])]
+        using = [p for p, text in pages.items() if any(asked <= set(words(para)) for para in re.split(r'\n\s*\n|\n(?=\s*[-*] )', text))]
         named = sorted(using, key=lambda p: -sum(said[p].count(w) for w in asked))[:PAGES_SHOWN]
     return [p.relative_to(ROOT).as_posix() for p in named]
 

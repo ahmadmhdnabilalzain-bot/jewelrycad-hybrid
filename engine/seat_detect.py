@@ -689,11 +689,8 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
 
 def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
     """Samples on a ring's finger side (no pavé inside a shank), or None when the piece has no bore."""
-    try:
-        import judge
-        bore = judge.find_bore(F.P[:: max(1, len(F.P) // 80000)])
-    except Exception:
-        bore = None
+    import judge
+    bore = judge.find_bore(F.P[:: max(1, len(F.P) // 80000)])
     if not bore:
         return None
     z = np.asarray(bore["axis"], float)

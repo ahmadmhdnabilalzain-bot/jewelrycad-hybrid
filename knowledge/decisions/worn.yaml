@@ -1,0 +1,824 @@
+# Pieces that are worn and linked: tie bar, bracelet, necklace, anklet, cufflinks, brooch, bangle, earring. The row's
+# format is in settings.yaml. A number in a C row is a range to check, never a figure to build from blind.
+decisions:
+
+  tie_bar_first:
+    question: What is settled first for a tie bar or tie clip ordered from a photo?
+    when: what to settle first when a customer sends a photo of a tie bar, tie clip or tie slide
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "In this order: the width of the tie it is worn on (it sets the length); which back (sprung clip, slide-on, or tie tack); how thick the tie and shirt placket are; metal and colour; what goes on the face (plain, engraved, stones). A photo shows the face only, so ask to see or be told the back"
+    grade: C
+    basis: our order of asking, from findings and design_craft; ask the customer
+    agrees: []
+    supersedes: []
+
+  tie_bar_size:
+    question: How long and how wide is a tie bar or tie clip, and how far does it stand off the tie?
+    when: sizing a tie bar, the face width seen from the front, a slim tie or a classic tie
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Never wider than the tie, about three quarters of it; trade guides give 35 to 55 mm long. Museum pieces are 50 to 62 mm long and 10 to 13 mm wide, and 15 to 19 mm high with the clip on. Slim tie: the short end of the range. Measure the customer's tie"
+    grade: A
+    basis: V&A O1822716, O1822717 and O1837237, records with sizes opened; the trade range is shop guides read as excerpts; no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_bar_back:
+    question: Which back holds a tie bar, a pinch clip with teeth, a slide or a tie tack?
+    when: choosing the mechanism, alligator clip, slide-on or pin, or whether the back has teeth
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Pinch (alligator) clip: a hinged, sprung rear jaw, usually toothed, for thicker ties. Slide: no hinge, the bent back arm is the spring, for thin ties, kinder to silk. Tie tack: a short pin through the tie into a clutch, set above the centre of gravity. The mechanism is bought or wrought, never cast; ask the maker for its drawing"
+    short: "Pinch clip: hinged sprung toothed jaw, thick ties. Slide: no hinge, bent arm springs, thin ties. Tie tack: pin and clutch above centre of gravity. Mechanism bought or wrought, never cast; ask maker's drawing."
+    grade: C
+    basis: menswear and findings shop pages read as search excerpts; a slide without a spring part is described on Orchid; ask the maker
+    agrees: []
+    supersedes: []
+
+  tie_clip_spring:
+    question: How is a bought sprung clip joined to a cast tie bar without killing the spring?
+    when: an alligator clip or spring mechanism is soldered to the back of a tie clip, or its metal and temper are asked
+    for: [tie_bar.clip]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Buy the clip with its spring: bench jewellers report nobody makes the spring. Build the back of the bar for the clip, with flat pads under it. Solder with the spring taken out, or fit the clip last with no heat on it: a heated steel spring loses its temper. Never pickle a steel spring"
+    short: "Buy clip with spring: reportedly nobody makes it. Model flat pads. Solder with spring out, or fit clip last with no heat (heated steel loses temper). Never pickle a steel spring."
+    grade: B
+    basis: Orchid threads by named bench jewellers, opened (David L Huffman on tie clip springs; Peter Rowe on heat and pickle and steel springs; spring-out soldering on clip-ons); no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_slide_strip:
+    question: How is a tie slide made as one bent strip that grips by itself?
+    when: a slide-on tie bar without a hinged jaw, and what alloy temper keeps it springy
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "A hard rolled strip, not a casting: one bench jeweller takes a strip 110 mm long and about 7 mm wide, waves the first 30 percent of it for grip, bends it at 40 percent with the arms pre-tensioned against each other, and leaves a 55 mm front"
+    grade: B
+    basis: Martin Niemeijer on Orchid (moneyclips-tiepins), opened; one maker's recipe, try it on the tie; no code holds it
+    agrees: []
+    supersedes: []
+
+  tie_bar_weight:
+    question: How heavy is a tie bar in gold or silver?
+    when: the weight or metal price of a tie bar or tie clip is asked, or whether to hollow the underside
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Calculation, volume x density: a solid face bar 50 x 8 x 1.2 mm (480 mm3) is 5.0 to 7.4 g (silver 925 5.0, 14k yellow 6.3, 18k yellow 7.4) before the bought clip. Those sizes are an example, not a rule: measure the model. Hollowing a face this thin saves little and lets it bend"
+    grade: C
+    basis: calculation with the densities in engine/export.py; the hollowing remark is judgement; measure
+    agrees: []
+    supersedes: []
+
+  tie_bar_worn:
+    question: Where on the shirt does a tie bar sit and what does it clip to?
+    when: placing a tie bar on a figure or in a render, or telling the customer how it is worn
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Level, between the third and fourth shirt button from the collar, gripping both blades of the tie and the shirt placket. Never wider than the tie: past its edge it grips nothing on that side and reads as a mistake"
+    grade: C
+    basis: menswear guides read as search excerpts; ask the wearer
+    agrees: []
+    supersedes: []
+
+  tie_bar_refuse:
+    question: What is refused on a tie bar?
+    when: a tie clip order asks for a cast spring, a sharp edge or an oversize face
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Refuse: a cast spring or cast sprung jaw; a sharp back edge or rough teeth that cut silk; a bar wider than the tie; raised claws or points on the back; a long thin face that bends in the hand. Say which of these the photo needs changed before building"
+    grade: C
+    basis: findings page and bench judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  sprue_long_thin_piece:
+    question: Where is a long thin piece sprued so that it fills and stays flat?
+    when: a tie bar, bar pendant or hair pin is to be poured and must not warp or bend
+    for: [tie_bar]
+    page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
+    answer: "Round sprue at the thickest section, filleted where it joins, its area 70 to 150 percent of the section it feeds; on long skinny pieces casters add extra sprue wax toward the ends. Check the casting on a flat plate before finishing; ask the caster to choose the tree"
+    grade: C
+    basis: Ganoksin article on sprue system design, opened; the extra wax at the ends is one forum post; ask the caster
+    agrees: []
+    supersedes: []
+
+  bracelet_first:
+    question: "What is settled first for a bracelet ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a bracelet"
+    for: [bracelet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "In this order: the wrist measure and how close it is to sit; the form (chain, line, linked units, cuff, hinged or slip-on bangle); how it opens and what holds it if the clasp fails; solid or hollow and the weight the customer pays for; the back, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the findings and hang pages; ask the customer"
+    agrees: []
+    supersedes: []
+
+  clasp_choice:
+    question: "Which clasp suits which chain, bracelet, necklace or anklet?"
+    when: "choosing a toggle, hook, spring ring, lobster, box or screw clasp for a heavy curb chain, a tennis bracelet, pearls, an anklet or an older hand; the safest one so it does not open"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "By load and hand. A box clasp with safety for line bracelets and valuable pieces. A toggle holds only if the ring barely passes the bar and its jump ring, and on a loose piece it can slip out. A hook holds only under tension: on a loose bracelet or anklet it must snap tight, and is never made of thin annealed wire. The wearer must be able to work it; design it as part of the piece"
+    short: "Box clasp + safety: line bracelets, valuables. Toggle holds only if ring barely passes bar; loose pieces slip. Hook holds only in tension: snap tight on loose bracelet/anklet, never thin annealed wire. Wearer must manage it."
+    grade: A
+    basis: "Brepohl on chain and bracelet catches, printed on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  box_clasp_sheet:
+    question: "How big is a box clasp, its tongue and its sheet?"
+    when: "making a box clasp with a sprung tongue"
+    for: [bracelet, necklace]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Textbook small clasp: the sprung tongue about 10 mm long and 6 mm wide from sheet 0.4 mm (the source says 24 gauge, which is 0.5: draw by mm), the box from sheet about 0.5 mm. A bench jeweller's larger example: housing 10 x 15 mm from 0.7 mm sheet; on a heavy curb bracelet it is built into a link and a half"
+    short: "Small clasp: tongue 10 x 6 mm from 0.4 mm sheet (source says 24 gauge, which is 0.5: draw by mm), box sheet 0.5. Bench example: housing 10 x 15 from 0.7 sheet; on heavy curb, a link and a half."
+    grade: A
+    basis: "Brepohl (chain and bracelet catches) and Alan Revere (box clasp fabrication), both on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  chain_strength:
+    question: "How thick must a chain be not to break, and how weak is a hollow chain?"
+    when: "a chain or thin link bracelet, necklace or anklet; a heavy pendant; thick gold chain hollow or solid; a very thin delicate piece is asked for; the strongest type, strong enough not to snap"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
+    answer: "Measured: solid rope chain 1.8 mm across breaks near 6.8 kg, 3.4 mm over 27 kg, so twice the thickness is about four times the strength. Same size, hollow breaks near 2.3 kg against 13.6 to 15.9 solid; halving the weight loses more than half the strength. Under about 3 kg the chain is weak: say so, or refuse it for a heavy pendant"
+    short: "Solid rope 1.8 breaks near 6.8 kg, 3.4 over 27. Hollow 2.3 kg against 13.6-15.9 solid; half weight loses over half strength. Under about 3 kg is weak: say so or refuse heavy pendant."
+    grade: A
+    basis: "M Raykhtsum, chain strength and quality evaluation (Santa Fe Symposium), on Ganoksin, opened; the 3 kg line is our reading of it; no code holds it"
+    agrees: []
+    supersedes: []
+
+  clasp_solder_heat:
+    question: "May a lobster, spring ring or box clasp be soldered to the chain and pickled?"
+    when: "attaching or soldering a clasp or jump ring at the bench, finishing after solder"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Keep the heat off a lobster or spring ring: their steel springs soften, and they never go in the pickle. Box clasps and sister hooks may be pickled. The small attaching ring should give way before the chain does"
+    grade: B
+    basis: "Peter Rowe on Orchid (soldering clasps), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cuff_fit:
+    question: "How big is the opening of a cuff bracelet and how is it put on?"
+    when: "an open rigid cuff, the gap it needs to slide on"
+    for: [bracelet.cuff]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Oval like the arm, the gap just wide enough to pass its thin inner side. Put on with the hand relaxed: one end between the two bones at the hand, then roll it on. It must not be squeezed shut and pulled open each time: the metal work hardens and breaks"
+    short: "Oval like the arm, gap just passing the thin inner side; put on with relaxed hand between the two wrist bones, then roll. Must not be squeezed and opened each time: work hardens and breaks."
+    grade: B
+    basis: "Sam Patania on Orchid (fitting metal cuff bracelets), opened; the gap in mm is measured on the wearer; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bracelet_weight_measured:
+    question: "How heavy is a gold bracelet, and how wide?"
+    when: "the grams or width of a gold or gem bracelet, a heavy man bracelet"
+    for: [bracelet]
+    page: 'agent/skills/weight.md'
+    answer: "Museum pieces: gold bracelets 12.8 g and 25.1 g (65 mm across); gem and gold line and link bracelets 182 to 216 mm long, 12 to 25 wide, 4 to 8 thick. No source for a limit of comfort: give the model's volume times the alloy's density and let the customer choose"
+    short: "Museum: gold 12.8 g and 25.1 g (65 across); gem/gold line and link 182-216 long, 12-25 wide, 4-8 thick. No sourced comfort limit: give volume x density, customer chooses."
+    grade: A
+    basis: "V&A records with sizes opened (O1310018, O1310022, O141719, O147212, O153419, O1295157); no code holds it"
+    agrees: []
+    supersedes: []
+
+  charm_and_dangle_rings:
+    question: "How are charms, bells and dangles attached so they do not come off?"
+    when: "a charm bracelet or anklet with hanging charms or bells; dangles that snag, and how to attach them"
+    for: [bracelet.charm, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Every dangle on its own ring, soldered or laser closed; spread them so they do not wrap one another, and keep nothing sharp that catches cloth. A soldered ring holds until it is nearly worn through; an unsoldered one must be hard wire and thick"
+    grade: C
+    basis: "jump ring advice on Orchid and a charm maker page read as excerpts; ask the maker"
+    agrees: []
+    supersedes: []
+
+  chain_polish_safe:
+    question: "How is a chain or linked bracelet polished without the wheel catching it?"
+    when: "polishing a chain, necklace or bracelet after assembly"
+    for: [bracelet, necklace, anklet]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "Tumble it with steel shot. If it must go to the wheel: open the clasp, never polish a closed loop, back the chain on a strip of leather or a board with the loose end gathered and held, and move along in short sections. If the wheel takes it, let go"
+    grade: C
+    basis: "Orchid threads on polishing chain, opened (Mark Shneyer, Lee Epperson); shop practice, no standard read"
+    agrees: []
+    supersedes: []
+
+  necklace_first:
+    question: "What is settled first for a necklace ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a necklace or collar"
+    for: [necklace]
+    page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
+    answer: "In this order: where on the body the front must fall; the form (bought chain with a pendant, linked units, rows, rigid collar); the weight and whether it may flip or ride round; the clasp and its safety; the back and sides, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the hang and findings pages; ask the customer"
+    agrees: []
+    supersedes: []
+
+  necklace_length_names:
+    question: "What are choker, princess, matinee and opera, and where does each fall?"
+    when: "naming the standard size of a strand, at the throat, collarbone or bust; the default for a man or a woman"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "Choker 356 to 406 mm (14 to 16 in), close to the throat; princess 457 (18 in), over the collarbone; matinee 508 to 610 (20 to 24 in), at or above the bust; opera 711 to 813 (28 to 32 in), some makers to 889. The neck and build move where it falls: measure. None given: woman 457, man 508 to 559 (retail habit), ask"
+    short: "Choker 356-406 (14-16 in); princess 457 (18); matinee 508-610 (20-24); opera 711-813 (28-32), some 889. Build varies: measure. None given: woman 457, man 508-559, ask."
+    grade: B
+    basis: "Rio Grande pearl knotting sheet, Blue Nile and Stuller length guides (sizing_findings/other_sizes.csv); 457.2 is the engine default"
+    agrees: [{at: 'cad.necklaces:DEFAULT_LENGTH', value: 457.2}]
+    supersedes: []
+
+  pearl_knotting:
+    question: "Why and when are pearls knotted, and how is a pearl necklace cared for?"
+    when: "a strung pearl or bead necklace"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "Knot between the pearls: they do not rub one another and a broken string does not lose them all. Restring when the strand has stretched or worn. Keep chemicals and acids off pearls"
+    grade: A
+    basis: "GIA newsletter (June 2014), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  rigid_collar_stays:
+    question: "How is a rigid collar or neck ring made to sit without spinning?"
+    when: "a torque, neck ring or stiff collar that turns on the neck"
+    for: [necklace]
+    page: 'agent/skills/findings.md#Collar (rigid necklace, torque, neck ring)'
+    answer: "Fit it to the wearer. Forge flats or an oval to the body: where it rests on the collarbones (about 4 and 8 o'clock) and at the back of the neck; a plain round ring of round wire rotates"
+    grade: B
+    basis: "bench jewellers on Orchid (forged neck rings), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  clasp_stays_back:
+    question: "Why does the clasp slide to the front of a necklace?"
+    when: "the clasp walks round to the front when worn; how to stop it sliding forward"
+    for: [necklace]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "A heavy clasp on a light chain walks to the front. Fit a smaller clasp or make the back run heavier; keep the centre of the front heavier than the back"
+    grade: C
+    basis: "our hang page (judgement); ask the wearer"
+    agrees: []
+    supersedes: []
+
+  anklet_first:
+    question: "What is settled first for an anklet ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of an anklet or payal"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "In this order: the ankle measure and how loose; chain or rigid; how it goes on (clasp, hinge or open); whether it has bells or drops, which catch on cloth and shoes; the weight; and whether it is worn in water or by a child"
+    grade: C
+    basis: "our order of asking, from the other pieces page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  anklet_measured_forms:
+    question: "What sizes and weights have rigid and traditional anklets?"
+    when: "a rigid or hinged anklet, a heavy traditional silver anklet, hollow tube or solid, a payal with bells"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "Museum pieces: rigid silver anklets mostly 85 to 125 mm across, child or slim 63; a hinged band 63 across and 33 high. Hollow silver ones run 111 to 453 g each, a solid brass one 1.25 kg. A chain with bells 280 long and 31 wide"
+    grade: A
+    basis: "V&A records opened (O79370, O67352, O119327, O119328, O119488, O119326, O142405, O144718, O117885); no code holds it"
+    agrees: []
+    supersedes: []
+
+  anklet_build:
+    question: "How is a payal or chain anklet built, and what must it not do?"
+    when: "a payal with links, bells and hook; where the motif sits; what is refused on an anklet"
+    for: [anklet]
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: "A linked chain closed by a hook or clasp, the bells hung on it afterwards, each on its own soldered ring; keep it low and rounded, because it meets shoes and hems. Refuse: an open hook on a loose chain, drops that reach the floor or the heel, sharp edges against the skin, small loose bells on a child's piece"
+    grade: C
+    basis: "construction from reference pages read as excerpts; the refusals are judgement; ask the wearer"
+    agrees: []
+    supersedes: []
+
+  nickel_against_skin:
+    question: Which alloy is safe against sensitive skin or in water?
+    when: sensitive ears, nickel allergy, a piece that irritates the skin or is worn all the time
+    for:
+    - earring
+    - anklet
+    - bracelet
+    page: agent/skills/findings.md#Ear wires, lever back, omega back, studs
+    answer: 'UK and EU law: nickel release under 0.2 µg/cm2/week for posts in pierced parts, under 0.5 for parts in
+      long skin contact (tested by EN 1811). Choose palladium white, yellow or rose gold, or platinum, and ask the
+      alloy supplier for the release figure'
+    grade: B
+    basis: https://www.legislation.gov.uk/eur/2006/1907/annex/XVII and https://eur-lex.europa.eu/eli/reg/2006/1907/2025-09-01/eng
+      opened (entry 27); no code holds it
+    agrees: []
+    supersedes: []
+    short: 'UK/EU: nickel release under 0.2 µg/cm2/week for pierced posts, under 0.5 for skin contact (EN 1811). Use
+      palladium white, yellow, rose gold or platinum; ask the supplier for the release figure.'
+
+  cufflink_first:
+    question: "What is settled first for cufflinks ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of cufflinks"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "In this order: how thick the shirt cuff is; which back goes through it (swivel bar, whale tail, chain with a second face, or fixed); face size and weight; whether the two faces mirror or read the same; solid or hollow back. A front photo does not show the back: ask"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_back_choice:
+    question: "Which cufflink back: whale tail, bullet (torpedo) swivel, chain link or fixed?"
+    when: "choosing the back, or how the toggle swivel is made"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Swivel (bullet) or whale tail passes the buttonholes one handed: a bought finding, riveted on, so cast only its two ears. Chain link shows two faces and takes two hands. A fixed back is the most secure and the hardest to put in. A wrought swivel needs stiff uprights that keep their snap"
+    grade: C
+    basis: "the findings page and Charles Lewton-Brain on cufflink hinge pins (Ganoksin, opened); ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_face_mirror:
+    question: "Which way round does a crest or letter read on a pair of cufflinks?"
+    when: "a directional design, initials or an animal on the left and right cufflink"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Make two: a picture with a direction is mirrored so the pair face each other; letters and crests are never mirrored, both read upright as seen by others with the hands down by the body. Show the customer both before casting"
+    grade: C
+    basis: "our judgement on top of the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  cufflink_enamel_cells:
+    question: "How deep are champleve enamel cells or engraving on a cufflink face?"
+    when: "enamel or deep engraving on a flat face such as a cufflink"
+    for: [cufflinks, brooch]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Champleve cells 0.5 to 0.7 mm: the shallow end for one colour, the deep end when colours are layered; the metal left under them keeps at least the wall floor. Cut engraving stays at most 0.5. Enamel goes on before any spring or soft solder; measure the metal left and ask the enameller"
+    grade: C
+    basis: "an Orchid thread on champleve cell depth, opened, and CD-040; ask the caster and the enameller"
+    agrees: []
+    supersedes: []
+
+  cufflink_refuse:
+    question: "What is refused on a pair of cufflinks?"
+    when: "a cufflink order asks for something that will not work in a shirt cuff"
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Refuse: a fixed bar too wide to pass the buttonhole; a thin post that bends; a cast spring or cast swivel joint; faces or claws that snag the sleeve; a face so heavy it drags the cuff over; a pair where one was not mirrored"
+    grade: C
+    basis: "findings page and bench judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  brooch_first:
+    question: "What is settled first for a brooch ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a brooch"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "In this order: the cloth it is worn on (it sets the weight and the pin); which way is up; size; how far it may stand off the cloth; which catch and whether it also hangs as a pendant; the back, which a photo never shows"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  brooch_pin_fit:
+    question: "How is the pin stem of a brooch made, tensioned and fitted?"
+    when: "the stem wire, whether cast or hard drawn, its length past the catch, soldering the joint; how the pin joint is soldered or attached after casting"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Never cast. Hard drawn wire (nickel white gold or nickel silver), with a small long taper; as long a stem as the back allows; it rests a little above the catch so it presses up into it (angle the joint or add a stop). Solder joint and catch first, rivet the stem in last and cut it flush with the catch"
+    grade: B
+    basis: "Charles Lewton-Brain, pinback placement hints, on Ganoksin, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brooch_weight_measured:
+    question: "How heavy is a brooch?"
+    when: "the grams of a brooch, or whether it will drag a thin fabric"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Museum pieces: about 48 mm across 20 g, 47 mm 40 g, 76 mm about 100 g, a bar of 83 x 22 mm 50 g. No sourced limit for silk: ask the cloth, give the model volume times density, hollow the back and widen the pin base on thin cloth"
+    short: "Museum: 48 across 20 g, 47 40 g, 76 about 100 g, bar 83 x 22 50 g. No sourced silk limit: ask cloth, volume x density, hollow back, widen pin base on thin cloth."
+    grade: A
+    basis: "V&A records opened (O112577, O112686, O111113, O1803249); the advice after the colon is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brooch_as_pendant:
+    question: "How can a brooch also be worn as a pendant?"
+    when: "a brooch and pendant in one"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "A short tube that slides over the pin stem, with a loop soldered at its middle: on for a chain, off for a brooch. Cut it a little shorter than joint to catch, bore close to the stem. Or buy the converter bail. Check it hangs upright from that height"
+    grade: C
+    basis: "a bench answer on Orchid, opened; ask the maker"
+    agrees: []
+    supersedes: []
+
+  brooch_refuse:
+    question: "What is refused on a brooch?"
+    when: "a brooch order with a weak or unsafe back"
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Refuse: a cast pin stem; joint and catch below the middle; a catch that opens upward; a stem past the outline of the piece; no safety catch on a valuable piece; one short pin on a wide heavy brooch; thin petals that snag or bend"
+    grade: C
+    basis: "findings page and bench judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  bangle_first:
+    question: "What is settled first for a bangle ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of a bangle or kada"
+    for: [bracelet.bangle]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "In this order: closed, hinged, open cuff or expanding; the hand or arm measured (which of the two depends on the form); width and section; solid or hollow, and the grams the customer pays for; where the hinge and catch go; the inside of the band, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the wearing page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  bangle_hollow_build:
+    question: "How is a hollow hinged bangle built and cleaned out, and how thin is its wall?"
+    when: "a hollow bangle or kada, its wall, vent and catch; how thin the wall may be"
+    for: [bracelet.bangle]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Shape the whole band first, then cut in the hinge and the box tongue, and cut a vent so nothing is sealed. A bought or stamped hollow one has metal near 0.5 mm: it dents easily and takes only low temperature solder, so say so or make it heavier"
+    short: "Shape whole band, then cut hinge, box tongue and a vent (nothing sealed). Bought or stamped hollow: metal near 0.5, dents, low temperature solder only; say so or make heavier."
+    grade: B
+    basis: "Charles Lewton-Brain (hollow core bracelet) and Jo Haemer (sizing a hinged hollow bangle) on Orchid, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bangle_weight_calc:
+    question: "How much does a solid gold bangle weigh?"
+    when: "the grams of a 22k or 18k bangle before quoting"
+    for: [bracelet.bangle]
+    page: 'agent/skills/weight.md'
+    answer: "Calculation: volume x density. A solid round wire bangle 65 mm inside and 4 mm thick is about 2.7 cm3: from 42 to 48.5 g (18k yellow 15.5, 22k 17.8 g/cm3). Those sizes are an example: measure the model; quote by the file volume"
+    grade: C
+    basis: "calculation, ring of round section, densities from engine/export.py; measure"
+    agrees: []
+    supersedes: []
+
+  earring_first:
+    question: "What is settled first for earrings ordered from a photo?"
+    when: "what to settle first when a customer sends a photo of earrings"
+    for: [earring]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "In this order: pierced or clip; the fitting (post, hook, lever or omega back, hoop); size and drop on this face and neck; the grams each; whether parts swing; one or a mirrored pair; the back, which a photo does not show"
+    grade: C
+    basis: "our order of asking, from the findings page; ask the customer"
+    agrees: []
+    supersedes: []
+
+  stud_sits_upright:
+    question: "Which back does a heavy stud need so it does not droop, and where does the post go?"
+    when: "a large or heavy stud tips forward or sags on the lobe"
+    for: [earring.stud]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Put the post above the centre of weight, so the earring hangs against the lobe instead of tipping out. A wide or heavy one takes an omega back (post plus sprung clip), or a wide disc behind; hollow the back before adding a bigger clutch"
+    grade: C
+    basis: "findings page and plain statics; measure on the model"
+    agrees: []
+    supersedes: []
+
+  earring_drops_free:
+    question: "How do drops swing freely, face forward and not tangle?"
+    when: "chandelier, jhumka or dangle earrings that swing"
+    for: [earring.drop, earring.chandelier]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Each drop on its own ring or eye with room all round, shorter outer drops not touching the neighbour when it swings. Turn each joint a quarter turn so the face looks forward; hang a wide part from two points; keep the weight low and central"
+    grade: C
+    basis: "the wearing page (museum pieces where each drop hangs apart) and pendants page; measure on the model"
+    agrees: []
+    supersedes: []
+
+  earring_refuse:
+    question: "What is refused on an earring?"
+    when: "an earring order too heavy or unsafe to wear"
+    for: [earring]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Refuse: a heavy drop on a plain hook; a post that is cast thin and soft; a weight the lobe cannot carry all day; parts on a child's piece that come off; nickel in a new piercing; a hoop wall too thin to survive closing"
+    grade: C
+    basis: "findings and wearing pages; ask the customer"
+    agrees: []
+    supersedes: []
+
+  brooch_joint_plate:
+    question: How thick is the plate or pad under a brooch joint and catch so soldering does not warp it?
+    when: soldering the pin findings to a thin or openwork brooch back
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: "Cast a pad 0.8 to 1.0 thick, about 3 x 4 mm, at each end, never on a single thin wire; thinner than 0.8 distorts; solder with the pin off; ask the caster. Join the pad by a rib to the frame and heat the body, not the finding; measure it on the model"
+    grade: C
+    basis: our judgement; Ganoksin thread on soldering pin backs (opened) gives heating order but no thickness; ask the caster
+    agrees: []
+    supersedes: []
+
+  brooch_pin_point:
+    question: How long is the pin against the brooch, and how sharp is its point?
+    when: choosing pin length and tip for a brooch
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: Make the pin stem as long as the back allows; on a very long span use about 1.0 mm (18 gauge), since 0.8 flexes and can pull out of the catch. The point is a long smooth taper, stoned and polished, ending 1 to 2 mm past the catch at most; measure it on the model
+    short: "Longest stem possible; very long span about 1.0 (18 gauge), since 0.8 flexes out of catch. Long smooth taper point, stoned, polished, 1-2 past catch at most; measure."
+    grade: C
+    basis: 'Orchid thread 9239, placing pin stems (forum, opened): longest stem, 18 gauge for long spans; Lewton-Brain pinback hints (opened): long taper; the 1 to 2 mm is our judgement'
+    agrees: []
+    supersedes: []
+
+  brooch_weight_on_fabric:
+    question: How heavy may a brooch be before it drags fine fabric?
+    when: a large brooch for silk, chiffon or a lapel
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: 'No published limit. Our rule: under 10 to 15 g for silk and chiffon, up to 25 to 30 g on a wool lapel with a wide pin base; over that use a double pin, a pad behind the cloth or a safety chain; say the grams. Museum pieces run 20 to 100 g; measure and ask the wearer'
+    short: "No published limit. Ours: under 10-15 g silk/chiffon, to 25-30 g wool lapel with wide pin base; over: double pin, pad or safety chain; say grams. Museum 20-100 g; measure, ask."
+    grade: C
+    basis: our judgement over museum weights (brooch_weight_measured); no source gives a limit; ask the wearer
+    agrees: []
+    supersedes: []
+
+  brooch_split_into_parts:
+    question: How is a large layered brooch split into castable parts and put together?
+    when: a brooch with several layers, raised flowers over a ground, mixed colours
+    for: [brooch]
+    page: agent/skills/assembly.md#What is cast apart
+    answer: Cast the ground with pin pads, and each raised layer apart, with a peg and seat that go together one way; separate where polishing needs reach or a metal colour changes; solder or laser before stones. Layers either overlap 0.15 to 0.2 or stand 0.3 to 0.8 apart, never in between; ask the caster
+    short: "Cast ground with pin pads; raised layers apart with keyed peg and seat; split for polish reach or colour change; solder before stones. Layers overlap 0.15-0.2 or stand 0.3-0.8 apart, never between."
+    grade: C
+    basis: assembly.md and gap_that_stays_open; our judgement on layering; ask the caster
+    agrees: []
+    supersedes: []
+
+  brooch_back_finish:
+    question: How is the back of a brooch finished?
+    when: the back of a brooch, pierced or hollow, what a fine piece is expected to show
+    for: [brooch]
+    page: agent/skills/back.md
+    answer: Smooth and polished (or one deliberate matte), every edge rounded so it does not catch cloth, hollow under thick forms with the walls 0.8 to 1.0 or more, pin pads flat and level; a pierced back repeats the front openings. Say the back was chosen, not seen; ask the customer; measure it on the model
+    grade: C
+    basis: back.md matching finish (our judgement); ask the customer
+    agrees: []
+    supersedes: []
+
+  brooch_catch_choice:
+    question: Which catch does a heavy or valuable brooch take, and can it open on its own?
+    when: 'choosing the catch: rotating safety, roll over, trombone or plain C hook'
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: Rotating (locking) safety catch for anything over 10 g or with stones; a trombone catch for a long pin; a plain open C only on light pieces. Catch opening downward, so gravity holds the stem in; add a safety chain on a valuable one; ask the customer
+    grade: C
+    basis: findings.md and bench habit, our judgement; ask the maker
+    agrees: []
+    supersedes: []
+
+  brooch_free_standing_parts:
+    question: How are wings, petals or antennae that stand free on a brooch kept from snapping?
+    when: thin free parts, a bird wing or insect leg standing off the piece
+    for: [brooch]
+    page: agent/skills/wearing.md
+    answer: Root thicker than the tip and joined at two places where it can; free tips 0.8 to 1.0 thick at least and no longer than 4 times their root width; put them inside the outline, not proud of cloth. A tremblant needs a sprung wire, not a cast stalk; ask the caster
+    grade: C
+    basis: foliage.md (join, two places) and our judgement for the ratio; measure
+    agrees: []
+    supersedes: []
+
+  brooch_worn_on_hat_or_scarf:
+    question: How is a brooch worn on a hat or scarf without tearing it or falling off?
+    when: a brooch for a scarf, hat or knit
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: Longer stem through several folds or a double pin; thinner stem 0.8 to 1.0 for silk; a catch that locks; light piece; on a knit pass through two or three loops. Ask what cloth first and measure the stem length on the model
+    grade: C
+    basis: our judgement; ask the wearer
+    agrees: []
+    supersedes: []
+
+  brooch_safety_chain:
+    question: What hole or loop lets a brooch carry a safety chain?
+    when: a valuable brooch with a safety chain and small pin
+    for: [brooch]
+    page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
+    answer: A closed cast loop on the back near the catch end, wire 1.0 to 1.2 with inside 1.5 to 2.0, a jump ring soldered; the chain 4 to 8 cm to a small safety pin; ask the customer; measure it on the model
+    grade: C
+    basis: our judgement; ask the maker
+    agrees: []
+    supersedes: []
+
+  hinged_bangle_keeps_shape:
+    question: How is a hinged or cast bangle kept from losing its round shape in wear?
+    when: a hollow or solid hinged bangle that springs out of round
+    for: [bracelet.bangle]
+    page: agent/skills/clasps.md
+    answer: 'Wall 0.8 to 1.0 or more on a hollow one (1.0 for wide or 21k and 22k), a rib or closed section, not an open shell; round it on a mandrel and planish or tumble to work harden, never only by casting; hinge and tongue aligned. A heat-treatable 18k can be aged: ask the caster'
+    short: "Hollow wall 0.8-1.0+ (1.0 wide or 21k, 22k), ribbed/closed section, not open shell; mandrel, planish or tumble to harden, never only cast; align hinge and tongue. Heat-treatable 18k ages: ask."
+    grade: C
+    basis: 'Orchid thread 45904 (forum, opened): cast metal is less elastic than wrought; Orchid thread 38708, hardening 14k bracelets (opened: tumbling hardens); the walls are our judgement'
+    agrees: []
+    supersedes: []
+
+  bangle_width_small_wrist:
+    question: What width of bracelet or bangle is still comfortable on a small wrist?
+    when: sizing a bangle or cuff for a small, narrow or child wrist
+    for: [bracelet.bangle, bracelet]
+    page: agent/skills/wearing.md
+    answer: 'Narrow wrist (under 15 cm): 4 to 8 mm wide reads balanced, 10 to 12 is a statement and needs a larger inside; over 15 mm wide tends to cut the hand; taper the back. Ask the wrist measure'
+    grade: C
+    basis: our judgement; ask the customer and measure
+    agrees: []
+    supersedes: []
+
+  box_tongue_spring:
+    question: How is a box clasp tongue kept from losing its spring?
+    when: a box clasp tongue that no longer clicks
+    for: [bracelet, necklace]
+    page: agent/skills/clasps.md
+    answer: "Make the tongue from work hardened sheet, never soft cast metal, and keep solder heat off it: heat takes the spring, and quenching does not give it back. Air cool after soldering; in 18k, nickel white gold springs better than yellow or palladium white. Ask the jeweller"
+    grade: C
+    basis: "Orchid thread 9547, rehardening a clasp tongue (forum, opened: keep heat off, air cool, 18k nickel white for the tongue); no code holds it"
+    agrees: []
+    supersedes: []
+
+  swivel_and_trembler_gap:
+    question: What clearance does a swivel or trembling part need?
+    when: spinners, swivels, tremblant flowers, rotating fobs
+    for: [every]
+    page: agent/skills/moving_parts.md
+    answer: 0.3 to 0.4 each side between turning faces (cast apart and fitted at the bench), a capped pin so it cannot lift off; a trembler sits on a hard drawn spring wire, not cast; ask the workshop to fit it, measure
+    grade: C
+    basis: moving_parts.md (our design figure, no source for spinners) and moving_clearance; ask the caster
+    agrees: []
+    supersedes: []
+
+  unscrewing_parts:
+    question: How is a screwed on detachable part kept from unscrewing itself?
+    when: screw stud backs, detachable brooch or pendant parts, screw clasps
+    for: [every]
+    page: agent/skills/findings.md
+    answer: Fine thread of 3 to 4 turns or more with a shoulder that seats flat, direction against the way it rubs on the body, a small nick or friction nut; or a bayonet with a detent; ask the maker
+    grade: C
+    basis: our judgement; ask the maker
+    agrees: []
+    supersedes: []
+
+  tie_bar_with_stones:
+    question: Can a tie bar carry stones without them knocking off?
+    when: stones on a tie bar face
+    for: [tie_bar]
+    page: agent/skills/findings.md#Tie bar (tie clip, tie slide)
+    answer: Yes, in bezel, channel or flush seats below the face, never claws standing proud (they catch the shirt); bar 1.5 to 2.0 thick for 1.5 to 2.5 stones; ask the setter; measure it on the model
+    grade: C
+    basis: tie_bar_refuse and flush_stone_seat; thickness is judgement
+    agrees: []
+    supersedes: []
+
+  cufflink_heavy:
+    question: How heavy may one cufflink be before it pulls the cuff?
+    when: weight of a cufflink, a big face
+    for: [cufflinks]
+    page: agent/skills/findings.md
+    answer: About 4 to 10 g each sits well; over 12 to 15 g it drags a soft cuff and the back should be a wide bar or a chain link; hollow a thick face; weigh both and match them within 0.3; ask the wearer; measure it on the model
+    grade: C
+    basis: our judgement; ask the wearer
+    agrees: []
+    supersedes: []
+
+  anklet_stays_on:
+    question: What clasp and gap does an anklet need so it does not come off with walking?
+    when: anklet closure, loose or heavy anklet
+    for: [anklet]
+    page: agent/skills/findings.md
+    answer: A lobster with a soldered jump ring or a box with a safety 8, never a plain spring ring on a heavy one; length = ankle plus 1 to 2 cm, so it cannot pass the heel; extender 3 to 5 cm; ask the wearer
+    grade: C
+    basis: clasp_choice and anklet_build; our judgement
+    agrees: []
+    supersedes: []
+
+  open_cuff_wall_vs_closed:
+    question: What is the difference in wall between an open cuff and a closed bangle?
+    when: choosing wall of a cuff that is bent to put on
+    for: [bracelet.cuff, bracelet.bangle]
+    page: agent/skills/clasps.md
+    answer: 'A cuff bends every time it goes on: a thin cast cuff can crack at the point of most stress, so forge or saw it from sheet, or cast it solid and thick (forum answers 2 to 4 mm) and size it right. A closed or hinged bangle may be hollow, walls 0.8 to 1.0; ask the caster and measure'
+    short: "Cuffs flex: a thin cast cuff can crack; forge or saw from sheet, or cast solid 2-4 thick, sized right. Closed or hinged bangle may be hollow, walls 0.8-1.0; ask caster."
+    grade: C
+    basis: 'Orchid thread 45904, silver cuff bracelets thickness (forum, opened): cast metal is less elastic than wrought; the hollow wall is our judgement'
+    agrees: []
+    supersedes: []
+
+  bangle_over_stiff_thumb:
+    question: How is a bangle sized for a hand that cannot fold the thumb in?
+    when: a stiff or large hand, a thumb that cannot close, a closed bangle that will not pass
+    for: [bracelet.bangle]
+    page: agent/skills/necklaces.md
+    answer: Offer a hinged bangle with safety, sized to the wrist plus 1 to 2 cm, instead of a closed one; else measure the folded hand circumference with soap or a tape and add 0.5; ask and measure
+    grade: C
+    basis: "bangle_size_chart and our judgement; retail size guides: a closed bangle is measured round the hand with the thumb tucked in, a hinged one round the wrist (search excerpt, page not opened)"
+    agrees: []
+    supersedes: []
+
+  hair_comb_build:
+    question: What size and teeth does a jewelled hair comb need?
+    when: hair comb or bridal comb with a floral or openwork head
+    for:
+    - style.gulf_bridal
+    page: 'agent/skills/other_pieces.md#Hair: comb and hairpin'
+    answer: Museum combs 92-121 wide, 45 to 117 high. Cast the head; solder or screw on bought work-hardened teeth,
+      never soft cast gold; teeth 1.5-2.5 apart, tips round. Ask for and measure the hair lock
+    grade: C
+    basis: https://collections.vam.ac.uk/item/O77769/ , /O77572/ , /O156667/ (sizes, A); teeth spacing is our judgement
+      in other_pieces.md
+    agrees: []
+    supersedes: []
+
+  hairpin_build:
+    question: How long and thick is a jewelled hairpin?
+    when: hairpin, hair stick or bun pin with a jewel head
+    for:
+    - style.gulf_bridal
+    page: 'agent/skills/other_pieces.md#Hair: comb and hairpin'
+    answer: Museum hairpins 70-165 long. Stem 1.2 to 2 mm, work-hardened wire, not cast; tip rounded to half its width.
+      Head weight close to the stem; a heavy head gets two tines or waved stem. Also measure the hair
+    grade: C
+    basis: https://collections.vam.ac.uk/item/O1484420/ , /O1360678/ , /O41066/ (lengths, A); stem and tip are our
+      judgement in other_pieces.md
+    agrees: []
+    supersedes: []
+
+  lapel_stick_pin_clutch:
+    question: How long and thick is the post of a lapel pin, tie tack or stick pin with a clutch?
+    when: lapel pin, tie tack, tie pin or stick pin with butterfly clutch back
+    for:
+    - brooch.pin
+    - tie_bar
+    page: agent/skills/findings.md#Tie bar (tie clip, tie slide)
+    answer: 'Tie tack: bought stem 1.10 mm diameter, filed 11-12.7 long, shorter for a lapel; clutch bought. Fix it
+      above the centre of gravity so the face does not twist. A long antique stick pin is about 68; ask which is meant
+      and measure the lapel'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/industry-standard-for-tie-tack/47785 opened; centre of gravity (orchid.ganoksin.com/t/beginners-corner-gold-tie-tac/10233)
+      and 68 mm (dealer listings) from search excerpts only
+    agrees: []
+    supersedes: []
+
+  brooch_back_assembly_order:
+    question: In what order is a brooch back assembled?
+    when: assembling brooch joint, catch and pin stem onto a cast back
+    for:
+    - brooch
+    page: agent/skills/pendants.md#The pin of a brooch (`bench.pin_catch`)
+    answer: Cast only two pads. Solder joint and catch in line with the stem off, polish, rivet the stem into the
+      joint last, away from heat (heat softens it). Bought pin backs run 25.4-50.8 long; measure the piece
+    grade: C
+    basis: 'agent/skills/pendants.md; heat softening: https://orchid.ganoksin.com/t/annealed-sterling-silver-findings/7237
+      opened; polish placement is our judgement'
+    agrees: []
+    supersedes: []
+
+  snake_coil_ring_build:
+    question: How do I coil a snake ring without weak spots?
+    when: snake or serpent ring or bangle wound round the finger
+    for:
+    - ring.signet
+    page: agent/skills/living_form.md
+    answer: 'Keep the body section 1.5 to 2 mm or more through the whole coil, join neighbouring turns where they
+      touch so they act as one band, support head and tail on the turn beside them, and thin only the last of the
+      tail. A coil cannot be resized much: measure the finger'
+    grade: C
+    basis: our judgement; nothing published found
+    agrees: []
+    supersedes: []
+
+  fede_ring_build:
+    question: "How is a clasped hands ring (fede, claddagh, gimmel) built?"
+    when: "two hands holding or clasping, a heart between hands, hoops that open into two or three"
+    for: [every]
+    page: 'agent/skills/old_types.md'
+    answer: "Band, then cuffs, then the two hands as one relief mass with the finger partings cut (thumbs over, fingers wrapping the other hand); a heart or crown sits between or above them; count the fingers the photo shows; no fingers as separate free wires. A gimmel comes apart into two or three interlocked hoops: ask whether it must open"
+    grade: C
+    basis: "old_types.md (V and A museum fede rings for the form; the build order is our judgement, not yet built on a piece)"
+    agrees: []
+    supersedes: []
+
+  armlet_fit:
+    question: "How is an upper arm armlet sized and kept from sliding down?"
+    when: "band worn above the elbow, armlet, bajuband"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Measure the arm where it sits, never the wrist; an oval, open cuff with sprung ends or a hinge, so the gap passes the arm and then grips it; smooth inside; spring ends in hardened gold, thickest at the back that bends. A soft thin open cuff stays open and slides: thicken the back or hinge it"
+    grade: C
+    basis: "other_pieces.md (V and A armlet sizes 84 to 124 high, 61 to 117 wide; the grip is our judgement)"
+    agrees: []
+    supersedes: []
+
+  magnetic_clasp_use:
+    question: "Is a magnetic clasp safe on a gold bracelet or necklace?"
+    when: "magnet fastener, stiff or weak hands, easy to close"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/design_craft.yaml'
+    answer: "Only for a light piece that may be lost without harm, or with a safety chain or catch; a heavy gold bracelet or necklace takes a box clasp with safety instead. Magnets are bought and set in caps, never cast, fitted after all casting and soldering heat. Ask about a pacemaker or implanted device (ask the doctor)"
+    grade: C
+    basis: "design_craft.yaml magnetic_clasp_limit (trade opinion); the pacemaker caution is our judgement"
+    agrees: []
+    supersedes: []

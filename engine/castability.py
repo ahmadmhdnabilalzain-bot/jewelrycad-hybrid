@@ -12,12 +12,13 @@ Pipeline
    thickness of the feature they belong to, not ~0.
 3. Checks, each pass/warn/fail with numbers and offending locations:
    thickness (per region class), metal flow (transitions, isolated masses, feed paths, sprue points),
-   print (min feature, sealed resin, islands, open skins), clearances (fusing gaps), weight.
+   print (min feature, sealed cavities, islands, open skins), clearances (fusing gaps), weight.
 
 Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLDS for each source.
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
 """
 import gc
+import heapq
 import itertools
 import json
 import math
@@ -25,8 +26,10 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
+import shells as _canon
 
 # Each value cites where it comes from. "warn" = below the engine floor but inside what designers ship and cast;
 # "fail" = below anything seen in a production-proven file.
@@ -44,7 +47,7 @@ THRESHOLDS = {
     'structural': {'warn': 0.25, 'fail': 0.18},
     # CONVENTIONS §3: the sheet under pavé melee is 0.40 (50/51); thinner sheets cannot hold seats
     'pave_plate': 0.40,
-    # castable resin print: 50 µm layers/pixels (3alola .3mf: 0.05 layers) → < 3 px is not resolved
+    # from a resin print: 50 µm layers/pixels (3alola .3mf: 0.05 layers), < 3 px is not resolved; not confirmed for wax
     'print_min_feature': {'warn': 0.20, 'fail': 0.15},
     # CONVENTIONS §5: interlocked rings cast in place need ≥ 0.3 clearance (12#10010P ships 0.038 → fuses).
     # 0.20-0.30 warns: within tessellation/print tolerance of the rule (GLBR-0013 links measure 0.290)
@@ -53,7 +56,25 @@ THRESHOLDS = {
     'island_volume_mm3': 0.3,
 }
 DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debris
+SAMPLE_FACE_MM = 0.3    # longest triangle edge the sampler keeps: the spacing is chosen once per triangle, and one as
+                        # large as CAD writes a flat face took a 0.15 wall's from the thick metal beside it (read 0.22)
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
+# A wall: two faces back to back, as far apart all over. Under THIN_WALL_MM no casting resin prints it
+# (gold_production/printers.csv printer.heygears.pac10: 0.12 mm, the lowest a casting resin claims, not confirmed for wax; our pieces'
+# table: handover/night/casting.md). Read by a ray through the metal (`through`): the thickness map lends a small
+# membrane the thickness of the metal round it, and MIN_PATCH_AREA never saw one.
+THIN_WALL_MM = 0.12
+THIN_WALL_MM2 = 0.04        # one face of a 0.23 mm round membrane
+SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's radius (17 um) are a seam, not metal
+FILM_DEG = 14.0             # faces nearer parallel than this make a film, not an edge (48 stored places read by eye)
+PAPER_MM2 = 0.03            # both faces of a skin together: under this it is a crumb where two surfaces cross
+WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
+WALL_SLOPE = 0.23           # or the two faces are this near parallel (13 degrees)
+WALL_NEAR = 0.1
+CASTER_WALL_MM = 0.8        # wax_printed_minimums, wax_injected_minimums (grade C): a remark, never a refusal (ruled)
+CASTER_JOIN_MM = 0.5        # wall patches this close are one place on the sheet (ours)
+TAPER_DEG, TAPER_LONG_MM = 25.0, 0.2       # thin_tapers: our judgement, no source
+WALL_REACH, WALL_SPACING = 0.2, 0.025      # thin_walls' own samples: how far round a thin place, how close
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
@@ -64,6 +85,8 @@ STEP_RATIO = 3.0        # a section this many times thinner than its neighbour i
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 # the greedy hot-spot count depends on where the 0.3 mm cell grid falls (91.stl: 9-18 for one mesh, issue #66), so
 # it is counted on grids shifted by these offsets (mm) and judged on the median, independent of pose
+FLOW_POSES_FROM = 8      # a grid pose counting this many feeders or more is read in FLOW_POSES too
+FLOW_POSES = ((0, 23), (1, 45), (2, 90))      # (axis, degrees) of the further grid poses
 FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
                      (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
@@ -194,6 +217,22 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
+def _open_edges(F, n_vertices: int) -> int:
+    """Edges on one face only. One int64 key an edge, sorted in place, and nothing kept: m.edges would stay cached."""
+    k = np.empty(3 * len(F), np.int64)
+    for i in range(3):
+        a, b = F[:, i], F[:, (i + 1) % 3]
+        part = k[i * len(F):(i + 1) * len(F)]
+        np.minimum(a, b, out=part)
+        part *= n_vertices
+        part += np.maximum(a, b)
+    k.sort()
+    new = np.ones(len(k) + 1, bool)             # where a run of equal keys starts, and the end
+    new[1:-1] = k[1:] != k[:-1]
+    once = new[:-1] & new[1:]
+    return int((once & (k // n_vertices != k % n_vertices)).sum()) if once.any() else 0     # not a collapsed face's own
+
+
 def _split(V, F):
     """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part
     of a reference cycle, so those stay in memory until Python's collector happens to run, 0.7 GB for each split of
@@ -202,7 +241,7 @@ def _split(V, F):
     whole = trimesh.Trimesh(V, F, process=False)
     adjacency = whole.face_adjacency
     whole._cache.clear()
-    shells = whole.split(only_watertight=False, adjacency=adjacency)
+    shells = _canon.split(whole, adjacency=adjacency)
     for mesh in (whole, *shells):
         mesh._cache.clear()
     return shells
@@ -252,6 +291,8 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
+    # counted before the split: trimesh's split fills a small hole unasked, so nothing later sees it
+    n_open_edges = _open_edges(np.asarray(m.faces), len(m.vertices))
     comps = _split(m.vertices, m.faces)
     del m
     solids, inverted, opened, debris = [], [], [], []
@@ -293,7 +334,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
             for c in capped:
                 # last resort: closed sub-shells inside a component with stray open parts
                 sub_area = 0.0
-                for sub in c.split(only_watertight=True):
+                for sub in _canon.split(c, only_watertight=True):
                     if _classify_closed(sub, solids, inverted):
                         sub_area += float(sub.area)
                 area = float(c.area) - sub_area
@@ -307,10 +348,12 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     # tiny closed debris (CONVENTIONS §7.3) is kept: if it overlaps the body the union absorbs it; else it is an island
     if not solids:
         return {'ok': False, 'units': units, 'scale': scale or 1.0, 'reason': 'no closed solid shell',
-                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
+                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris,
+                'n_open_edges': n_open_edges}
     return _assemble(solids, inverted, {'units': units, 'scale': scale or 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': debris,
-                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0,
+                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0],
+                                        'n_open_edges': n_open_edges}, t0,
                      designer_file=designer_file)
 
 
@@ -324,7 +367,7 @@ def _assemble(solids, inverted, base, t0, whole=None, designer_file=False):
     """The union solid from the closed shells: solids [(Manifold, shell)] of positive volume, inverted
     [(Manifold, trimesh)] of negative volume; nested shells, enclosed cavities and stone placeholders as below.
     designer_file: only an imported designer file holds inverted stone placeholders; in the engine's own metal the same
-    shape is a sealed cavity (trapped resin, and weight that is not there).
+    shape is a sealed cavity (trapped print material, and weight that is not there).
     whole: the valid solid the shells were decomposed from. It is the union with its cavities already cut, so no
     boolean runs on it (every negative shell of a valid solid lies inside its metal); a stone placeholder is filled."""
     import manifold3d as mf
@@ -414,6 +457,7 @@ def prepare_solid(tris, solid, scale=None, designer_file=False):
 # ---------------------------------------------------------------------------------------------------------------
 # 2. surface samples, medial balls, local thickness
 
+NEAR_MM, NEAR_TIMES = 0.8, 8      # a second look round a thin place: faces this near it, this many times the samples
 R2 = np.array([0.7548776662466927, 0.5698402909980532])   # the plastic-number (R2) low-discrepancy steps
 
 
@@ -438,14 +482,80 @@ def _sample_mesh(m, face_spacing, rng):
     return pts, m.face_normals[f], face_spacing[f]
 
 
-def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+class _Cut(NamedTuple):
+    """A body's triangles cut for sampling and rays: bare pieces, not a mesh (they share no vertices)."""
+    triangles: np.ndarray
+    face_normals: np.ndarray
+
+    @property
+    def triangles_center(self):
+        return self.triangles.mean(1)
+
+    @property
+    def area_faces(self):
+        t = self.triangles
+        return np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+
+    def take(self, faces):
+        return _Cut(self.triangles[faces], self.face_normals[faces])
+
+
+def fine_triangles(mesh):
+    """The mesh's triangles with no edge over SAMPLE_FACE_MM, cut so a needle costs its length and not the square of it:
+    cut in four (or halved at the longest edge, which leaves a second long edge) the lightened comb's 100 x 0.02 mm needles
+    made hundreds of millions of pieces. A long triangle under half that edge high is sliced across its longest edge;
+    a higher one has its longest edge halved until it is either. The pieces need not share edges, since they are only
+    sampled and struck by rays, and each keeps the normal of the triangle it came from."""
+    todo, of = np.array(mesh.triangles, np.float64), np.arange(len(mesh.faces))
+    done, whose = [], []
+    while len(todo):
+        edge = np.linalg.norm(todo - np.roll(todo, -1, axis=1), axis=2)      # edge i: corner i to corner i + 1
+        first, longest = edge.argmax(1), edge.max(1)
+        row = np.arange(len(todo))
+        a, b, c = (todo[row, (first + i) % 3] for i in range(3))             # a to b is the longest edge
+        along = (b - a) / np.maximum(longest, 1e-300)[:, None]
+        foot = a + along * ((c - a) * along).sum(1)[:, None]
+        short = longest <= SAMPLE_FACE_MM
+        flat = ~short & (np.linalg.norm(c - foot, axis=1) <= SAMPLE_FACE_MM / 2)
+        done.append(todo[short])
+        whose.append(of[short])
+        for end in (a, b):                                                   # the two right triangles beside the height
+            tri, parent = _sliced(end[flat], foot[flat], c[flat])
+            done.append(tri)
+            whose.append(of[flat][parent])
+        high = ~short & ~flat
+        a, b, c, of = a[high], b[high], c[high], of[high]
+        mid = (a + b) / 2
+        todo = np.concatenate([np.stack([a, mid, c], 1), np.stack([mid, b, c], 1)])
+        of = np.concatenate([of, of])
+    return _Cut(np.concatenate(done), np.asarray(mesh.face_normals)[np.concatenate(whose)])
+
+
+def _sliced(end, foot, top):
+    """Right triangles (sharp corner `end`, right angle at `foot`, third corner `top`), each cut across into strips short
+    enough that no edge of their two halves passes SAMPLE_FACE_MM, when foot to top is at most half of it.
+    Returns (triangles, the index of the triangle each came from)."""
+    length = np.linalg.norm(foot - end, axis=1)
+    n = np.where(length > 1e-9, np.ceil(length / (0.8 * SAMPLE_FACE_MM)), 0).astype(int)
+    parent = np.repeat(np.arange(len(n)), n)
+    k = np.arange(len(parent)) - np.repeat(np.cumsum(n) - n, n)              # which strip of its triangle
+    u0, u1 = (k / n[parent])[:, None], ((k + 1) / n[parent])[:, None]
+    p, base, side = end[parent], (foot - end)[parent], (top - end)[parent]
+    b0, b1, t0, t1 = p + base * u0, p + base * u1, p + side * u0, p + side * u1
+    upper = k > 0                                                            # the first strip is a triangle already
+    return (np.concatenate([np.stack([b0, b1, t1], 1), np.stack([b0, t1, t0], 1)[upper]]),
+            np.concatenate([parent, parent[upper]]))
+
+
+def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0, near=None):
     """Two-pass adaptive sampling: a coarse pass finds where the piece is thin, the fine pass samples at
     spacing ≈ thickness / 7 (0.035-0.12 mm) so a 0.2 mm wire gets ~18 samples round its circumference.
     Returns (field, start): the field holds points P, normals N, body label L, spacing S, area per sample A, their tree
-    and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`)."""
+    and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`).
+    near: points; the faces within NEAR_MM of one are sampled NEAR_TIMES as closely."""
     from scipy.spatial import cKDTree
     rng = np.random.default_rng(seed)
-    meshes = [_to_trimesh(b) for b in bodies]
+    meshes = [_canon.canonical(_to_trimesh(b)) for b in bodies]     # the samples follow the face order
     area = sum(float(m.area) for m in meshes)
     coarse = max(coarse, math.sqrt(area / (max_points / 3)))
     Pc, Nc = [], []
@@ -459,9 +569,13 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
     P, N, L, S = [], [], [], []
     budget = []
+    meshes = [fine_triangles(m) for m in meshes]
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
+        if near is not None:
+            d = cKDTree(near).query(m.triangles_center, distance_upper_bound=NEAR_MM, workers=-1)[0]
+            budget[-1] = np.where(np.isfinite(d), budget[-1] / math.sqrt(NEAR_TIMES), budget[-1])
     tot = sum(float((m.area_faces / sp ** 2).sum()) for m, sp in zip(meshes, budget))
     k = math.sqrt(max(1.0, tot / max_points))
     for i, (m, sp) in enumerate(zip(meshes, budget)):
@@ -470,6 +584,19 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
         N.append(n)
         S.append(si)
         L.append(np.full(len(p), i, np.int32))
+    # finer samples where a ball is under the printer's feature, for free_hair alone: T lets the root of a hair borrow
+    # the body's thickness, and the grades are calibrated on the sampling above, which stays as it is
+    thin_at = np.flatnonzero(Rc < THRESHOLDS['print_min_feature']['fail'] / 2)
+    thin_at = Pc[thin_at[_goes_round(Cc[thin_at], Nc[thin_at], THRESHOLDS['print_min_feature']['fail'])]]
+    more = [], [], []
+    if len(thin_at):
+        hairlike = cKDTree(thin_at)
+        for m, sp in zip(meshes, budget):
+            near = np.flatnonzero((sp * k > 1.5 * fine) &
+                                  (hairlike.query(m.triangles_center, workers=-1)[0] < SAMPLE_FACE_MM / 2))
+            if len(near):
+                for keep, got in zip(more, _sample_mesh(m.take(near), np.full(len(near), fine), rng)):
+                    keep.append(got)
     P, N, S, L = np.concatenate(P), np.concatenate(N), np.concatenate(S), np.concatenate(L)
     # the per-body meshes (with trimesh's cached triangles, normals, centres: 1-2 GB on CB18's 4.2 M faces) are
     # not needed past sampling; their caches hold reference cycles, so they go only when collected (#376)
@@ -481,16 +608,51 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     # no longer from 3 mm out past a 0.25 mm sheet (2.7x faster, #368)
     start = np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5)
     A = S ** 2 * (area / float((S ** 2).sum()))   # area represented by each sample
-    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'tree': tree, 'area': area}, start
+    extra = tuple(np.concatenate(x) for x in more) if more[0] else None
+    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'tree': tree, 'area': area, 'extra': extra}, start
 
 
-def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+def _goes_round(C, N, limit, chunk=20_000):
+    """Which of these thin medial centres have surface round them: among the normals of the samples whose centres lie
+    within `limit`, at least three of the four quarters across. A sharp edge or a blade has two faces only."""
+    from scipy.spatial import cKDTree
+    out = np.zeros(len(C), bool)
+    tree = cKDTree(C) if len(C) else None
+    for a in range(0, len(C), chunk):
+        near = tree.query_ball_point(C[a:a + chunk], limit, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(near)), lens)
+        M = np.stack([np.bincount(k, N[j, x] * N[j, y], len(near)) for x in range(3) for y in range(3)], 1)
+        ways = np.linalg.eigh(M.reshape(-1, 3, 3))[1]
+        du, dv = (N[j] * ways[k, :, 1]).sum(1), (N[j] * ways[k, :, 2]).sum(1)
+        sides = np.zeros(len(near), int)
+        np.bitwise_or.at(sides, k, 1 << ((du > 0) + 2 * (dv > 0)))
+        out[a:a + chunk] = np.isin(sides, (7, 11, 13, 14, 15))
+    return out
+
+
+def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0, near=None):
     """`skin_samples` with the metal behind each of them: thickness T, medial radius R / centre C, and the sample whose
     ball sets the thickness (owner)."""
-    F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed)
+    F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed, near)
     R, C = shrinking_ball(F['P'], F['N'], F['tree'], start)
     T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True)
-    return {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
+    F = {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
+    return {**F, 'hair': _hair_field(F, F.pop('extra'), r_cap)}
+
+
+def _hair_field(F, extra, r_cap):
+    """F with the extra fine samples, as `free_hair` reads it."""
+    from scipy.spatial import cKDTree
+    if extra is None:
+        return {k: F[k] for k in ('P', 'N', 'S', 'R', 'C', 'tree')}
+    p, n, s = extra
+    P, N = np.concatenate([F['P'], p]), np.concatenate([F['N'], n])
+    tree = cKDTree(P)
+    R = np.concatenate([F['R'], np.full(len(p), r_cap)])
+    R, C = shrinking_ball(P, N, tree, R, only=np.arange(len(F['P']), len(P)))
+    return {'P': P, 'N': N, 'S': np.concatenate([F['S'], s]), 'R': R, 'C': C, 'tree': tree}
 
 
 def _shrink_step(P, N, tree, r, act, k):
@@ -508,15 +670,15 @@ def _shrink_step(P, N, tree, r, act, k):
     return np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
 
 
-def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000):
+def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000, only=None):
     """Largest empty ball tangent at each sample (centre = p - r n), Ma et al. 2012, taking the tightest of the
-    k nearest samples to the current centre each step. r0: the start radius, one or per sample. Returns radii and
-    centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
+    k nearest samples to the current centre each step. r0: the start radius, one or per sample; only: the samples to
+    shrink, the others keep r0. Returns radii and centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
     the same as one pass (the single-threaded numpy half of it was 19 of EE1's 31 s, #368)."""
     from concurrent.futures import ThreadPoolExecutor
     n = len(P)
     r = np.broadcast_to(np.asarray(r0, float), (n,)).copy()
-    active = np.arange(n)
+    active = np.arange(n) if only is None else only
     with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
         for _ in range(max_iter):
             if not len(active):
@@ -629,10 +791,12 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
             e1, e2 = math.sqrt(12 * max(w[0], 0)), math.sqrt(12 * max(w[1], 0))
             # section modulus factor of a t × w bar, w = medial width + t: wire t/4 ... wide sheet t/2
             w_ = e2 + t
-            k_sub[a + i] = w_ / (2 * (t + w_))
+            # a lump (1/6) turns into a bar gradually, over e1 0.75..1.25 of the threshold: with a hard switch a 3.6 mm
+            # disc, whose window stops at 2 mm, flipped with the sampling and its feeder count went 6..18
+            z = min(max((e1 / max(0.5, t) - 0.75) / 0.5, 0.0), 1.0)
+            k_sub[a + i] = z * w_ / (2 * (t + w_)) + (1 - z) / 6
             if e1 < max(0.5, t):
                 cls_sub[a + i] = 2
-                k_sub[a + i] = 1 / 6
             elif e2 >= max(0.9, 1.5 * t):
                 cls_sub[a + i] = 1
     _, j = cKDTree(P[sub]).query(P, workers=-1)
@@ -678,7 +842,7 @@ def _components(g, mask):
 
 def _loc(F, sel, extra=None):
     p = F['P'][sel]
-    d = {'centre': np.round(p.mean(0), 2).tolist(), 'bbox_min': np.round(p.min(0), 2).tolist(),
+    d = {'centre': (np.round(p.mean(0), 2) + 0.0).tolist(), 'bbox_min': np.round(p.min(0), 2).tolist(),
          'bbox_max': np.round(p.max(0), 2).tolist(), 'area_mm2': round(float(F['A'][sel].sum()), 3)}
     if extra:
         d.update(extra)
@@ -906,7 +1070,482 @@ def _shank_grade(t):
     return ('fail' if t < floor else ('warn' if t < THRESHOLDS['shank']['warn'] else 'pass')), floor, ref
 
 
-def check_thickness(F, g, cls, prongs, shank):
+# casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
+# down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
+SERVICE_WALL_MM = 0.5
+TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM = 0.25, 20.0, 0.15                            # true_walls
+RIM_WALL_MM, WALL_SUM_MM2, WALL_TOL_MM = 0.20, 0.25, 0.005                             # judge_true_walls
+LEDGE_PLACES = 400          # _ledge looks from this many places, evenly over the samples
+LEDGE_SHARE = 0.95           # ... and a step as high as it is thick is a wall already (test_wall_seeds: .20 high, .20 thick)
+TRUE_STEP_MM, TRUE_MAX_POINTS, _BIN_DEG = 0.05, 2_000_000, 28.0                          # wall_field
+
+
+TIP_LONG_MM = 1.0             # a thin place shorter than this is told as a tip (ours)
+TOLD_PER_KIND = 12
+
+
+def place_kind(F, sel, t: float) -> str:
+    """'blade', 'bar' or 'tip', by the shape of the metal: the centres of the balls that set the thickness lie on a sheet
+    in a blade or a thin wall, on a line in a bar or wire."""
+    from scipy.spatial import cKDTree
+    if np.ptp(F['P'][sel], axis=0).max() < TIP_LONG_MM:
+        return 'tip'
+    Q = F['C'][F['owner'][sel]]
+    tree = cKDTree(Q)
+    sheet = []
+    for q in Q[::max(1, len(Q) // 300)]:
+        near = Q[tree.query_ball_point(q, 1.5 * t)]
+        if len(near) > 3:
+            spread = np.linalg.eigvalsh(np.cov(near.T))
+            sheet.append(spread[1] > 0.16 * spread[2])      # across its longest way it is more than 0.4 as wide
+    return 'blade' if sheet and np.mean(sheet) > 0.5 else 'bar'
+
+
+def patch_place(F, sel, t: float) -> np.ndarray:
+    """Where to send a reader of a thin patch: the middle of its faces, if that lies in the wall. For a patch that goes
+    round something (a rim about a seat) the middle is in the air: then its thin face nearest that middle."""
+    P = F['P'][sel]
+    middle = P.mean(0)
+    if ((P - middle) ** 2).sum(1).min() <= t ** 2:
+        return middle
+    P = P[F['T'][sel] <= t + 1e-9] if (F['T'][sel] <= t + 1e-9).any() else P
+    return P[np.argmin(((P - middle) ** 2).sum(1))]
+
+
+def risky_walls(F, g) -> list[str]:
+    """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
+    places, blades first, thinnest first."""
+    patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
+    if not patches:
+        return []
+    said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
+            f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
+            'the factory may refuse it']
+    places = sorted((t, np.round(patch_place(F, sel, t), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
+    for kind in ('blade', 'bar', 'tip'):
+        of = [f'{t:.2f} mm at {at}' for t, at, k in places if k == kind]
+        if of:
+            rest = f', and {len(of) - TOLD_PER_KIND} thicker ones' if len(of) > TOLD_PER_KIND else ''
+            said.append(f'RISKY: {len(of)} {kind}{"s" if len(of) > 1 else ""}, thinnest first: '
+                        + ', '.join(of[:TOLD_PER_KIND]) + rest)
+    return said
+
+
+MIN_OPENING_MM = 0.4          # casting_rules.csv cast.hole.min_stuller: a narrower opening fills in the casting
+GAP_SAMPLES = 300_000         # surface samples looked outward from, spread evenly over a large piece
+
+
+def narrow_gaps(F, solid=None) -> list[str]:
+    """Where two faces of one casting stand closer than MIN_OPENING_MM: the empty ball on the outside of a sample is
+    that small and touches a face turned the other way, or (solid given) the sample's own normal meets such a face that
+    close: a hole under 0.2 mm has too few samples to find each other. Told, not failed: an engraved line may be meant."""
+    every = max(1, len(F['P']) // GAP_SAMPLES)
+    at = np.arange(0, len(F['P']), every)
+    P, N = F['P'], F['N']
+    R, C = shrinking_ball(P, -N, F['tree'], MIN_OPENING_MM)
+    at = at[2 * R[at] < MIN_OPENING_MM]
+    if not len(at):
+        return []
+    d, near = F['tree'].query(C[at], k=16, workers=-1)
+    facing = (np.einsum('ijk,ik->ij', N[near], N[at]) < -0.9) & (F['L'][near] == F['L'][at, None]) \
+        & (d < 1.1 * R[at, None] + 0.02)
+    found = facing.any(1)
+    if solid is not None:
+        for i in np.flatnonzero(~found):
+            a = P[at[i]] + 1e-3 * N[at[i]]
+            hit = solid.ray_cast(tuple(a), tuple(a + MIN_OPENING_MM * N[at[i]]))
+            found[i] = bool(hit) and float(np.dot(hit[0].normal, N[at[i]])) < -0.9
+    at = at[found]
+    area = float(F['A'][at].sum()) * every
+    if area < MIN_PATCH_AREA:
+        return []
+    return [f'narrow gap: {area:.1f} mm2 of faces stand under {MIN_OPENING_MM} mm apart (cast.hole.min_stuller), '
+            f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
+
+
+def _reach(R, limit):
+    """How far from a medial centre the surface round it is looked for: its own ball and a little, so that the face of
+    the body a hair stands on does not outweigh the hair."""
+    return np.minimum(1.8 * R + .02, limit)
+
+
+def _section(F, c, limit, reach):
+    """(axis, diameter) of the metal round centre c, cut across: its connected samples in a slab; None when they reach
+    further than `limit` across (a blade, a strand against its neighbour, a hair on a surface) or do not go round."""
+    P, N, S, tree = F['P'], F['N'], F['S'], F['tree']
+    near = np.asarray(tree.query_ball_point(c, reach), int)
+    if len(near) < 4:
+        return None
+    turn, ways = np.linalg.eigh(N[near].T @ N[near])
+    if turn[1] < .2 * turn.sum():       # faces back to back and no more: a sheet or an edge, with no axis to cut across
+        return None
+    axis = ways[:, 0]                   # the way the surface does not turn
+    u = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    flat = np.stack([u, v])
+    d = P[near] - c
+    ring = near[np.abs(d @ axis) <= S[near]]
+    if not len(ring):
+        return None
+    seen = {int(ring[np.argmin(np.linalg.norm((P[ring] - c) @ flat.T, axis=1))])}
+    todo = [(0.0, i) for i in seen]
+    while todo:         # the farthest out first: what runs on past `limit` is then refused in a few steps
+        i = heapq.heappop(todo)[1]
+        # generous reach: a chain broken by sparse samples would cut a blade's tip off and call it a wire
+        for j in tree.query_ball_point(P[i], 2.5 * S[i]):
+            # never wider than the floor: a coarsely sampled body would reach up a short hair and widen its root
+            if j in seen or abs((P[j] - c) @ axis) > min(1.5 * max(S[i], S[j]), limit / 2):
+                continue
+            out = float(np.linalg.norm((P[j] - c) @ flat.T))
+            if out > limit:
+                return None
+            seen.add(j)
+            heapq.heappush(todo, (-out, j))
+    q = (P[list(seen)] - c) @ flat.T
+    a = np.linspace(0, np.pi, 8, endpoint=False)
+    width = np.ptp(q @ np.stack([np.cos(a), np.sin(a)]), axis=0).max()
+    round_ = np.arctan2(q[:, 1] - q[:, 1].mean(), q[:, 0] - q[:, 0].mean())
+    if width >= limit or len(np.unique(np.floor(round_ / (np.pi / 2)))) < 4:
+        return None
+    return axis, float(width)
+
+
+def _surrounded(F, at, limit, chunk=20_000):
+    """Which of the samples `at` could be a free piece's: the surface by its medial centre turns two ways and lies on
+    all four sides of it. `_section` asks the same of one centre at a time and then walks it; this is the quick no."""
+    keep = np.zeros(len(at), bool)
+    for a in range(0, len(at), chunk):
+        c = F['C'][at[a:a + chunk]]
+        near = F['tree'].query_ball_point(c, _reach(F['R'][at[a:a + chunk]], limit), workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(c)), lens)
+        N = F['N'][j]
+        M = np.stack([np.bincount(k, N[:, x] * N[:, y], len(c)) for x in range(3) for y in range(3)], 1)
+        turn, ways = np.linalg.eigh(M.reshape(-1, 3, 3))
+        axis, u, v = ways[:, :, 0], ways[:, :, 1], ways[:, :, 2]
+        d = F['P'][j] - c[k]
+        slab = np.abs((d * axis[k]).sum(1)) <= np.minimum(1.5 * F['S'][j], limit / 2)
+        side = ((d * u[k]).sum(1) > 0) + 2 * ((d * v[k]).sum(1) > 0)
+        sides = np.zeros(len(c), int)
+        np.bitwise_or.at(sides, k[slab], 1 << side[slab])
+        keep[a:a + chunk] = (turn[:, 1] >= .2 * turn.sum(1)) & (sides == 15)
+    return keep
+
+
+def free_hair(F, limit):
+    """[(points, mm)]: metal standing free that is under `limit` both ways across, over at least three times that
+    thickness; one or both ends may be held."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    P_ = F['P']
+    thin = np.flatnonzero(F['R'] < limit / 2)
+    if not len(thin):
+        return []
+    _, first = np.unique(np.floor(F['C'][thin] / (limit / 3)).astype(np.int64), axis=0, return_index=True)
+    at, wide = [], []
+    stations = thin[np.sort(first)]
+    for i in stations[_surrounded(F, stations, limit)]:
+        got = _section(F, F['C'][i], limit, _reach(F['R'][i], limit))
+        if got:
+            at.append(int(i))
+            wide.append(got[1])
+    if not at:
+        return []
+    at, wide = np.asarray(at), np.asarray(wide)
+    C = F['C'][at]
+    pairs = cKDTree(C).query_pairs(limit, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(at), len(at)))
+    _, label = connected_components(joined, directed=False)
+    out = []
+    for k in range(label.max() + 1):
+        m = label == k
+        mm = float(np.median(wide[m]))
+        along = np.linalg.svd(C[m] - C[m].mean(0), full_matrices=False)[2][0] if m.sum() > 1 else np.zeros(3)
+        if np.ptp(C[m] @ along) + mm >= 3 * mm:      # the metal reaches half its thickness past the end stations
+            out.append((P_[at[m]], mm))
+    return out
+
+
+PAIRS_AT_ONCE = 2_000_000   # ray and triangle pairs one batch holds: finely cut metal has over a thousand a sample
+
+
+def _batches(count, chunk):
+    """Where to cut samples into batches: none longer than `chunk`, none with more than PAIRS_AT_ONCE pairs beside the
+    last sample's own. count: the pairs of each sample."""
+    run = np.cumsum(count)
+    by_pairs = np.searchsorted(run, np.arange(PAIRS_AT_ONCE, run[-1], PAIRS_AT_ONCE))
+    return np.union1d(by_pairs, np.arange(chunk, len(count), chunk))
+
+
+def through(bodies, F, limit, cos=-0.9, chunk=50_000, facing=None):
+    """The metal straight behind each sample: the distance along its inward normal to a face turned the other way;
+    inf where none is within `limit`. Exact on the triangles, so it does not depend on how densely they were sampled.
+    `facing`: an array to fill with the cosine between the sample's normal and that of the face found."""
+    from scipy.spatial import cKDTree
+    P, N, L = F['P'], F['N'], F['L']
+    out = np.full(len(P), np.inf)
+    for b, body in enumerate(bodies):
+        idx = np.flatnonzero(L == b)
+        if not len(idx):
+            continue
+        tri, fn = fine_triangles(_to_trimesh(body))
+        centre = tri.mean(1)
+        rad = np.linalg.norm(tri - centre[:, None], axis=2).max(1)
+        low = -1.0
+        for high in (0.04, 0.08, 0.13, np.inf):     # triangles by size: one large one must not widen every search
+            sub = np.flatnonzero((rad > low) & (rad <= high))
+            low = high
+            if not len(sub):
+                continue
+            tree, reach = cKDTree(centre[sub]), float(rad[sub].max())
+            wide = limit / 2 + reach + 1e-3
+            count = tree.query_ball_point(P[idx] - N[idx] * (limit / 2), wide, return_length=True, workers=-1)
+            for s in np.split(idx, _batches(count, chunk)):
+                near = tree.query_ball_point(P[s] - N[s] * (limit / 2), wide, workers=-1)
+                lens = np.fromiter(map(len, near), int, len(near))
+                f = sub[np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))]
+                k = np.repeat(np.arange(len(s)), lens)
+                keep = np.einsum('ij,ij->i', fn[f], N[s][k]) < cos
+                f, k = f[keep], k[keep]
+                o, d = P[s][k], -N[s][k]
+                e1, e2 = tri[f, 1] - tri[f, 0], tri[f, 2] - tri[f, 0]
+                h = np.cross(d, e2)
+                det = np.einsum('ij,ij->i', e1, h)
+                ok = np.abs(det) > 1e-14
+                inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+                sv = o - tri[f, 0]
+                u = np.einsum('ij,ij->i', sv, h) * inv
+                q = np.cross(sv, e1)
+                v = np.einsum('ij,ij->i', d, q) * inv
+                dist = np.einsum('ij,ij->i', e2, q) * inv
+                hit = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (dist > 1e-4) & (dist < limit)
+                best = out[s]
+                np.minimum.at(best, k[hit], dist[hit])
+                out[s] = best
+                if facing is not None:
+                    won = np.flatnonzero(hit)[dist[hit] == best[k[hit]]]
+                    facing[s[k[won]]] = np.einsum('ij,ij->i', fn[f[won]], N[s][k[won]])
+    return out
+
+
+def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
+    """[(samples, mm)]: places where the metal is a wall of even thickness under `limit` over at least `min_area`.
+    Even: within WALL_EVEN_MM over WALL_NEAR, so the taper of a knife edge or a pointed tip is not one (those are
+    graded as tips)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    P, N, L, A = F['P'], F['N'], F['L'], F['A']
+    t = through(bodies, F, limit + 0.05) if t is None else t
+    thin = np.flatnonzero((t < limit) & (t >= SEAM_MM))
+    if not len(thin):
+        return []
+    low, high, seen = t[thin].copy(), t[thin].copy(), np.zeros(len(thin), int)
+    for a in range(0, len(thin), 20_000):
+        s = thin[a:a + 20_000]
+        near = F['tree'].query_ball_point(P[s], WALL_NEAR, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(s)), lens)
+        same = (L[j] == L[s][k]) & (np.einsum('ij,ij->i', N[j], N[s][k]) > 0.9) & (j != s[k]) & (t[j] < limit + 0.05)
+        j, k = j[same], k[same]
+        np.minimum.at(low, a + k, t[j])
+        np.maximum.at(high, a + k, t[j])
+        seen[a:a + len(s)] += np.bincount(k, minlength=len(s))
+    sel = thin[(seen >= 2) & (high - low <= WALL_EVEN_MM)]
+    if not len(sel):
+        return []
+    pairs = cKDTree(P[sel]).query_pairs(1.5 * WALL_NEAR, output_type='ndarray')
+    i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
+    pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]       # one face, not across the wall
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
+    _, label = connected_components(joined, directed=False)
+    area = np.bincount(label, weights=A[sel])
+    return [(sel[label == c], float(np.median(t[sel[label == c]]))) for c in np.flatnonzero(area >= min_area)]
+
+
+def caster_walls(bodies, F):
+    """{'places': n, 'thinnest': up to three (mm, [x, y, z])}: the walls under CASTER_WALL_MM, thinnest first. A place is
+    a run of wall patches that touch (both faces, and the pieces a face was split into), not one patch."""
+    from scipy import ndimage
+    # the reading on F's own samples only: `thin_walls` resamples every thin place 0.025 mm apart, which at this limit took
+    # 92 s and more than the machine's memory on a ring. A remark can do without it
+    # in small batches: a 0.85 mm reach holds thousands of faces on a finely meshed piece, and 50,000 samples at once
+    # took over 13 GB (bench/part_library/test_rope.py). The answers are the same at any batch size
+    t = through(bodies, F, CASTER_WALL_MM + 0.05, chunk=2_000)
+    found = _even_walls(bodies, F, CASTER_WALL_MM, MIN_PATCH_AREA, t=t)
+    if not found:
+        return {'places': 0, 'thinnest': []}
+    cells = [np.floor(F['P'][samples] / CASTER_JOIN_MM).astype(int) for samples, _ in found]
+    low = np.min([c.min(0) for c in cells], 0)
+    grid = np.zeros(np.max([c.max(0) for c in cells], 0) - low + 1, bool)
+    for c in cells:
+        grid[tuple((c - low).T)] = True
+    label, n = ndimage.label(grid, np.ones((3, 3, 3)))
+    thinnest = {}
+    for (samples, mm), c in zip(found, cells):
+        place = label[tuple(c[0] - low)]
+        if place not in thinnest or mm < thinnest[place][0]:
+            thinnest[place] = (mm, samples)
+    out = []
+    for mm, samples in sorted(thinnest.values(), key=lambda w: w[0])[:3]:
+        P = F['P'][samples]
+        at = P[np.argmin(((P - P.mean(0)) ** 2).sum(1))]           # a sample of the wall, not a point in the air
+        out.append((round(mm, 2), np.round(at, 2).tolist()))
+    return {'places': n, 'thinnest': out}
+
+
+def caster_lines(rep):
+    """The one line on the sheet for the caster, or none."""
+    walls = rep.get('checks', {}).get('thickness', {}).get('caster_walls')
+    if not walls or not walls['places']:
+        return []
+    said = '; '.join(f'{mm:.2f} mm at ({x:g}, {y:g}, {z:g})' for mm, (x, y, z) in walls['thinnest'])
+    more = walls['places'] - len(walls['thinnest'])
+    return [f'walls under {CASTER_WALL_MM:g} mm, ask the caster or cast a test coupon (printed or injected wax; a remark, '
+            f'not a refusal): {said}' + (f'; and {more} more places' if more else '')]
+def paper_skins(bodies, F) -> list[str]:
+    """Places where the metal behind a face is thinner than a seam (SEAM_MM). `thin_walls` leaves those out, as two
+    surfaces that only meet, and the feather check wants a wedge 1 mm long: a ring of paper 0.5 mm across round the foot
+    of a dome passed both. Told, not failed, by how the two faces stand: within FILM_DEG of parallel a film or a flap,
+    to be mended or accepted by a judge; steeper, the last of an edge that was drawn."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    facing = np.zeros(len(F['P']))
+    t = through(bodies, F, SEAM_MM, facing=facing)
+    thin = np.flatnonzero(t < SEAM_MM)
+    if not len(thin):
+        return []
+    P = F['P'][thin]
+    pairs = cKDTree(P).query_pairs(3 * WALL_NEAR, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(P), len(P)))
+    label = connected_components(joined, directed=False)[1]
+    area = np.bincount(label, weights=F['A'][thin])
+    places = sorted(((area[c], thin[label == c]) for c in np.flatnonzero(area >= PAPER_MM2)), key=lambda p: -p[0])
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    film = [p for p in places if np.median(angle[p[1]]) <= FILM_DEG]
+    edge = [p for p in places if np.median(angle[p[1]]) > FILM_DEG]
+
+    def where(found) -> str:
+        first = found[0][1]
+        return (f'under {SEAM_MM} mm at {len(found)} place{"s" if len(found) > 1 else ""}, the largest '
+                f'{found[0][0]:.2f} mm2 of faces, {float(np.median(t[first])):.3f} mm thick, at '
+                f'{np.round(patch_place(F, first, SEAM_MM), 2).tolist()}')
+
+    said = []
+    if film:
+        said.append(f'RISKY: film or flap, metal {where(film)} (faces within {FILM_DEG:.0f} degrees of parallel): mend '
+                    'it, or a judge measures and accepts it before the piece is recorded')
+    if edge:
+        said.append(f'drawn edge: metal {where(edge)}')
+    return said
+
+
+def _facing_walls(bodies, F, limit, min_area):
+    """[(samples of F, mm)]: `_face_patches` whose two faces are within WALL_SLOPE of parallel: a wall."""
+    return [(p['idx'], p['mm']) for p in _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg())])[0]]
+
+
+def _wall_deg():
+    return float(np.degrees(np.arctan(WALL_SLOPE)))
+
+
+def _face_patches(bodies, F, limit, min_area, bands, across=None):
+    """For each (from_deg, to_deg) of `bands`, the patches under `limit` whose face and the face behind meet at that
+    angle (25 degrees at most: `through`), read off the two faces themselves: {idx: the samples of F there, at, mm:
+    typical thickness, deg: typical angle, long: longest extent}. The area is measured on samples of its own,
+    WALL_SPACING apart wherever F saw something thin: F's are too far apart on a large piece, and the same solid was
+    refused or passed as they happened to fall. Sampled and measured once, whatever the number of bands."""
+    import trimesh
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    nothing = [[] for _ in bands]
+    near = np.flatnonzero((through(bodies, F, limit + 0.05) if across is None else across) < limit + 0.05)
+    if not len(near):
+        return nothing
+    parts, total = [], 0.0
+    for b, body in enumerate(bodies):
+        mine = near[F['L'][near] == b]
+        if not len(mine):
+            continue
+        m = fine_triangles(_to_trimesh(body))
+        centre = m.triangles_center
+        rad = np.linalg.norm(m.triangles - centre[:, None], axis=2).max(1)
+        keep = np.flatnonzero(cKDTree(F['P'][mine]).query(centre, workers=-1)[0] <= WALL_REACH + rad)
+        part = trimesh.Trimesh(m.triangles[keep].reshape(-1, 3), np.arange(3 * len(keep)).reshape(-1, 3),
+                               face_normals=m.face_normals[keep], process=False)
+        parts.append((b, part))
+        total += float(part.area)
+    if not parts:
+        return nothing
+    each = max(WALL_SPACING ** 2, total / 600_000)
+    P, N, L = [], [], []
+    for b, part in parts:
+        points, face = trimesh.sample.sample_surface(part, max(1, int(part.area / each)), seed=0)
+        P.append(np.asarray(points))
+        N.append(np.asarray(part.face_normals)[face])
+        L.append(np.full(len(face), b))
+    P, N, L = np.concatenate(P), np.concatenate(N), np.concatenate(L)
+    facing = np.zeros(len(P))
+    t = through(bodies, {'P': P, 'N': N, 'L': L}, limit + 0.05, facing=facing)
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    found = []
+    for from_deg, to_deg in bands:
+        found.append([])
+        sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (angle >= from_deg) & (angle <= to_deg))
+        if not len(sel):
+            continue
+        pairs = cKDTree(P[sel]).query_pairs(2.5 * np.sqrt(each), output_type='ndarray')
+        i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
+        pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]   # one face, not across the wall
+        joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
+        _, label = connected_components(joined, directed=False)
+        area = np.bincount(label) * total / len(P)
+        for c in np.flatnonzero(area >= min_area):
+            patch = sel[label == c]
+            u = P[patch] - P[patch].mean(0)
+            along = np.linalg.svd(u, full_matrices=False)[2][0]
+            found[-1].append({'idx': np.unique(F['tree'].query(P[patch], workers=-1)[1]), 'at': P[patch].mean(0),
+                              'mm': float(np.median(t[patch])), 'deg': float(np.median(angle[patch])),
+                              'long': float(np.ptp(u @ along))})
+    return found
+
+
+def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
+    """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`."""
+    return walls_and_tapers(bodies, F, limit, min_area)[0]
+
+
+def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, across=None):
+    """(walls, tapers), read in one pass over one field.
+    walls: [(samples of F, mm)]. Two readings, and either refuses: the thickness holding still over F's own samples
+    (`_even_walls`: reaches blades that taper up to about 15 degrees, but hangs on where the samples fell), and the two
+    faces themselves on samples of their own (`_face_patches`: a true wall is found however the solid was meshed).
+    tapers: [{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
+    `limit` for more than TAPER_LONG_MM and are no wall. Told, never refused. `limit` for a taper and TAPER_DEG are our
+    judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
+    walls = _even_walls(bodies, F, limit, min_area, across)
+    seen = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    flat, sloped = _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg()), (_wall_deg(), TAPER_DEG)], across)
+    walls = walls + [(p['idx'], p['mm']) for p in flat if seen.isdisjoint(p['idx'].tolist())]
+    refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    tapers = [{'at': [round(float(v), 3) for v in p['at']], 'mm': p['mm'], 'deg': p['deg'], 'long': p['long']}
+              for p in sloped if p['long'] > TAPER_LONG_MM and refused.isdisjoint(p['idx'].tolist())]
+    return walls, sorted(tapers, key=lambda p: p['mm'])
+
+
+def thin_tapers(tris):
+    """`walls_and_tapers`' tapers of bare triangles. A sign-off takes them from `analyse`'s report instead."""
+    prep, bodies, _ = _read_solid(np.asarray(tris), 1.0, None, False, False)
+    return walls_and_tapers(bodies, thickness_field(bodies))[1] if prep['ok'] else []
+
+
+def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
     # the shank zone carries the solid-shank floor only through the shank measurement below; locally the
@@ -949,6 +1588,27 @@ def check_thickness(F, g, cls, prongs, shank):
         c = CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()]
         locs.append(_loc(F, sel, {'level': 'warn', 'class': c, 'thickness_mm': round(v_, 3),
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
+    floor = THRESHOLDS['print_min_feature']['fail']
+    hair = free_hair(F['hair'], floor)
+    for points, mm in hair:
+        sel = np.unique(np.fromiter(itertools.chain.from_iterable(F['tree'].query_ball_point(points, floor)), np.int64))
+        in_fail[sel] = True
+        locs.append(_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
+                                  'kind': 'hair', 'thickness_mm': round(mm, 3), 'floor_mm': floor,
+                                  'below': 'printer floor'}))
+    if hair:
+        n_fail += len(hair)
+        reasons.append(f'{len(hair)} places of metal standing free under {floor} mm both ways across, thinnest '
+                       f'{min(mm for _, mm in hair):.3f} mm: it will not print or cast')
+    # a designer file's own walls of this kind are told, not refused: its geometry is proven in a factory's hands
+    for sel, mm in walls:
+        locs.append(_loc(F, sel, {'level': 'warn' if designer_file else 'fail',
+                                  'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()], 'kind': 'wall',
+                                  'thickness_mm': round(mm, 3), 'floor_mm': THIN_WALL_MM, 'below': 'printable wall'}))
+    if walls:
+        n_fail += 0 if designer_file else len(walls)
+        reasons.append(f'{len(walls)} walls under {THIN_WALL_MM} mm, thinnest {min(mm for _, mm in walls):.3f} mm: '
+                       + ('as a designer file carries them' if designer_file else 'under what a casting resin prints; not confirmed for wax'))
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
@@ -1014,15 +1674,220 @@ def sp_triu_nonzero(g):
     return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
 
 
-def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
+def without_paper(F, g, across):
+    """F and g for the flow and feeding sums: without the samples on skins under SEAM_MM (`paper_skins` tells them).
+    across: `through` of every sample. Behind such a skin there is no metal to feed through, yet its balls find no face
+    across and fill the hollow beside it: a .005 film read as a 3 mm rod mass in empty space and 21 abrupt steps."""
+    from scipy.spatial import cKDTree
+    keep = ~(across < SEAM_MM)
+    if keep.all():
+        return F, g
+    G = {k: v[keep] for k, v in F.items() if isinstance(v, np.ndarray) and len(v) == len(keep)}
+    G['tree'] = cKDTree(G['P'])
+    G['T'], G['owner'] = local_thickness(G['P'], G['C'], G['R'], G['S'], G['tree'], return_owner=True)
+    g = g[keep][:, keep]
+    G['cells'] = cell_graph(G, g)
+    return G, g
+
+
+def wall_field(bodies, thr, step=None):
+    """The samples the judges' wall rule is read on, over every triangle that can have metal under `thr` behind it:
+    {P, N, L, A, tree}. No random number is used: each such triangle is cut into equal ones of edge `step` or less
+    and read at their middles, so one mesh gives one answer whatever seed drew the other samples, and a patch's area
+    is short or over by no more than `step` along its border. None where no triangle has a face within `thr` behind."""
+    from scipy.spatial import cKDTree
+    step = step or TRUE_STEP_MM
+    turned = np.cos(np.radians(TRUE_WALL_DEG))
+    ways = np.array([d for d in itertools.product((-1, 0, 1), repeat=3) if any(d)], float)
+    ways /= np.linalg.norm(ways, axis=1, keepdims=True)
+    kept, total = [], 0.0
+    for b, body in enumerate(bodies):
+        m = fine_triangles(_to_trimesh(body))           # cut in four, a flat plate's needles took over 9 GB
+        tri, fn = np.asarray(m.triangles), np.asarray(m.face_normals)
+        del m
+        centre = tri.mean(1)
+        rad = np.linalg.norm(tri - centre[:, None], axis=2).max(1)
+        # A face `d` behind a point of triangle k has its centre within rad_k + d + rad_j of k's. Which faces are near
+        # is asked by direction: the 26 directions of a cube, and no normal lies further than _BIN_DEG from its own, so
+        # a face turned within TRUE_WALL_DEG of k's back lies within both of the direction's back. It takes too many,
+        # never too few; `through` then says which have metal behind them.
+        big = float(rad.max())
+        own = np.concatenate([(fn[a:a + 100_000] @ ways.T).argmax(1) for a in range(0, len(fn), 100_000)])   # not all at once
+        near = np.zeros(len(tri), bool)
+        for w in np.unique(own):
+            mine = np.flatnonzero(own == w)
+            back = np.flatnonzero(fn @ ways[w] <= -np.cos(np.radians(TRUE_WALL_DEG + _BIN_DEG)))
+            if not len(back):
+                continue
+            far = cKDTree(centre[back]).query(centre[mine], distance_upper_bound=thr + float(rad[mine].max()) + big,
+                                              workers=-1)[0]
+            near[mine[far <= rad[mine] + thr + big]] = True
+        if near.any():
+            t = tri[near]
+            kept.append((b, t, fn[near]))
+            total += float(np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2)
+    if not kept:
+        return None
+    step = max(step, math.sqrt(total / (0.4 * TRUE_MAX_POINTS)))
+    P, N, L, A = [], [], [], []
+    for b, t, n in kept:
+        edge = np.max([np.linalg.norm(t[:, i] - t[:, i - 1], axis=1) for i in range(3)], axis=0)
+        cuts = np.maximum(1, np.ceil(edge / step).astype(int))
+        area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+        for k in np.unique(cuts):
+            sel = np.flatnonzero(cuts == k)
+            i, j = np.meshgrid(np.arange(k), np.arange(k), indexing='ij')
+            up, down = (i + j) < k, (i + j) < k - 1
+            uv = np.concatenate([np.column_stack([i[up] + 1 / 3, j[up] + 1 / 3]),
+                                 np.column_stack([i[down] + 2 / 3, j[down] + 2 / 3])]) / k
+            o, e1, e2 = t[sel, 0], t[sel, 1] - t[sel, 0], t[sel, 2] - t[sel, 0]
+            P.append((o[:, None] + uv[:, 0, None] * e1[:, None] + uv[:, 1, None] * e2[:, None]).reshape(-1, 3))
+            N.append(np.repeat(n[sel], k * k, axis=0))
+            A.append(np.repeat(area[sel] / (k * k), k * k))
+            L.append(np.full(len(sel) * k * k, b, np.int32))
+    P, N, L, A = (np.concatenate(x) for x in (P, N, L, A))
+    # a fine mesh has many faces to a step: those of one cell facing one way are read as one, with all their area
+    cell = np.floor(P / step).astype(np.int64)
+    cell -= cell.min(0)
+    dims = cell.max(0) + 1
+    key = (((L.astype(np.int64) * 26 + (N @ ways.T).argmax(1)) * dims[0] + cell[:, 0]) * dims[1] + cell[:, 1]) * dims[2] + cell[:, 2]
+    _, first, same = np.unique(key, return_index=True, return_inverse=True)
+    A = np.bincount(same.ravel(), weights=A)
+    P, N, L = P[first], N[first], L[first]
+    return {'P': P, 'N': N, 'L': L, 'A': A, 'tree': cKDTree(P)}
+
+
+def read_walls(bodies, thr):
+    """(wall_field, across, facing) for `true_walls` and `judge_true_walls`; None where there is nothing to read."""
+    W = wall_field(bodies, thr)
+    if W is None:
+        return None
+    facing = np.zeros(len(W['P']))
+    across = through(bodies, W, thr, facing=facing, chunk=500)   # a finely meshed file has 1000 faces in reach
+    W['T'] = np.minimum(across, thr)        # what `patch_place` reads
+    W['bodies'] = bodies
+    return W, across, facing
+
+
+def true_walls(F, across, facing, thr=TRUE_WALL_MM):
+    """[(area mm2, mm, samples)], largest first: metal under `thr` straight across between two faces within
+    TRUE_WALL_DEG of parallel; further out of parallel is a sharp edge. Under SEAM_MM is `paper_skins`' own: one
+    constant ends the one reading and starts the other, so no skin falls between them.
+    Patches nearer than TRUE_JOIN_MM are one, and so are a face and the face behind it, so a place is a wall; one
+    under THIN_WALL_MM2 is a crumb. The judges' wall rule; the figures are the lead's."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    idx = np.flatnonzero((across < thr) & (across >= SEAM_MM) & (facing <= -np.cos(np.radians(TRUE_WALL_DEG))))
+    if not len(idx):
+        return []
+    pairs = cKDTree(F['P'][idx]).query_pairs(TRUE_JOIN_MM, output_type='ndarray')
+    where = np.full(len(across), -1)
+    where[idx] = np.arange(len(idx))
+    behind = where[F['tree'].query(F['P'][idx] - F['N'][idx] * across[idx][:, None], workers=-1)[1]]
+    both = np.column_stack([np.arange(len(idx)), behind])[behind >= 0]
+    pairs = np.concatenate([pairs, both])
+    pairs = pairs[F['L'][idx[pairs[:, 0]]] == F['L'][idx[pairs[:, 1]]]]
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(idx), len(idx)))
+    label = connected_components(joined, directed=False)[1]
+    area = np.bincount(label, weights=F['A'][idx])
+    order = np.argsort(label, kind='stable')
+    groups = np.split(idx[order], np.cumsum(np.bincount(label))[:-1])
+    found = [(float(area[c]), float(np.median(across[sel])), sel) for c, sel in enumerate(groups) if area[c] >= THIN_WALL_MM2]
+    return sorted((w for w in found if not _ledge(F, w[2], w[1])), key=lambda w: -w[0])
+
+
+def _ledge(F, sel, mm) -> bool:
+    """Is this place a step that stands out from thicker metal by less than `LEDGE_SHARE` of its own thickness, such as
+    the lip over a channel's groove (.06 out, .18 thick)? It is no wall: the metal it stands on fills it. Read from the middle of the
+    metal, in the plane between its two faces: every place on a step has its free end that near, and
+    metal at least twice as far the other way. A bridge, a ribbon or a longer lip has places that do not."""
+    body = F['bodies'][F['L'][sel[0]]]
+    turn = np.arange(24) * (2 * math.pi / 24)
+    for i in sel[np.linspace(0, len(sel) - 1, min(len(sel), LEDGE_PLACES)).astype(int)]:
+        n = F['N'][i]
+        u = np.cross(n, np.eye(3)[np.abs(n).argmin()])
+        u /= np.linalg.norm(u)
+        o = F['P'][i] - n * mm / 2
+        ways = [math.cos(a) * u + math.sin(a) * np.cross(n, u) for a in turn]
+        if not any(body.ray_cast(o, o + LEDGE_SHARE * mm * w) and not body.ray_cast(o, o - 2 * mm * w) for w in ways):
+            return False
+    return True
+
+
+def thinnest_across(tris, limit, stones=()) -> tuple | None:
+    """(mm, point): the thinnest metal straight across in any direction under `limit`, on a patch that is no crumb
+    (`true_walls`); None where there is none. Metal at a stone's rim is left out (`stone_rims`); claws and wires are
+    not."""
+    prep, bodies, _ = _read_solid(np.asarray(tris, np.float64), 1.0, None, False, False)
+    if not prep['ok']:
+        return None
+    got = read_walls(bodies, limit)
+    if got is None:
+        return None
+    F, across, facing = got
+    across[stone_rims(F['P'], stones)] = np.inf
+    lo, hi, found = SEAM_MM, limit, None
+    while hi - lo > .005:
+        mid = (lo + hi) / 2
+        walls = true_walls(F, across, facing, mid)
+        if walls:
+            hi, found = mid, min(walls, key=lambda w: w[1])
+        else:
+            lo = mid
+    if found is None:
+        return None
+    _, mm, sel = found
+    return mm, patch_place(F, sel, mm)
+
+
+def stone_rims(P, stones) -> np.ndarray:
+    """Which points are the metal a setter works over a stone: over or round its edge, from .1 mm under the
+    girdle plane up (bezel lips, cup rims, claw tips). stones: anything with position (girdle centre), direction (out of the seat) and size_mm."""
+    rim = np.zeros(len(P), bool)
+    for stone in stones or ():
+        size = np.atleast_1d(np.asarray(stone.size_mm, float))
+        axis = np.asarray(stone.direction, float)
+        axis = axis / np.linalg.norm(axis)
+        rel = P - np.asarray(stone.position, float)
+        up = rel @ axis
+        out = np.linalg.norm(rel - up[:, None] * axis, axis=1)
+        rim |= (up > -.1) & (up < .5 * size.min()) & (out > .35 * size.min()) & (out < .5 * size.max() + .4)
+    return rim
+
+
+def _mm2(area: float) -> str:
+    """An area as the wall line says it. One decimal from 1 mm2: the built mesh and its STL differ in the second."""
+    return f'{area:.1f}' if area >= 1 else f'{area:.2f}'
+
+
+def judge_true_walls(F, across, facing, stones=()) -> dict | None:
+    """The true walls under TRUE_WALL_MM (RIM_WALL_MM at a stone's rim), added up over the piece: {'area', 'refused',
+    'line', 'places': [(samples, mm, floor)]}, None where there is none. A reading within WALL_TOL_MM of its limit
+    reaches it: a wall drawn at the limit is not failed by its facets. The figures are the lead's ruling."""
+    limit = np.where(stone_rims(F['P'], stones), RIM_WALL_MM, TRUE_WALL_MM)
+    walls = true_walls(F, np.where(across < limit - WALL_TOL_MM, across, np.inf), facing)
+    if not walls:
+        return None
+    total = sum(w[0] for w in walls)
+    places = [(sel, mm, float(np.median(limit[sel]))) for _, mm, sel in walls[:3]]
+    said = ', '.join(f'{mm:.2f} mm over {_mm2(area)} mm2 at {np.round(patch_place(F, sel, mm), 2).tolist()}'
+                     for area, mm, sel in walls[:3])
+    line = (f'walls under {TRUE_WALL_MM} mm ({RIM_WALL_MM} at a stone\'s rim): {_mm2(total)} mm2 of faces on {len(walls)} '
+            f'place{"s" if len(walls) > 1 else ""}, thinnest {min(w[1] for w in walls):.2f} mm; the largest: {said}')
+    return {'area': total, 'refused': total >= WALL_SUM_MM2, 'line': line, 'places': places}
+
+
+def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
-    shifts the cell grid."""
+    shifts the cell grid; turn (3x3) lays it on the piece as if the piece were turned."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
     # one int64 code per (body, cell), ordered as the rows (L, ix, iy, iz): a 1-D unique, not a row-wise one
     # (np.unique(axis=0) on 2.8 M rows x 9 grids was most of 91.stl's flow time, #368)
-    ijk = np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)
+    Q = P if turn is None else P @ np.asarray(turn, float).T
+    ijk = np.floor((Q + np.asarray(offset, float)) / cell).astype(np.int64)
     ijk -= ijk.min(0)
     dims = ijk.max(0) + 1
     key = ((L.astype(np.int64) * dims[0] + ijk[:, 0]) * dims[1] + ijk[:, 1]) * dims[2] + ijk[:, 2]
@@ -1109,6 +1974,15 @@ def _thin_sections(F, g, G, pairs):
     return out
 
 
+def _turn(axis, degrees):
+    """3x3 rotation about a world axis (0 x, 1 y, 2 z)."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    i, j = [a for a in range(3) if a != axis]
+    R = np.eye(3)
+    R[i, i], R[i, j], R[j, i], R[j, j] = c, -s, s, c
+    return R
+
+
 def check_flow(F, g, ring=None, G=None, hot_only=False):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
@@ -1116,8 +1990,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
       sprue marks a mass fed only through a thinner neck, with a modulus (V/A) comparison against the neck
     - thick-to-thin transitions: ratio and gradient across adjacent cells
     - sprue suggestions: hot-spot sprues plus fill-length coverage (designer study 122).
-    The hot-spot count is judged on its median over FLOW_GRID_OFFSETS; G (a cell graph) with hot_only=True
-    returns just that count for one grid."""
+    The hot-spot count of one grid pose is its median over FLOW_GRID_OFFSETS; from FLOW_POSES_FROM up the FLOW_POSES
+    are read too and the worst pose counts. G (a cell graph) with hot_only=True returns just the count of that grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components, dijkstra
     G = F['cells'] if G is None else G
@@ -1236,11 +2110,18 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
     from concurrent.futures import ThreadPoolExecutor
     _graph_edges(F, g)               # cached once, before the threads read it
     with ThreadPoolExecutor(FLOW_GRID_THREADS) as ex:
-        counts = [max_hot] + list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True),
-                                         FLOW_GRID_OFFSETS[1:]))
+        def grids(offsets, turn=None):
+            return list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o, turn), hot_only=True),
+                               offsets))
+
+        counts = [max_hot] + grids(FLOW_GRID_OFFSETS[1:])
+        poses = [int(np.ceil(np.median(counts)))]
+        # a count on a grid has a spread: near the limit the piece is read on turned grids as well
+        if poses[0] >= FLOW_POSES_FROM:
+            poses += [int(np.ceil(np.median(grids(FLOW_GRID_OFFSETS, _turn(*p))))) for p in FLOW_POSES]
     hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
-                'counts': [int(c) for c in counts]}
-    max_hot = int(np.ceil(np.median(counts)))
+                'counts': [int(c) for c in counts], 'poses': poses}
+    max_hot = max(poses)
     risky = [m_ for m_ in masses if m_['porosity_risk']]
     v = 'pass'
     if risky or trans['abrupt_count']:
@@ -1259,6 +2140,8 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
         reasons.append(f"{trans['abrupt_count']} abrupt thick-to-thin steps")
     if max_hot > limit:
         v = 'fail'
+    if len(poses) > 1:
+        reasons.append(f'hot-spot feeders {min(poses)} to {max(poses)} over {len(poses)} grid poses; the worst counts')
     reasons += _feeder_reasons(max_hot)
     return {'verdict': v, 'reasons': reasons, 'hot_feeder_limit': limit,
             'extremes': {'hot_feeders': int(max_hot)}, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
@@ -1282,7 +2165,7 @@ def _print_patch_reasons(locs):
 
 
 def check_print(F, g, prep, bodies_info, inner):
-    """Castable-resin print: minimum feature, sealed (trapped-resin) cavities, loose islands, open skins."""
+    """The printed pattern (limits from resin, not confirmed for wax): minimum feature, sealed cavities, loose islands, open skins."""
     thr = np.full(len(F['T']), THRESHOLDS['print_min_feature']['fail'])
     fails = thin_patches(F, g, thr)
     warns = thin_patches(F, g, np.full(len(F['T']), THRESHOLDS['print_min_feature']['warn']))
@@ -1320,15 +2203,18 @@ def check_print(F, g, prep, bodies_info, inner):
     if prep['nested_shells']:
         v, _ = _verdict(v, 'warn'), reasons.append(f"{len(prep['nested_shells'])} closed shells nested inside the solid "
                                                    "(even-odd slicers print them as sealed cavities)")
+    if prep.get('n_open_edges'):
+        v, _ = _verdict(v, 'warn'), reasons.append(f"{prep['n_open_edges']} open edges in the file as read: "
+                                                   "a hole or an unjoined seam")
     if prep['debris']:
-        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped")
+        reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped (under 4 faces each: 0 mm3 of metal)")
     if n_fail:
         v = 'fail'
     reasons += _print_patch_reasons(locs)
     if cav:
         ext['cavity_mm3'] = cav[0]['volume_mm3']
     if big_cav:
-        v, _ = 'fail', reasons.append(f'{len(big_cav)} sealed cavities trap resin')
+        v, _ = 'fail', reasons.append(f'{len(big_cav)} sealed cavities trap resin or support wax and keep investment out')
     elif cav:
         v = _verdict(v, 'warn')
         reasons.append(f'{len(cav)} sealed micro-cavities < 0.01 mm3')
@@ -1585,7 +2471,7 @@ def solid_bodies(tris):
 
 
 def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0,
-            designer_file=False):
+            designer_file=False, stones=()):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
@@ -1605,7 +2491,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
     if not prep['ok']:
-        rep.update({'verdict': 'fail', 'reason': prep['reason'],
+        rep.update({'verdict': 'fail', 'reason': prep['reason'], 'risky': [],
                     'open_surfaces': [{k: v for k, v in o.items() if k != '_mesh'} for o in prep['open_shells']][:10],
                     'debris_dropped': len(prep['debris']),
                     'checks': {'print': {'verdict': 'fail', 'reasons': ['no closed solid: zero-thickness surfaces only'],
@@ -1613,6 +2499,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         return rep, None
     U = prep['solid']
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
+                     'open_edges_as_read': prep.get('n_open_edges', 0),     # 0 for a solid handed in by the caller
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
                      'enclosed_inverted_shells': len(prep['inverted_enclosed']), 'bodies': len(bodies),
@@ -1635,11 +2522,32 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    thick = check_thickness(F, g, cls, prongs, shank)
+    facing = np.zeros(len(F['T']))
+    across = through(bodies, F, SERVICE_WALL_MM, facing=facing)    # read once, for the walls
+    walls, tapers = walls_and_tapers(bodies, F, across=across)
+    thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
+    got = read_walls(bodies, TRUE_WALL_MM)        # its own samples: the verdict owes nothing to the seed
+    walled = judge_true_walls(*got, stones) if got else None
+    if walled:
+        VF = got[0]
+        VF['cls'] = cls[F['tree'].query(VF['P'], workers=-1)[1]]
+    if walled and walled['refused'] and not designer_file:      # a designer file's own are proven in a factory's hands
+        thick['verdict'] = 'fail'
+        thick['reasons'].insert(0, walled['line'] + ': it will not cast; thicken each to its limit or more')
+        found = [_loc(VF, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(VF['cls'][sel], minlength=5).argmax()],
+                               'kind': 'wall', 'thickness_mm': round(mm, 3), 'floor_mm': floor, 'below': 'wall floor'})
+                 for sel, mm, floor in walled['places']]
+        # a wall another reading has failed already is one place, not two: the gate's line has room for four
+        failed = [np.array(x['centre']) for x in thick['locations'] if x['level'] == 'fail']
+        found = [d for d in found if not any(((c >= np.array(d['bbox_min']) - .2) & (c <= np.array(d['bbox_max']) + .2)).all()
+                                             for c in failed)]
+        thick['locations'] = sorted(thick['locations'] + found, key=lambda d: d['level'] != 'fail')     # stable
+        walled = None
+    thick['caster_walls'] = caster_walls(bodies, F)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
         thick['reasons'].append('no finger hole along a world axis: the shank was not graded')
-    flow = check_flow(F, g, ring)
+    flow = check_flow(*without_paper(F, g, across), ring)
     prn = check_print(F, g, prep, binfo, inner)
     clr = check_clearance(pairs, thick)
     wt = check_weight(U, prep, len(bodies))
@@ -1649,6 +2557,9 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
+    rep['risky'] = (risky_walls(F, g) + ([f'RISKY: {walled["line"]}'] if walled else []) + narrow_gaps(F, U)
+                    + paper_skins(bodies, F))
+    rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()

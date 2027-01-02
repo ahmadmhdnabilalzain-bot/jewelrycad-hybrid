@@ -5,6 +5,9 @@
     uv run python tools/proof_run.py merge --out jobs/proof/merged jobs/proof/m1 jobs/proof/m2
     uv run python tools/proof_run.py report jobs/proof/merged/merged.json
 
+This scores the older automatic pipeline, not the agent that builds the pieces now (ledger #79), as the launch gate does.
+The score of the agent's jobs is tools/proof_jobs.py.
+
 Each design is a customer job: engine/retry.guarded_job (photo gate, full CAD, every check, retry and escalation), run
 with the helpers of the launch gate (tools/launch_gate.py, launch_gate_local.py, gate_rules.py), never a private copy.
 
@@ -56,6 +59,7 @@ import statistics
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -196,9 +200,9 @@ class InputProblem(Exception):
 PHOTO_SUFFIXES = ('.jpg', '.jpeg', '.png', '.webp')
 
 
-def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
+def extract_photos(archive: Path, dest: Path, only: str | None = None) -> dict[str, str]:
     """{sha256: path} of the photos in a zip and in its nested zips. Only photos are written, under their own hash, so
-    no member name is trusted and no designer file of the archive reaches the disk."""
+    no member name is trusted and no designer file of the archive reaches the disk. only: the one sha256 to write."""
     dest.mkdir(parents=True, exist_ok=True)
     found: dict[str, str] = {}
 
@@ -211,6 +215,8 @@ def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
                 elif suffix in PHOTO_SUFFIXES:
                     data = z.read(name)
                     sha = hashlib.sha256(data).hexdigest()
+                    if only not in (None, sha):
+                        continue
                     f = dest / f'{sha}{suffix}'
                     f.write_bytes(data)
                     found[sha] = str(f)
@@ -219,23 +225,44 @@ def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
     return found
 
 
-def _zip_index(release: str, name: str) -> dict[str, Path]:
-    """extract_photos of a release archive, downloaded once."""
+def _zip_photo(release: str, name: str, want: str) -> Path | None:
+    """The one photo of a release archive with this sha256, and no other: the archive is downloaded once."""
     work = DATA / 'archives' / Path(name).stem
-    index = work / 'index.json'
-    if not index.exists():
-        GR.write_json(index, extract_photos(GL.download(release, name, work), work / 'photos'))
-    return {k: Path(v) for k, v in json.loads(index.read_text()).items()}
+    kept = [f for f in (work / 'photos').glob(f'{want}.*') if GR.file_sha256(f) == want]
+    found = kept or list(extract_photos(GL.download(release, name, work), work / 'photos', want).values())
+    return Path(found[0]) if found else None
+
+
+def cut_out(photo: Path, rings: list) -> Path:
+    """The photo with its ground taken away, as cut.png beside it. rings: the piece's outline first, then its openings, in the
+    photo's pixels [[x, y], ..]. For a build that needs the cut-out where only the museum's own picture is public."""
+    from PIL import Image, ImageDraw, ImageOps
+    im = ImageOps.exif_transpose(Image.open(photo)).convert('RGB')        # its glow stays: the outline cuts it off
+    alpha = Image.new('L', im.size)
+    draw = ImageDraw.Draw(alpha)
+    for ring, value in zip(rings, (255, *[0] * (len(rings) - 1))):
+        draw.polygon([tuple(p) for p in ring], fill=value)
+    im.putalpha(alpha)
+    im.save(photo.with_name('cut.png'))
+    return photo.with_name('cut.png')
 
 
 def fetch_file(source: dict, dest: Path) -> Path:
-    """One input file, checked against its sha256. Holdout targets are refused by GL.download."""
+    """One input file, checked against its sha256; with `outline_px` it is then cut out (`cut_out`). Holdout targets are
+    refused by GL.download."""
     want = source['sha256']
     try:
         if 'path' in source:
             f = ROOT / source['path']
+        elif 'url' in source:          # a piece's own photo.yaml: a public picture, fetched once
+            f = dest / 'photo'
+            if not f.exists():
+                dest.mkdir(parents=True, exist_ok=True)
+                request = urllib.request.Request(source['url'], headers={'User-Agent': 'jewelrycad-bench'})
+                with urllib.request.urlopen(request, timeout=60) as answer:
+                    f.write_bytes(answer.read())
         elif 'zip' in source:
-            f = _zip_index(source['release'], source['zip']).get(want)
+            f = _zip_photo(source['release'], source['zip'], want)
             if f is None:
                 raise InputProblem(f"no file with sha256 {want[:12]} in {source['zip']}")
         else:
@@ -247,7 +274,7 @@ def fetch_file(source: dict, dest: Path) -> Path:
         raise InputProblem(f'{type(e).__name__}: {getattr(e, "stderr", None) or e}'.strip()[:300]) from e
     if got != want:
         raise InputProblem(f'{f.name} is another file than the set names (sha256 {got[:12]}, expected {want[:12]})')
-    return f
+    return cut_out(f, source['outline_px']) if source.get('outline_px') else f
 
 
 def fetch_inputs(row: dict, data: Path = DATA / 'in') -> dict:

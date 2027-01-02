@@ -1,4 +1,6 @@
-"""The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
+"""Built for one photo's ring (rg154), not a ring style: do not pick it for a new ring.
+
+The split band with a star frame (brief 16; training pair rg154): a closed flat band with a bead-set row, a second
 strip that parts from it at the back and climbs one side to the centre stone, and three open rhombus leaves round a
 claw head (the fourth quarter is the strip's).
 
@@ -92,7 +94,7 @@ def design(ctx: Context) -> Design:
                           "star_head", ci)]
     r = r0 + BAND_T - GIRDLE_SINK
     for x in row_arcs(int(row.count), rw, k):
-        a = x / r0
+        a = x / r  # at the stones' own radius: measured at the finger they stood 1.13x too far apart
         stones.append(StoneIntent(row.shape, (rw,), (round(r * math.sin(a), 4), round(y_row, 4), round(r * math.cos(a), 4)),
                                   (round(math.sin(a), 6), 0.0, round(math.cos(a), 6)), "pave", "shank", ri))
     soft = {"edges": "soft", "edge_radius": SL.EDGE}
@@ -136,6 +138,21 @@ def _strand(r0: float, w: float, t: float, y_row: float, y_stone: float):
     return SL._sweep(path, SL._flat_section(w, t - 2 * STRIP_INSET), "the second strip")
 
 
+def _edge_cuts(stones: list[dict], w: float) -> list:
+    """The bright cut carried out over both sides of the band, along each row stone. The round cut alone stopped 0.095
+    short of the edge and left the band's rounded corner standing as a fin that thin, which no casting holds. The beads
+    hold the stone; the band keeps its width, and a rim of (w - stone) / 2 less the seat's fit at the girdle."""
+    out = []
+    for s in stones:
+        d = max(s["size_mm"])
+        n = np.asarray(s["direction"], float) / np.linalg.norm(s["direction"])
+        y = np.array([0.0, 1.0, 0.0])
+        frame = np.c_[np.cross(y, n), y, n, np.asarray(s["position"], float)]      # position: the girdle's top
+        half = d / 2 + ROW_GAP / 2 + P.BRIGHT_PAST_MM                              # along the row, as the round cut
+        out.append(m3d.Manifold.cube([2 * half, w + 0.02, d]).translate([-half, -(w + 0.02) / 2, 0.0]).transform(frame))
+    return out
+
+
 def _leaf_polygon(profile: tuple, k: float) -> np.ndarray:
     """A rhombus outline from its (distance, half width) profile, along +x, counter-clockwise."""
     low = [(k * d, -k * h) for d, h in profile]
@@ -176,8 +193,13 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.star.band":
         solid = _band(r0, float(p["w"]), float(p["t"]), float(p["y"]))
         stones = P._stones_of(d, e["name"])
-        cutters, beads, placed = P.seat_stones(stones, e["name"], karat)
-        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=beads + _outer_beads(placed))]
+        cutters, _, placed = P.seat_stones(stones, e["name"], karat)
+        cutters += P.bright_cuts(stones, ROW_GAP)
+        # off the band's own solid, not as a cutter: a cutter would shave the leaf leaning on the band to a feather
+        for cut in _edge_cuts(stones, float(p["w"])):
+            solid -= cut
+        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed, karat=karat),
+                     meta={"row_beads": True})]
     if e["template"] == "shank.star.strand":
         return [Part(e["name"], "shank", _strand(r0, float(p["w"]), float(p["t"]), float(p["y_row"]),
                                                  float(p["y_stone"])))]
@@ -186,11 +208,3 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.star.head":
         return [_centre_head(p["shape"], float(p["stone"]), int(p["claws"]), id_mm, karat, float(p["y"]))]
     raise PlanGap(f"{e['name']}: cad.shank_star builds no {e['template']}")
-
-
-def _outer_beads(placed: list) -> list:
-    """The row's stones at the end of a run are beaded on one side only by the shared beads: two more beads on each
-    side that faces no neighbour (cad.shank_loop._end_beads for each run; the window stone beads itself)."""
-    ordered = sorted(placed, key=lambda s: math.atan2(s.position[0], s.position[2]))
-    mid = len(ordered) // 2
-    return [b for run in (ordered[:mid], ordered[mid + 1:]) if len(run) > 1 for b in SL._end_beads(run)]

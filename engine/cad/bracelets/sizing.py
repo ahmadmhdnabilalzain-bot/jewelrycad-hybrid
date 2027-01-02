@@ -20,6 +20,8 @@ def flexible_length(design: Design, spec=None) -> tuple[float, str]:
     o = design.order
     if o.length_mm is not None:
         return float(o.length_mm), "ordered length"
+    if o.default_mm is not None:
+        return float(o.default_mm), f"{o.default_mm:.0f} mm, the usual anklet (no size ordered: assumed)"
     wrist = o.wrist_mm if o.wrist_mm is not None else 160.0
     how = f"wrist {wrist:.0f} + 19 mm comfort" + ("" if o.wrist_mm is not None else " (no size ordered: assumed)")
     return float(wrist + 19.0), how

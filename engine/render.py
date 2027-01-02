@@ -30,11 +30,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
@@ -243,12 +245,14 @@ PRESETS = {
     "check": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "clamp_indirect": 8.0, "max_bounces": 16,
               "glossy": 8, "transmission": 8, "denoise": True},
     # the catalogue hero (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side with
-    # OpenImageDenoise on albedo and normal passes. 64 samples to a 0.02 noise floor: against 96 to 0.01 the denoised
-    # pictures differ by 0.49/255 on average, for well over half the time (RENDER-06)
-    "final": {"size": 4000, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
+    # OpenImageDenoise on albedo and normal passes. 16 samples (RJ-01): against 32 at this size the denoised pictures
+    # differ by 0.7/255 on average with the same brightness on stones and gold, for 55 % of the time. (16 darkened the
+    # stones of a 1536 px picture, so the smaller presets keep theirs.)
+    # sweep_px: the paper behind it, drawn finer than the other views' (render/scene.py SWEEP_PX)
+    "final": {"size": 4000, "sweep_px": 768, "samples": 16, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
-    # the other catalogue views
-    "catalogue": {"size": 2048, "samples": 64, "adaptive_threshold": 0.02, "clamp_indirect": 8.0, "max_bounces": 16,
+    # the other catalogue views: FOUNDER_INSTRUCTIONS row 53 wants every customer picture 3000 px or more
+    "catalogue": {"size": 3000, "samples": 16, "adaptive_threshold": 0.05, "clamp_indirect": 8.0, "max_bounces": 16,
                   "glossy": 8, "transmission": 16, "denoise": True},
     # the gold-v1 deliverable (#162): 2048 px
     "final_2k": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -273,6 +277,10 @@ VIEWS = {
                 "high": (0, 35), "low_hero": (20, -12), "back": (180, 4)},
 }
 VIEWS["earring"] = VIEWS["pendant"]
+# a brooch (or pin) faces the camera as worn; its pin and catch are part of what is sold, so two views show the back
+# Slants are shallow: a broad polished face turned 25 degrees mirrors the dark panel and renders 70 % dark.
+VIEWS["brooch"] = {"front": (0, 4), "hero": (10, 8), "three_quarter_left": (-10, 8), "side": (75, 8),
+                   "high": (0, 20), "low_hero": (12, -10), "back": (180, 4), "back_three_quarter": (150, 10)}
 # Alternate angles for render_job: rendered only when the design has too few catalogue views, the way a
 # photographer re-shoots an angle that doesn't work (a smooth flank seen edge-on, a blown highlight). Each one is
 # still judged; only catalogue views are ever offered.
@@ -283,17 +291,18 @@ ALT_VIEWS = {
     "pendant": {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_three_quarter": (150, 10)},
 }
 ALT_VIEWS["earring"] = ALT_VIEWS["pendant"]
+ALT_VIEWS["brooch"] = {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_left": (-150, 15)}
 # from below, for the picture check only (RENDER-07): seats, galleries and drain holes that no catalogue view shows. A
 # pendant's is its back
 UNDER_VIEWS = {"ring": {"underside": (30, -38)}, "bracelet": {"underside": (30, -45)}, "pendant": {"underside": (155, -20)}}
-UNDER_VIEWS["earring"] = UNDER_VIEWS["pendant"]
+UNDER_VIEWS["earring"] = UNDER_VIEWS["brooch"] = UNDER_VIEWS["pendant"]
 # views that can open the approval page (render_01), in order of preference
 HERO_VIEWS = {"ring": ("hero", "low_hero", "three_quarter_left"), "bracelet": ("hero", "three_quarter_left", "front"),
               "pendant": ("front", "hero", "three_quarter_left")}
-HERO_VIEWS["earring"] = HERO_VIEWS["pendant"]
+HERO_VIEWS["earring"] = HERO_VIEWS["brooch"] = HERO_VIEWS["pendant"]
 JOB_MIN_VIEWS, JOB_MAX_VIEWS = 6, 8  # web/ENGINE_CONTRACT.md build: 6-8 angles
 TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
-TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
+TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8, "brooch": 8}
 
 # Khronos PBR Neutral keeps the metal's base colour through the highlights (AgX greys rose gold out) and is
 # made for product shots; it ships with Blender 4.2+.
@@ -330,6 +339,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
     - bracelet: laid flat, thinnest PCA axis up (the designers' STLs already lie flat in XY).
     - pendant / earring: thinnest axis towards the camera, longest axis up (bail on top for the export
       convention, where pendants lie flat with the bail towards +Y).
+    - brooch: faces the camera as the file draws it (face +Z, top +Y, pin behind), never turned onto its long side.
     """
     sub = _surface_points(mesh)
     R = np.eye(3)
@@ -345,7 +355,7 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
         flat_xy = ext[2] <= 0.6 * min(ext[0], ext[1])
         if flat_xy:
             # keep the file's own in-plane orientation; long side along X
-            R = np.eye(3) if ext[0] >= ext[1] else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
+            R = np.eye(3) if ext[0] >= ext[1] or kind == "brooch" else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
         else:
             _, vt = J._pca_frame(sub)
             R = vt.copy()  # x largest, y middle, z thinnest
@@ -353,6 +363,8 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
             # stand it up: long axis (x) → up (+Z), thin axis (z) → towards the camera (-Y), middle → -X.
             # For a flat file with the bail towards +Y this puts the bail on top and the face (+Z) to camera.
             R = np.array([[0, -1.0, 0], [0, 0, -1.0], [1.0, 0, 0]]) @ R
+        elif kind == "brooch":
+            R = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]) @ R
     if np.linalg.det(R) < 0:
         R[0] *= -1
     q = np.asarray(mesh.vertices, float) @ R.T  # exact bounds: the piece must touch the floor
@@ -366,6 +378,22 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
 # ---------------------------------------------------------------------------------------------------------
 # Gem solids for rendering: faceted, so the stones sparkle (the 3DM placement solids are smooth revolves)
 # ---------------------------------------------------------------------------------------------------------
+
+UPRIGHT_KINDS = ("pendant", "earring", "brooch")
+
+
+def frame_pose(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
+    """4x4 transform of a piece that is in the engine/cad frame already: no pose guess. A ring stands and a bracelet lies as
+    built; a flat piece is built face +Z, top +Y (cad/necklaces.py, cad/pendant_build.py) and is stood up to face the camera
+    (-Y). On the floor (z = 0), or the sweep hides what is under it (H3's band bottom, 2026-10-27)."""
+    M = np.eye(4)
+    if kind in UPRIGHT_KINDS:
+        M[:3, :3] = [[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]
+    q = np.asarray(mesh.vertices, float) @ M[:3, :3].T
+    lo, hi = q.min(0), q.max(0)
+    M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    return M
+
 
 def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
     """The render solid of one placed stone, in the stone's own file coordinates. A cabochon is the very body the files
@@ -667,6 +695,78 @@ def world_rotation(cam_rotation: np.ndarray, ref=WORLD_REF_VIEW) -> np.ndarray:
     """Rotation applied to the world lookup vector (Blender Mapping node, type Point) so the environment
     sits around each camera exactly as around the reference view: world → camera → reference frame."""
     return look_rotation(*ref) @ cam_rotation.T
+# A broad flat polished face mirrors one patch of the tent, and where that patch is a black flag the picture shows a dark
+# brown plate (.72 of a pendant's metal). The photographer then moves a white card into the mirror: the tent is turned
+# round that view until the face shows a lit gradient. A piece without such a face is lit as before.
+FACE_SHARE = .30        # of the metal's area in the picture, to call it the face of the view
+FACE_DARK = .5          # of the sweep's white: a mirror direction darker than this draws the face dark
+FACE_GRADIENT = .10     # (p95 - p5) / p95 of the levels across the face: less is one flat colour
+FACE_GRADIENT_SET = .50 # what a turned tent must give: the picture's own spread is well under the levels'
+FACE_LEVELS = (.6, 2.5)  # the median the turned tent must give: lit, not burnt out
+TURNS = sorted(((yaw, pitch) for yaw in range(-70, 71, 5) for pitch in range(-45, 46, 5)),
+               key=lambda t: (abs(t[0]) + abs(t[1]), abs(t[1]), t))
+
+
+@functools.cache
+def _tent_level() -> np.ndarray:
+    return LIB.tent_envmap(MATRIX_STUDIO, 720)[..., 0] / LIB.SWEEP_WHITE
+
+
+def _flat_face(metal: trimesh.Trimesh, cam: "Camera"):
+    """(points spread evenly over it, normal) of the broad flat face this camera sees, or None."""
+    n, centre, area = metal.face_normals, metal.triangles_center, metal.area_faces
+    seen = np.clip(np.einsum("ij,ij->i", n, cam.location - centre) / np.linalg.norm(cam.location - centre, axis=1), 0, None)
+    shown = area * seen
+    keys, of = np.unique(np.round(n, 2), axis=0, return_inverse=True)
+    sums = np.bincount(of.ravel(), shown, len(keys))
+    best = int(np.argmax(sums))
+    if shown.sum() <= 0 or sums[best] / shown.sum() < FACE_SHARE:
+        return None
+    on = of.ravel() == best
+    rng = np.random.default_rng(0)
+    pick = rng.choice(np.nonzero(on)[0], 2000, p=area[on] / area[on].sum())
+    a, b = rng.random((2, len(pick), 1))
+    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+    v0, v1, v2 = np.moveaxis(metal.triangles[pick], 1, 0)
+    return v0 + a * (v1 - v0) + b * (v2 - v0), n[on][0]
+
+
+def face_levels(metal: trimesh.Trimesh, cam: "Camera", turn: np.ndarray, face=None) -> np.ndarray:
+    """What the flat face of this view mirrors, point by point, with the tent turned by `turn`."""
+    points, normal = face or _flat_face(metal, cam)
+    view = cam.location - points
+    view /= np.linalg.norm(view, axis=1, keepdims=True)
+    mirrored = 2 * (view @ normal)[:, None] * normal - view
+    d = mirrored @ (turn @ world_rotation(cam.rotation)).T
+    env = _tent_level()
+    u = (0.5 - np.arctan2(d[:, 1], d[:, 0]) / (2 * np.pi)) % 1
+    v = 0.5 + np.arcsin(np.clip(d[:, 2], -1, 1)) / np.pi
+    return env[np.minimum((v * env.shape[0]).astype(int), env.shape[0] - 1), (u * env.shape[1]).astype(int) % env.shape[1]]
+
+
+def _spread(levels: np.ndarray) -> float:
+    lo, hi = np.percentile(levels, [5, 95])
+    return float((hi - lo) / max(hi, 1e-9))
+
+
+def tent_turn(metal: trimesh.Trimesh, cam: "Camera") -> np.ndarray:
+    """The turn of the tent for this view: none, unless a broad flat face would be drawn dark or as one flat colour."""
+    face = _flat_face(metal, cam)
+    if face is None:
+        return np.eye(3)
+
+    def lit(levels, gradient=FACE_GRADIENT) -> bool:
+        return (levels < FACE_DARK).mean() < .02 and _spread(levels) >= gradient
+    if lit(face_levels(metal, cam, np.eye(3), face)):
+        return np.eye(3)
+    for yaw, pitch in TURNS:
+        turn = Rotation.from_euler("zx", (yaw, pitch), degrees=True).as_matrix()
+        levels = face_levels(metal, cam, turn, face)
+        if lit(levels, FACE_GRADIENT_SET) and FACE_LEVELS[0] <= np.median(levels) <= FACE_LEVELS[1]:
+            return turn
+    return np.eye(3)
+
+
 LIGHT_POWER = 25.0  # watts per (distance in scene units)^2; 1 unit = 1 mm, so Blender sees metres
 
 # The catalogue studio (#194, ledger #53/#54: "contrasty, sculpted reflections, dark and light bands, not a flat,
@@ -773,6 +873,7 @@ class RenderJob:
     studio: str | None = None  # None = STUDIO
     conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
     #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
+    inlays: list = field(default_factory=list)  # (inlay_key, fill mesh): laid in after casting, hidden with the stones
 
 
 def _rig_args(mk: str) -> dict:
@@ -854,6 +955,41 @@ def gem_config(key: str, size: float) -> dict:
     return {"type": "gem", **g, **({"fire": g["fire"] * MELEE_FIRE} if key.endswith("__melee") else {})}
 
 
+def inlay_key(info: dict) -> str:
+    """The look (bench.finish.material) of one fill from its 3DM record: enamel_<colour>, onyx, mother_of_pearl or a
+    stone. engine/inlays.py names the material and the colour apart; a bench fill's material already names both."""
+    from bench import finish
+    material, colour = str(info.get("material") or ""), str(info.get("colour") or "")
+    key = f"enamel_{colour}" if material in ("enamel", "lacquer") else material
+    try:
+        finish.material(key)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"inlay of material {material!r}, colour {colour!r}: no look for it") from e
+    return key
+
+
+def inlay_config(key: str) -> dict:
+    """The scene.py material of the fills of one `inlay_key`."""
+    from bench import finish
+    m = finish.material(key)
+    if "Transmission Weight" in m:
+        return gem_config(LIB.gem_key(key), LIB.GEM_COLOUR_MM)
+    return {"type": "opaque_gem", "body": list(m["Base Color"][:3]), "roughness": m["Roughness"], "n": m["IOR"],
+            "polarised": True}
+
+
+def inlays_from_3dm(path) -> list[tuple[str, trimesh.Trimesh, dict]]:
+    """The fills on layer Inlays of an export.py 3DM, as export takes them: (name, mesh, {material, colour..})."""
+    import rhino3dm
+
+    model = rhino3dm.File3dm.Read(str(path))
+    if model is None:
+        raise ValueError(f"{path}: not a readable 3DM")
+    layers = {i: lay.FullPath for i, lay in enumerate(model.Layers)}
+    return [(o.Attributes.Name, _rhino_mesh_to_trimesh(o.Geometry), dict(o.Attributes.GetUserStrings()))
+            for o in model.Objects if layers.get(o.Attributes.LayerIndex) == "Inlays"]
+
+
 def sweep_camera(c: "Camera", size: float) -> dict:
     """What scene.py needs to place the sweep for one camera. A camera under the table's top looks at the paper's
     underside: the whole frame was blank (RENDER-01: the pendant's low views), so there the sweep is not in the picture
@@ -867,11 +1003,8 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
-        # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
-        lo, hi = job.metal_mesh.bounds
-        M = np.eye(4)
-        M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    if job.conventional:
+        M = frame_pose(job.metal_mesh, kind)
     else:
         M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
@@ -907,6 +1040,16 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
         np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
         objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"),
                         "material": gem_config(g, float(np.median(across[g])))})
+    by_inlay: dict[str, list] = {}
+    for key, fill in job.inlays:
+        by_inlay.setdefault(key, []).append(fill.copy().apply_transform(M))
+    for key, ms in sorted(by_inlay.items()):
+        im = trimesh.util.concatenate(ms)
+        allpts.append(im.vertices)
+        if not job.show_stones:  # the metal alone: its cells empty, as its seats are
+            continue
+        np.savez(work / f"inlay_{key}.npz", V=im.vertices.astype(np.float32), F=im.faces.astype(np.int32))
+        objects.append({"name": f"inlay_{key}", "mesh": str(work / f"inlay_{key}.npz"), "material": inlay_config(key)})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
     views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {}), **UNDER_VIEWS.get(kind, {})}
@@ -933,6 +1076,7 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             cam["resolution"] = resolution(preset["size"], c.aspect)
             cam["dof"] = dof_for(c, hull, preset["size"])
         if mx:
+            cam["world_rotation"] = (tent_turn(metal, c) @ world_rotation(c.rotation)).tolist()
             cam |= sweep_camera(c, size) | {"mask_out": str(work / "masks" / f"{n}.png")}
         cams.append(cam)
     if job.turntable:
@@ -991,8 +1135,8 @@ def silhouette_mask(V: np.ndarray, F: np.ndarray, cam: dict, size) -> np.ndarray
     xy = np.c_[(uv[:, 0] - sx) * L + w / 2, h / 2 - (uv[:, 1] - sy) * L]
     im = Image.new("1", (w, h), 0)
     dr = ImageDraw.Draw(im)
-    for tri in xy[np.asarray(F)]:
-        dr.polygon([tuple(p) for p in tri], fill=1)
+    for tri in xy[np.asarray(F)].reshape(-1, 6).tolist():  # plain floats: PIL takes them at twice the speed
+        dr.polygon(tri, fill=1)
     return np.array(im, bool)
 
 
@@ -1617,6 +1761,13 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     if across < piece_px:
         fails.append(f"piece {across} px across < {piece_px}")
     if stones:
+        from scipy import ndimage
+        from bench import finish
+        for o in cfg["objects"]:
+            if o["name"].startswith("gem_"):
+                key = o["name"][4:].split("__")[0]
+                own = ndimage.binary_erosion(seen_gems & mesh_silhouette(o["mesh"], cam, (h, w)))
+                fails += [f"{key} stones {why}" for why in RJ.stone_failures(im / 255, own, finish.material(key))]
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
             cont = RJ.gem_containment(gm, mm)
@@ -1633,7 +1784,7 @@ SCALED_FLOORS = (*LOOK_DEV_PRESETS, "catalogue")  # presets whose pixel floors f
 
 def pixel_floors(preset: str | None) -> tuple[int, int]:
     """(long side, piece across) floors in px for a view. The deliverable presets keep the catalogue floors
-    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 2048 px catalogue views and the look-dev presets scale them by
+    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px); the 3000 px catalogue views and the look-dev presets scale them by
     their size against `final`, so a 1024 px preview is judged on its look and framing (768 / 640 px) as before #302,
     which rejected every preview view on resolution alone (#346)."""
     if preset in SCALED_FLOORS:
@@ -1644,7 +1795,17 @@ def pixel_floors(preset: str | None) -> tuple[int, int]:
 
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
     """Silhouette of every object (metal and stones) in one view."""
-    return np.logical_or.reduce([mesh_silhouette(o["mesh"], cam, shape) for o in cfg["objects"]])
+    camera = json.dumps({k: cam[k] for k in ("location", "rotation", "lens_mm", "sensor_mm", "shift")})
+    h, w = int(shape[0]), int(shape[1])
+    bits = _piece_bits(tuple(o["mesh"] for o in cfg["objects"]), camera, (h, w))
+    return np.unpackbits(bits, count=h * w).reshape(h, w).view(bool)
+
+
+@functools.lru_cache(maxsize=64)
+def _piece_bits(meshes: tuple, camera: str, shape: tuple) -> np.ndarray:
+    """`piece_mask` packed to a bit a pixel: every view is developed before any is judged, and both need it."""
+    cam = json.loads(camera)
+    return np.packbits(np.logical_or.reduce([mesh_silhouette(m, cam, shape) for m in meshes]))
 
 
 MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
@@ -1852,6 +2013,17 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
+# Views developed and judged at once after Blender has finished (numpy, scipy and zlib let go of the interpreter, so
+# they share the cores); not more, a view at 4000 px holds about 1.5 GB while it is worked on.
+POST_WORKERS = min(3, os.cpu_count() or 1)
+
+
+def per_view(fn, cameras: list[dict]) -> dict:
+    """{view name: fn(camera)}, POST_WORKERS at a time."""
+    with ThreadPoolExecutor(POST_WORKERS) as pool:
+        return dict(zip((c["name"] for c in cameras), pool.map(fn, cameras)))
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
@@ -1871,16 +2043,20 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]
         target = mt.get("meter", METER_TARGET)
+        stills = [c for c in cfg["cameras"] if not c["name"].startswith("turn_")]
+        developed = per_view(lambda c: develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c,
+                                                      offset=job.exposure), stills) if mx else {}
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             depth = None
             if mx:
                 if c["name"].startswith("turn_") and turn is not None:
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, exposure=turn[0])
-                else:
+                elif c["name"].startswith("turn_"):
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, offset=job.exposure)
-                    if c["name"].startswith("turn_"):
-                        turn = (e,)
+                    turn = (e,)
+                else:
+                    e = developed[c["name"]]
             elif cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
                 tone = mt.get("catalogue_tone")
                 mm = object_masks(cfg, c, _exr_shape(c["linear_out"]))[1] if tone else None
@@ -1923,14 +2099,15 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                   "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
                   "device": timings["device"],
                   "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
-        for c in cfg["cameras"]:
-            if c["name"].startswith("turn_"):
-                continue
+        verdicts = per_view(lambda c: matrix_verdict(cfg, c, Path(c["out"]), len(job.stones) > 0 and job.show_stones),
+                            stills) if judge and mx else {}
+        for c in stills:
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
+                   "sweep_px": timings.get("sweep_px", {}).get(c["name"]),  # None: no sweep behind this view
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge and mx:
-                row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
+                row.update(verdicts[c["name"]])
                 if vision is not None and job.show_stones and c["name"] in vision_views(cfg["cameras"], cfg["kind"]):
                     row = vision_row(row, vision, png, METALS[cfg["metal"]]["label"], bool(job.stones), job.name)
             elif judge:
@@ -2018,21 +2195,23 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 
 def job_piece(mesh, gems, metal: str = "yellow", karat=None, name: str = "design", kind: str | None = None,
               stone_material: str | None = None, seats=None, invent_stones: bool = True, exposure: float = 0.0,
-              reframe: bool = False, conventional: bool = False):
-    """The render_schedule.Piece of a job: its metal key, its kind and its stones (`render_job` says how)."""
+              reframe: bool = False, conventional: bool = False, inlays=(), photo_stones: int | None = None):
+    """The render_schedule.Piece of a job: its metal key, its kind, its stones and fills (`render_job` says how)."""
     import render_schedule as RS
     import seat_stones as SS
     material = stone_material or (gems[0].material if gems else "diamond")
-    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones)
+    stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones,
+                                  **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}),
+                                  **({} if photo_stones is None else {"photo_stones": photo_stones}))
     return RS.Piece(mesh, stones, metal_key(metal, karat), kind or piece_kind(mesh), name, float(exposure), bool(reframe),
-                    bool(conventional), seats_found)
+                    bool(conventional), seats_found, [(inlay_key(info), fill) for _, fill, info in inlays])
 
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
                options=OPTIONS, views: list | None = None, invent_stones: bool = True,
-               conventional: bool = False) -> list[Path]:
+               conventional: bool = False, inlays=(), photo_stones: int | None = None) -> list[Path]:
     """The catalogue renders of a job on this machine (render_schedule.render_catalogue): the cast mesh + its
     `export.Stone` gems → two sets (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and
     out_dir/metal_only/render_01.png … (the metal with its seats, prongs and holes empty by design), hero first, plus
@@ -2041,14 +2220,17 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     gems: the job's stone placements; when there are none, a stone of `stone_material` goes into every seat that
     `seat_stones.detect_seats` finds (designer STLs, uploads). `metal` is a job.py gold colour (yellow/rose/white), a
     render key or an export alloy key; `karat` picks the karat alloy. preset (or $JOB_RENDER_PRESET): one preset for
-    every view; by default the schedule's own sizes, a 4000 px hero and 2048 px views. `exposure` and `reframe` come
+    every view; by default the schedule's own sizes, a 4000 px hero and 3000 px views. `exposure` and `reframe` come
     from the retry ladder. `vision`: see `vision_provider` (default $JOB_RENDER_VISION). invent_stones=False
     (engine/job.py, #285): only the job's own placements, a seat without one stays empty and fails the gate.
-    conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
-    turntable: frames of a turntable GIF, from the first option."""
+    conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (`frame_pose`: a flat piece is built
+    face +Z, top +Y, and is stood up).
+    turntable: frames of a turntable GIF, from the first option. inlays: the fills of the cells, as export takes them
+    ((name, mesh, info)); they are drawn with the stones. photo_stones: the count on the order's photo; fewer gems
+    than that are not catalogue (seat_stones.fill)."""
     import render_schedule as RS
     piece = job_piece(mesh, gems, metal, karat, name, kind, stone_material, seats, invent_stones, exposure, reframe,
-                      conventional)
+                      conventional, inlays, photo_stones)
     preset = preset or os.environ.get("JOB_RENDER_PRESET") or None
     files, _ = RS.render_catalogue(piece, out_dir, vision_provider(vision), preset, options, views)
     if turntable:

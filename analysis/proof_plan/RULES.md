@@ -4,8 +4,8 @@
 `analysis/audit_2026-12-21/packages/`, and `analysis/FULL_CAD.md`. List the existing code for your topic first: this
 repo already holds a lot, reuse it before you write anything new.
 
-**Branch:** work from `claude/sharp-shannon-jeh74i`. Push only to your own branch. Open one draft pull request with base
-`claude/sharp-shannon-jeh74i`. Never push to `main` or to the base branch, never merge, never approve. When the base
+**Branch:** work from the current base, named at the top of [HANDOVER.md](../../HANDOVER.md). Push only to your own branch. Open one
+draft pull request with that base. Never push to `main` or to the base branch, never merge, never approve. When the base
 moves, merge it into your branch (no rebase, no force push).
 
 **Never:**

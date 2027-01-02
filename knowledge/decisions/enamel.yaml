@@ -1,0 +1,116 @@
+# Enamel: whether the metal takes it, the cell, the order of work. The row's format is in settings.yaml.
+decisions:
+
+  enamel_karat_and_alloy:
+    question: Which karat and colour of gold takes fired enamel, and which alloy is refused?
+    when: a customer wants enamel flowers or colour on gold, choosing 14k, 18k, 21k or 22k, yellow, white or rose
+    for: [enamel]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "Not every gold takes it: use 18k or 22k yellow with no zinc or under 2 percent; the higher the karat the easier. Up to 10 percent zinc (many 14k and lower) works only with care and best in opaque colours. 18k red is the hardest (it can warp and crack); nickel white can crack when quenched. Ask the supplier for the zinc content"
+    grade: B
+    basis: "https://www.ganoksin.com/article/the-metal-underneath/ opened (a trade metallurgist on alloys for enamelling); https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened (brass at most 5 percent zinc); no code holds it"
+    agrees: []
+    supersedes: []
+
+  enamel_cell_form:
+    question: How are champleve enamel cells shaped, how deep and with what walls?
+    when: drawing enamel cells in the model, the floor, the walls between colours and the metal left under them
+    for: [enamel]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "Walls upright or leaning slightly outward, never undercut (it cracks), floor flat, roughened (see-through: bright). Depth 0.5 to 0.7 mm: 0.5 for one colour, 0.7 where colours are layered. Keep about as much metal under the cell as the cell is deep (our judgement); measure on the model"
+    grade: C
+    basis: "walls and floor: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened; depth: one enameller, https://orchid.ganoksin.com/t/champleve-cell-depth/64220 opened; half the sheet: https://www.ganoksin.com/article/champleve-enameling/ opened (silver and copper)"
+    agrees: []
+    supersedes: []
+
+  enamel_order_of_work:
+    question: In what order are casting, soldering, enamelling, stone setting and polishing done on an enamelled piece?
+    when: planning a piece with enamel and also solder joints, stones, springs or a second finish
+    for: [enamel]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "All soldering is done before the first firing, with solder that does not melt at the firing heat (about 816 C); no solder on enamel afterwards. Then: stress relieve, clean the metal up to fine gold, fill and fire in layers, stone flush, fire once more for gloss (or leave matt), pickle and polish the metal; stones that cannot take heat and all springs go in last. Ask the enameller"
+    grade: B
+    basis: "https://www.ganoksin.com/article/the-metal-underneath/ and https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  enamel_firing_and_backing:
+    question: How is enamel fired, and does the back need counter enamel?
+    when: a thin enamelled panel, a disc or a locket lid that may curl or craze, how many firings
+    for: [enamel]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "A thin panel enamelled on one side only curls: give it counter enamel on the back. Build up in 2 to 4 thin firings (thick fills turn milky) at the enamel maker's temperature, about 816 C, and let it cool slowly. A deep cell in thick metal is often left without counter enamel (bench report, not proven); ask the enameller"
+    short: "Panel enamelled on one side curls: counter enamel on the back. 2 to 4 thin firings (thick turns milky), about 816 C, slow cooling. Deep cell in thick metal: often without counter enamel (bench report, not proven); ask the enameller."
+    grade: B
+    basis: "https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened (counter enamel, 2 to 4 firings); https://www.ganoksin.com/article/the-metal-underneath/ opened (firing about 1500 F, slow cooling); no code holds it"
+    agrees: []
+    supersedes: []
+
+  enamel_on_a_cast_piece:
+    question: Can a cast piece be enamelled, or must the base be struck or made from sheet?
+    when: an enamelled design goes to lost wax casting, pits and bubbles in the enamel
+    for: [enamel]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "Cast bases are enamelled, but porosity is the risk: pores trap pickle and discolour the enamel. Sheet or struck metal is better when there is a choice; for a casting, ask for a dense casting, clean and neutralise it well, and do not promise a repeatable series before one sample is fired"
+    short: "Yes, but pores trap pickle and discolour enamel. Sheet or struck metal is better when there is a choice. For a casting: dense, cleaned, neutralised; do not promise a series before one sample is fired."
+    grade: B
+    basis: "https://www.ganoksin.com/article/the-metal-underneath/ opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  enamel_and_later_repair:
+    question: Can an enamelled ring or pendant be resized or soldered later?
+    when: a customer asks for a size change or a repair on a piece with fired enamel
+    for: [enamel]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "Not with a torch: heat at solder temperature spoils fired enamel, so enamel all round the band means no resizing. Leave a plain arc with no enamel where a cut may be needed, and write it on the order sheet; a laser weld far from the cells is the workshop's call (our judgement, ask)"
+    grade: C
+    basis: "our judgement from the order of work in enamel_order_of_work and wear_repair.md; no page read says how far heat travels; ask the workshop"
+    agrees: []
+    supersedes: []
+
+  enamel_proof_solder:
+    question: Which gold solder survives hot enamel firing?
+    when: solder under enamel, enamelling solder, IT solder, solder melts in the kiln, piece falls apart when fired,
+      zinc free
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: Solder must melt above the firing heat and, under enamel, be zinc free; most ordinary grades are neither.
+      At about 816 C firing, the listed 14k and 18k hard solders (795-807) melt; 22k (865-880) holds. Fuse, weld,
+      rivet, or ask the caster for enamelling grade.
+    grade: C
+    basis: https://orchid.ganoksin.com/t/work-collapses-during-enamelling/39338 opened (forum); temperatures compared
+      from rows fin_solder_karat and enamel_order_of_work
+    agrees: []
+    supersedes: []
+
+  enamel_on_9k_14k:
+    question: Can 9k, 10k or 14k gold take hot fired enamel?
+    when: enamel on 9ct, enamel on 14k, low karat enamel, zinc alloy, which alloy to order for enamel
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: 'Not by default: Cooksongold says its zinc-bearing 9ct yellow may not enamel satisfactorily. Order a zinc-free
+      or named enamelling alloy and fire a test coupon; ask the caster. Its 18ct rose (4N, 5N) is stated to enamel
+      successfully.'
+    grade: B
+    basis: https://cooksongold.com/downloads/files/bullion/9ctDF_properties_sheet.pdf and https://cooksongold.com/downloads/files/bullion/18ctRP_properties_sheet.pdf
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  cold_resin_or_fired_enamel:
+    question: 'Cold resin enamel or fired hot enamel: which should the piece have?'
+    when: cold enamel, epoxy colour, resin fill, vitreous glass enamel, cheap colour, no kiln, enamel scratches yellows
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: 'Cold enamel is two-part epoxy: no heat, cures in about 24 h, suits soldered, stone-set or low-karat work,
+      but is softer and can scratch and yellow. Fired enamel is glass: harder, needs a compatible alloy and kiln before
+      stones. Ask the maker which the price covers.'
+    grade: C
+    basis: https://cooksongold.com/blog/learn/focus-on-enamelling opened (epoxy, no heat, 24 h); wear and yellowing
+      from search excerpts
+    agrees: []
+    supersedes: []

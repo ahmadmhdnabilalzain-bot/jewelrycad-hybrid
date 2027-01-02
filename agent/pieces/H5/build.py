@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import trimesh
-from bench import camera, checklist, look, versions
-from bench.piece import Piece
+from bench import camera, checklist, look, solids, versions
+from bench.piece import Piece, own_photo
 from cad import chains
 from cad import contour as K
 from cad import heads
@@ -203,11 +203,9 @@ def butterfly(name: str, outlines: list, eyes: list) -> tuple[m3d.Manifold, list
     metal = metal - K.union(cutters) + K.union([b for w in wings for b in w[2]])
     stones = [p for w in wings for p in w[3]]
     zs = heads.pave_seat(d)[0]
-    pieces = sorted(metal.simplify(0.0004).decompose(), key=lambda m: m.volume(), reverse=True)
-    if len(pieces) > 1 and pieces[1].volume() > 0.02:
-        raise ValueError(f'H5 {name}: the casting falls apart, second body {pieces[1].volume():.3f} mm3')
+    casting = solids.only_body(metal.simplify(0.0004), f'H5 {name}')
     gems = [export.Stone('round', (d,), p, (0.0, 0.0, 1.0), 'pave', (1.0, 0.0, 0.0)) for p in stones]
-    return pieces[0], gems, K.union([w[4] for w in wings]) - trim
+    return casting, gems, K.union([w[4] for w in wings]) - trim
 
 
 def build_cast():
@@ -244,6 +242,8 @@ def chain() -> list[tuple[str, trimesh.Trimesh]]:
 
 def build(photo) -> Piece:
     """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
+    own_photo(photo, '2906x2906:000040004000200030011802080606'
+                   '0c011800a000400040004000c0008000000000800080004000400220041008081004600340018001800180010001000000')
     metal, gems, plated = build_cast()
     order = checklist.Order('necklace', '18k', 'rose', bodies=3, design='H5')
     return Piece(metal, gems, order, photo_camera(), [ReadStones('accent', 'round', SEEN, STONE['big'])], tuple(chain()), plated=plated)

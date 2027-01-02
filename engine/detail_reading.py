@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import fine_detail as FD
+import preprocess
 
 CACHE = 'detail_reading.json'
 # words in the design reading that mean the photo carries lettering or cut detail the AI mesh will have melted
@@ -42,9 +43,7 @@ def _ask(provider, photo: Path, spec_key):
     reader = getattr(provider, 'live', provider)
     if not hasattr(reader, 'read_detail'):
         return None
-    from PIL import Image
-    with Image.open(photo) as image:
-        return reader.read_detail(image.convert('RGB'), key=spec_key)
+    return reader.read_detail(preprocess.open_photo(photo).convert('RGB'), key=spec_key)
 
 
 def step(photo, job_dir, spec_key=None, provider=None) -> tuple[dict | None, dict]:

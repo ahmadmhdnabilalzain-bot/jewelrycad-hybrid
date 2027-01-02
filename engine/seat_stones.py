@@ -34,7 +34,10 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import judge as J
+import rays
+import seats as S
 from export import Stone
+import shells
 
 PX_MM = 0.06  # height-field cell: a 0.8 mm melee seat is 13 cells across (judge PIT_PX_MM is 0.08)
 DETREND_MM = 1.0  # judge PIT_DETREND_MM
@@ -838,9 +841,12 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats = [s for s in seats if all(s is not x for x in near)]
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
-             and _has_bearing(s, tree)]
+             and _has_bearing(s, tree) and not _window(s, mesh) and not _falls_through(s, mesh)]
     seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
-    return _facing_front(_dedupe(seats), pts)
+    found = _facing_front(_dedupe(seats), pts)
+    if mesh.metadata.get("seats"):      # a piece this engine cut; a file from outside is read as before
+        found = [s for s in found if not _nothing_cut(s, mesh)]
+    return found
 
 
 # Figurative pavé pieces (#194, the gold-v1 panther bracelet: 8-10 mm "claw stones" floating over pavé panther
@@ -884,6 +890,67 @@ def _has_bearing(seat: Seat, tree: cKDTree) -> bool:
     ang = np.arctan2(rv[ok] @ np.cross(n, a), rv[ok] @ a)
     return len(np.unique(((ang + np.pi) / (2 * np.pi) * BEARING_SECTORS).astype(int) % BEARING_SECTORS)) \
         == BEARING_SECTORS
+
+
+# A window is open right through and carries no ledge: in two opposite directions there is nothing to sit a stone on,
+# from the middle out past the girdle. A seat whose stone is missing still carries it there (a drilled cone, a channel
+# groove, a bar): a drilled hole is 0.7 x the stone at the most. One open side alone stays a seat (a broken one).
+WINDOW_DIRS = 16  # directions in the girdle plane
+WINDOW_STEP_MM = 0.1  # narrower than any lip or claw, so none slips between two rays
+
+
+def _window(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    if seat.kind != "cut":
+        return False  # claws hold their stone from the side, over as wide an opening as they like
+    n = seat.normal / np.linalg.norm(seat.normal)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    d = seat.d
+    r_out = 0.5 * max(d, seat.length or 0.0) - min(BEARING_R[1], 0.1 * d)
+    radii = np.linspace(0.2 * d, r_out, max(2, math.ceil((r_out - 0.2 * d) / WINDOW_STEP_MM) + 1))
+    turns = np.linspace(0, 2 * np.pi, WINDOW_DIRS, endpoint=False)
+    out = np.cos(turns)[:, None] * u + np.sin(turns)[:, None] * v
+    up = GIRDLE_OVER_RIM * d + 0.5  # the rays start over the rim
+    starts = seat.position + up * n + (radii[None, :, None] * out[:, None, :]).reshape(-1, 3)
+    hit, _ = rays.first_hit(mesh, starts, np.tile(-n, (len(starts), 1)))
+    clear = (hit - up > GIRDLE_OVER_RIM * d + BEARING_DEPTH).reshape(WINDOW_DIRS, -1).all(1)
+    return bool((clear & np.roll(clear, WINDOW_DIRS // 2)).any())
+
+
+# The reading of a window's rim can be longer than the window and off its middle, on a plate that slopes (rg154's three
+# kite petals): then a ray of `_window` meets the plate beside it and takes it for a ledge. So also ask what a setter
+# asks: would the stone fall through? From the rim down, in every direction, the opening stays as wide as the stone's
+# narrow side and does not close in. A seat always closes in under its rim (its hole is 0.7 x the stone at the most),
+# and one that holds its stone at the two tips alone closes in along its length. Widths are taken from wall to wall
+# through the axis, so a tilted axis does not change them.
+FALL_FREE = 0.8  # x the stone's narrow side, and x the opening's own width higher up. Measured on the reading that stands for each
+# true seat (pave, channel, bar, bezels and claws of all cuts, rg154, rg173): at most 0.73; every reading of rg154's
+# windows: 0.82 to 0.99. Not covered: a seat with a straight hole, read ONLY too small (rg173's bezel has such readings,
+# 0.80 to 0.95, beside its right one)
+
+
+def _falls_through(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    if seat.kind != "cut":
+        return False
+    n = seat.normal / np.linalg.norm(seat.normal)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    rim = GIRDLE_OVER_RIM * seat.d
+    down = rim + np.arange(RIM_BAND_MM, BEARING_DEPTH + 1e-9, 0.5 * WINDOW_STEP_MM)  # the rim is read this well
+    floor, _ = rays.first_hit(mesh, seat.position[None] - rim * n, -n[None])
+    if floor[0] < BEARING_DEPTH:
+        return False  # a pocket with a floor
+    turns = np.linspace(0, 2 * np.pi, WINDOW_DIRS, endpoint=False)
+    out = np.cos(turns)[:, None] * u + np.sin(turns)[:, None] * v
+    hit, _ = rays.first_hit(mesh, np.repeat(seat.position - down[:, None] * n, WINDOW_DIRS, 0), np.tile(out, (len(down), 1)))
+    hit = hit.reshape(len(down), WINDOW_DIRS)
+    wide = hit[:, :WINDOW_DIRS // 2] + hit[:, WINDOW_DIRS // 2:]
+    if not np.isfinite(wide).any():
+        return False  # no wall met at all: read too high over the metal to say (where one is open beside it, nothing holds)
+    above = np.maximum.accumulate(np.where(np.isfinite(wide), wide, 0.0), 0)
+    return bool((wide >= FALL_FREE * np.maximum(seat.d, above)).all())
 
 
 def _cut_like(seat: Seat) -> bool:
@@ -1114,15 +1181,173 @@ BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (
 BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
 
 
+FILL_REACH_MM = 0.3  # ENGINEERING: a detected seat this close to a fill's skin, or inside it, is that fill's cell
+
+
+# The seats the build cut are written on its metal (seats.read_seats). Where that record is there it is asked first: it
+# does not depend on reading the picture's geometry, so no seat of it can be taken for a bead gap, a neighbour's seat or
+# a window. The reading of the mesh stays for seats nobody recorded (designer files, uploads).
+BACK_COS_HOLE = -0.9  # a read "seat" faces the opposite way to the stone whose light hole it may be the far end of
+
+
+def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], list[Stone]]:
+    """(recorded seats cut in the metal with no stone, the stones that sit in a recorded seat)."""
+    record = mesh.metadata.get("seats") or ()
+    if not record:
+        return [], []
+    from bench import gem_fit  # imports much of the engine; a mesh without a record needs none of it
+
+    bare: list[Seat] = []
+    for spec, pose in gem_fit.bare_seats(mesh, stones, record, pictures=True):
+        _, _, L, W, _ = spec
+        at = gem_fit.seat_middle(spec, pose)
+        if all(np.linalg.norm(at - s.position) >= 0.5 * W for s in bare):  # one seat may be recorded more than once
+            bare.append(Seat("cut", at, pose[:, 2], W, L if L > W else None, pose[:, 0], info={"source": "record"}))
+    middles = [(gem_fit.seat_middle(spec, pose), spec[3]) for spec, pose in record]
+    seated = [s for s in stones if any(np.linalg.norm(at - s.position) < 0.5 * w for at, w in middles)]
+    return bare, seated
+
+
+PROBE_AT = (.3, .5, .65, .75, .85, .95, 1.1)   # x the read seat's radius, the last ring outside its mouth
+FLAT_MM = 0.02  # surface this close to one plane has no bearing in it
+OVERLAP = 0.8   # of the two radii together: nearer to a seated stone than this, no stone would fit
+
+
+def _nothing_cut(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    """True where round a read seat and in it the surface lies on one plane, a light hole through it or not: a seat
+    has a bearing. The reader's own mistake (the far mouths of flush stones' holes, a tube's floor)."""
+    n = seat.normal / np.linalg.norm(seat.normal)
+    x = np.cross(n, (0.0, 1.0, 0.0) if abs(n[1]) < .9 else (1.0, 0.0, 0.0))
+    x /= np.linalg.norm(x)
+    turn = np.linspace(0, 2 * np.pi, 12, endpoint=False)[:, None]
+    ring = np.cos(turn) * x + np.sin(turn) * np.cross(n, x)
+    starts = np.vstack([seat.position + .5 * seat.d * f * ring for f in PROBE_AT]) + .6 * n
+    dist = rays.first_hit(mesh, starts, np.tile(-n, (len(starts), 1)))[0]
+    met = np.isfinite(dist)
+    if not met[-len(turn):].all():
+        return False
+    hit = starts[met] - dist[met][:, None] * n
+    hit = hit - hit.mean(0)
+    return bool(np.abs(hit @ np.linalg.svd(hit, full_matrices=False)[2][2]).max() <= FLAT_MM)
+
+
+def _no_room(seat: Seat, seated: list[Stone]) -> bool:
+    """True for a read beside a stone in its recorded seat, so near that no stone would fit (the end of a channel past
+    its last stone). A read on the stone's own axis is not beside it."""
+    n = seat.normal / np.linalg.norm(seat.normal)
+    for s in seated:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        q = seat.position - np.asarray(s.position, float)
+        wide = min(s.dims)
+        if np.linalg.norm(q) < OVERLAP * (seat.d + wide) / 2 and np.linalg.norm(q - (q @ axis) * axis) > wide / 4 \
+                and float(n @ axis) > 0:
+            return True
+    return False
+
+
+def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
+    """True for the open far end of the light hole under a stone that sits in its recorded seat: seen from behind a
+    hollow piece it reads as a seat (a dome paved by bench.pave: 14 of them behind 19 stones). It faces the other way,
+    is narrower than the stone, and the stone's axis reaches it through no metal."""
+    for s in seated:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        q = seat.position - np.asarray(s.position, float)
+        deep = -float(q @ axis)
+        wide = min(s.dims)
+        if float(seat.normal @ axis) / np.linalg.norm(seat.normal) < BACK_COS_HOLE and deep > 0 and seat.d < wide \
+                and np.linalg.norm(q + deep * axis) < 0.5 * wide \
+                and rays.first_hit(mesh, np.asarray(s.position, float)[None], -axis[None])[0][0] > deep:
+            return True
+    return False
+
+
+def in_a_link(mesh: trimesh.Trimesh, seats: list[Seat]) -> list[bool]:
+    """Which of these seats are the opening of a loose link: a body of its own, one closed loop, with another body running
+    through it and clear of it (a chain's links, a jump ring in its eye). No stone sits there. A cup that the shank runs into
+    is not clear of it, and a cup by itself has nothing in it: both stay seats."""
+    if not seats:
+        return []
+    bodies = [b for b in shells.split(mesh) if len(b.faces) >= 8]
+    if len(bodies) < 2:
+        return [False] * len(seats)
+    solids, known = {}, {}
+
+    def solid(k):
+        if k not in solids:
+            solids[k] = S.trimesh_to_manifold(bodies[k])
+        return solids[k]
+
+    def inside(hull, points, reach=0.0):
+        return (hull.face_normals @ np.atleast_2d(points).T
+                - np.einsum("ij,ij->i", hull.face_normals, hull.triangles[:, 0])[:, None] < reach).all(0)
+
+    def loose_link(k) -> bool:
+        b, hull = bodies[k], bodies[k].convex_hull
+        for j, other in enumerate(bodies):
+            if j == k or not other.is_watertight or (other.bounds[0] > b.bounds[1]).any() \
+                    or (other.bounds[1] < b.bounds[0]).any() or not inside(hull, other.vertices).any():
+                continue
+            try:
+                if (solid(k) ^ solid(j)).volume() < LINK_TOUCH_MM3:
+                    return True
+            except ValueError:                       # a body that is no solid proves nothing: the seat stays a seat
+                continue
+        return False
+
+    def opening_of(s, k) -> bool:
+        """The seat lies in this loop and fills it: a small seat on a linked bangle is not the bangle's opening."""
+        b = bodies[k]
+        if not b.is_watertight or b.euler_number != 0 or max(s.d, s.length or 0.0) < b.extents.max() / 2 \
+                or np.linalg.norm(s.position - b.bounds.mean(0)) > b.extents.max() / 2 \
+                or not inside(b.convex_hull, s.position, LINK_NEAR_MM)[0]:
+            return False
+        if k not in known:
+            known[k] = loose_link(k)
+        return known[k]
+
+    return [any(opening_of(s, k) for k in range(len(bodies))) for s in seats]
+
+
+LINK_NEAR_MM = 0.15          # a seat is read at its rim, a little over the link's middle
+LINK_TOUCH_MM3 = 1e-4        # links that hang in each other may touch; a soldered joint overlaps by far more
+
+
+def _unwatched(mesh: trimesh.Trimesh, stones: list[Stone]) -> list[int]:
+    """The stones that sit in no recorded seat of a mesh that records others: part of its record was lost (a union of
+    parts through a plain trimesh drops it), so a seat of that part left empty would not be asked for."""
+    record = mesh.metadata.get("seats") or ()
+    if not record:
+        return []
+    from bench import gem_fit
+    seen = {k for spec, pose in record for _, k in gem_fit._near(stones, spec, pose)}
+    return [k for k in range(len(stones)) if k not in seen]
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
-         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True) -> tuple[list[Stone], dict]:
+         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=(),
+         photo_stones: int | None = None) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
     seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
-    placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits)."""
+    placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
+    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks.
+    photo_stones: how many stones the order's photo shows; a count outside the sign-off's tolerance of it is a fault,
+    one inside it is said in the report's `count_line`. `faults` in the report are reasons to refuse that name no seat
+    (also: a seat record that covers only part of the piece)."""
     stones = list(stones or [])
+    faults = []
+    said = None
+    if photo_stones is not None:
+        from final_check import count_line, count_tolerance  # the sign-off's own tolerance; imports much of the engine
+        if abs(len(stones) - photo_stones) > count_tolerance(photo_stones):
+            faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
+        said = count_line(len(stones), photo_stones)
+    detect_ran = bool(seats) or (seats is None and detect)       # seats given, or searched for
     if seats is None:
         seats = detect_seats(mesh) if detect else []
+    if len(fills):
+        seats = [s for s in seats if not any(trimesh.proximity.signed_distance(f, [s.position])[0] > -FILL_REACH_MM
+                                             for f in fills)]
     source = "placements" if stones else "detected" if invent else "none"
     if not stones and invent:
         stones = [s.stone(material) for s in seats]
@@ -1137,9 +1362,25 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
         openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
-    rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
-           "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),
-           "empty": [seats[i].to_json() for i in empty][:50],
+        links = in_a_link(mesh, [seats[i] for i in empty])     # a bought chain's
+        openings += [i for i, link in zip(empty, links) if link]
+        empty = [i for i, link in zip(empty, links) if not link]
+    if source == "placements" and (lost := _unwatched(mesh, stones)):
+        faults.append(f"the mesh's seat record is only partial: stones {', '.join(map(str, lost))} sit in no recorded "
+                      "seat, so an empty seat of that part may go unnoticed")
+    bare, seated = _declared(mesh, stones)
+    openings = [i for i in openings     # a recorded seat is no opening, whatever the search by shape made of it
+                if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d) for s in bare)]
+    empty = [i for i in empty if not _far_end(seats[i], seated, mesh) and not _no_room(seats[i], seated)]
+    unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
+                                     for i in empty)]     # asked after: a read let go must not take its record along
+    missing = [seats[i] for i in empty] + unread
+    rep = {"source": source, "seats_found": len(seats) + len(unread), "stones_placed": len(stones),
+           "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
+           "empty": [s.to_json() for s in missing][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
-           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40]}
+           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults,
+           **({"count_line": said} if said else {})}
+    if not detect_ran and source == "placements" and not mesh.metadata.get("seats"):
+        rep["record_line"] = "the piece records no seat: no seat was checked for its stone"
     return stones, rep

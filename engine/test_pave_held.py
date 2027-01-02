@@ -60,6 +60,12 @@ for name, height in FIELDS.items():
         print(f"ok {name}, {d} mm: {rep['stones']} stones {rep['sizes']}, left out {rep['left_out_unheld']}, "
               f"beads per stone {rep['beads_per_stone']}")
 
-for part in (parts.pave_link(14.0, 8.0), parts.pave_drop()):
+for part in (parts.pave_link(14.0, 8.0, karat=18), parts.pave_drop(karat=18)):
     gate(part.name, part.man, part.stones)
     print(f"ok {part.name}: {len(part.stones)} stones")
+
+for width in (2.4, 2.6, 3.2, 4.0):  # a slanted outline's lowest corner is beside its bottom eye, not over it
+    link = parts.pave_link(14.0, width, karat=18)
+    n = len(parts.solid_bodies(link.man))
+    assert n == 1, f"pavé link {width} mm wide: {n} bodies, an eye hangs free"
+    print(f"ok pavé link {width} mm wide: one body")

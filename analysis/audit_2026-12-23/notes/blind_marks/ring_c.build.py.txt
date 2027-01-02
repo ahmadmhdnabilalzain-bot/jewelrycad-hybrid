@@ -1,0 +1,39 @@
+# written by bench.start: e1d2c56e0416474b
+"""A starting shape from bench.start: every solid is the simplest one on its outline. Make each part right."""
+import numpy as np
+
+from bench import camera, start
+from bench.piece import Piece
+from bench.checklist import Order
+
+CAMERA = {'rot': [[-0.8915924065714989, 0.4360127808325055, -0.12229405339078624], [-0.30493302944077555, -0.37841828107939485, 0.8739653609274152], [0.3347817618988736, 0.8165123755924473, 0.4703495640523804]], 'dist': 176.2348154169806, 'focal': 9699.410048931657, 'cx': 752.9971678450548, 'cy': 847.6438060160173, 'width': 1500, 'height': 1500, 'overlap': 0.9516, 'band': {'width_mm': 1.058, 'width_swing_mm': 0.156, 'thickness_mm': 1.033, 'thickness_swing_mm': 0.152, 'edge_round': 0.8, 'head_on_outer_face': True, 'head_lean_deg': 3.2, 'compared': 0.89, 'shape': [1.0578, 0.1324, -0.0831, 1.0334, -0.014, -0.151, 0.7976]}}
+
+
+def camera_of(photo):
+    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
+
+
+def part_band(photo):
+    return start.hoop(CAMERA['band']['shape'], 8.675, camera_of(photo), [([[538, 240], [560, 205], [615, 180], [670, 175], [735, 190], [785, 225], [792, 260], [780, 340], [690, 385], [560, 370], [545, 330]], 0.0, 3.6)], None)
+
+
+def part_cup(photo):
+    return start.solid('dome', [[538, 240], [560, 205], [615, 180], [670, 175], [735, 190], [785, 225], [792, 260], [780, 340], [690, 385], [560, 370], [545, 330]], camera_of(photo), ('side', 0.0), height_mm=1.8, thick_mm=1.06)
+
+
+def part_bezel(photo):
+    return start.solid('dome', [[692, 312], [710, 298], [745, 292], [780, 298], [797, 312], [798, 420], [745, 432], [697, 420]], camera_of(photo), ('side', 0.0), height_mm=1.2, thick_mm=1.06)
+
+
+def part_cluster(photo):
+    return start.solid('stones', [[560, 178], [640, 155], [745, 172], [762, 225], [700, 250], [600, 248], [558, 215]], camera_of(photo), ('side', 0.0), stones=[[646.7, 226.7, 36.9], [574.6, 206.3, 26.4], [692.8, 225.0, 34.8], [672.9, 178.0, 35.5], [615.8, 225.9, 31.1], [714.5, 199.7, 31.1], [645.7, 189.1, 30.4], [604.2, 184.5, 34.1], [718.5, 227.4, 31.1], [748.3, 203.9, 27.7], [701.4, 173.6, 21.1]])
+
+
+def parts(photo):
+    from bench.live import Part
+    return [Part('band', part_band, photo), Part('cup', part_cup, photo), Part('bezel', part_bezel, photo), Part('cluster', part_cluster, photo, material='white')]
+
+
+def build(photo):
+    metal, stones, _, _ = start.seated(start.join([part_band(photo), part_cup(photo), part_bezel(photo)]), camera_of(photo), [[646.7, 226.7, 36.9], [574.6, 206.3, 26.4], [692.8, 225.0, 34.8], [672.9, 178.0, 35.5], [615.8, 225.9, 31.1], [714.5, 199.7, 31.1], [645.7, 189.1, 30.4], [604.2, 184.5, 34.1], [718.5, 227.4, 31.1], [748.3, 203.9, 27.7], [701.4, 173.6, 21.1]], 18)
+    return Piece(metal, stones, Order(**{'kind': 'ring', 'inner_diameter_mm': 17.35, 'design': 'design'}), camera_of(photo), [])

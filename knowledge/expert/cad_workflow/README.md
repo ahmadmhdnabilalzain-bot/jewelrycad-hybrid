@@ -147,7 +147,7 @@ Full eternity rings re-run the stone count at each size, which is why RhinoGold 
 
 | Topic | Values found | Engine choice | Why |
 |---|---|---|---|
-| Stone gap (pavé) | 0.10 RhinoGold tutorial · 0.15 Stuller / A-Set · 0.2 RhinoArtisan default · ≥ 0.25 RhinoArtisan blog · **0.05 measured** | new layouts **0.10**; reproduce 0.05 only when decoding a designer piece | 0.05 is what designers ship, but below every pro rule; 0.10 is the tightest documented value |
+| Stone gap (pavé) | 0.10 RhinoGold tutorial · 0.15 Stuller / A-Set · 0.2 RhinoArtisan default · ≥ 0.25 RhinoArtisan blog · **0.05 measured** | **0.05**, what the engine builds (`bench_setting` `field_pave_gap`, at most 0.15 on a curve) | 0.05 is what designers ship, though below every pro rule; 0.10 is the tightest documented value |
 | Prong Ø minimum | 0.45 Stuller · 0.5 Ganoksin forum / Formlabs / Cooksons · 0.6–0.7 Honho | size-band table (measured), floor **0.45** | measured waists 0.51–0.55 cast fine |
 | Bezel wall | 0.45 Stuller · 0.8–1.0 Honho · **0.25 lip / 0.4–0.5 base measured** | measured | founder floors |
 | Seat through-hole | ~75 % JCK bench · ~40 % RhinoArtisan · **0.40–0.50 measured** | **0.40–0.50**, ≥ 0.4 mm | measured and RhinoArtisan agree; JCK's 75 % is a drilling aid for hand setting |
@@ -215,7 +215,7 @@ This section compares the pro recipes with the reverse-engineered photo→STL re
 |---|---|---|---|---|
 | G1 | **No final boolean** | every tutorial ends with `gvBoolean` / BooleanUnion; Materialise wants one shell per part | primitives left as overlapping shells in 9/9 rose-gold, ADCAD (12 shells), Stark (26 crenels), GLBR | we always union (`boolean_union`); this is a repair step for designer inputs, not a style to copy |
 | G2 | **Seat cutters often not run** | Gem Cutter is a standard step | rose-gold tubes have **no seat cut** (setter cuts it); cups OD = stone, with zero clearance | our `gem_cutter` cuts the seat the designer leaves to the setter (GROUP_rosegold §4.3); girdle clearance 0 for pavé |
-| G3 | **Tighter pavé than any guide** | 0.10–0.25 gap | pitch = stone + 0.05 | new layouts use 0.10; decoding reproduces 0.05 (§6) |
+| G3 | **Tighter pavé than any guide** | 0.10–0.25 gap | pitch = stone + 0.05 | the engine builds 0.05, as they do (§6) |
 | G4 | **Blind seats** | cutters are through by default | Five-Stone: 1.2 floor, no hole; 50/51 pavé plates without holes | `gem_cutter.through` is a parameter; default true, false for bar/plate archetypes |
 | G5 | **No comfort fit** | RhinoGold/RhinoArtisan offer Comfort / Heavy Comfort; MG 3.9 fixes Comfort Fit | flat inside in 16/16 classic + rose-gold; only the 9 mm scroll band has a 0.5 crown | default flat; comfort only for wide bands (≥ 6 mm) |
 | G6 | **Uniform-scale resizing** | history resize or a protected-zone scale | Stark series is scaled uniformly (×1.2275), head included | follow the pros (rigid head) for stone-set rings; uniform scale only for signets within ±2 sizes |

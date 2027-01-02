@@ -243,4 +243,20 @@ finally:
     Fi.D.measure, Fi.castability = real, real_c
 assert calls.count(("cast", True)) == 1 and calls.count(("printer", True)) == 1, calls
 assert set(base) == {"castability", "printer"} and calls.count(("cast", False)) == 2, calls
+# SF-10: a groove at the casting floor (0.3 wide; 0.15 to 0.2 deep) keeps its depth through the whole finish. Finer lines
+# soften (0.15 x 0.05 keeps 68 %): they are under the floor and as small as the AI's wobble, which polish removes.
+for depth in (0.15, 0.2):
+    def hatched(X, Y, Z, depth=depth):
+        slab = np.maximum.reduce([np.abs(X) - 3, np.abs(Y) - 1.2, np.abs(Z) - 0.6])
+        cut = (Z - (0.6 - depth)) - np.abs((X + 0.3) % 0.6 - 0.3) * depth / 0.15
+        return np.maximum(slab, np.where(np.abs(X) < 2.4, cut, -10))
+    grooved = sdf_mesh(hatched, (-3.2, -1.4, -0.8), (3.2, 1.4, 0.8), 0.02)
+    finished, rg = Fi.apply(grooved, {"ring": False, "symmetry": None}, check_castability=False, measure=False)
+
+    def deep(m):
+        at = np.c_[np.arange(-1.8, 1.81, 0.01), np.full(361, 0.013), np.full(361, 5.0)]
+        hit, _, _ = m.ray.intersects_location(at, np.tile((0, 0, -1.0), (361, 1)), multiple_hits=False)
+        return float(np.ptp(hit[:, 2]))
+    assert rg["applied"] and deep(finished) >= 0.9 * deep(grooved), (depth, deep(grooved), deep(finished), rg.get("why"))
+
 print("ok")

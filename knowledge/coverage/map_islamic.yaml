@@ -1,0 +1,42 @@
+# The decisions for Islamic work (script, signs, geometry, rings, beads); rows in knowledge/decisions/.
+# `only`: the place is printed on the read-first page only of a piece it covers; else its rows are named by key.
+kind: islamic
+for: [motif.star_strap, style.arabian_amulet]
+asked: 'islamic|arabesque|arabic|quran|koran|calligraphy|hamsa|khamsa|fatima|crescent|tasbih|misbaha|tesbih|prayer beads|strapwork|geometric pattern|muslim|religio\w*|faith|observant|halal|haram|forbid\w* (?:him |men )?gold|gold is not allowed'
+places:
+- {decision: whose sacred text, axes: [source, proof], rows: [isl_text_source, sacred_sign_unchanged, sign_must_not_change], state: weak}
+- {decision: where it may sit, axes: [placement], rows: [isl_sacred_placement, isl_motifs_to_take_care], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: letter order and joins, axes: [script], rows: [isl_letter_order], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: dots and marks held, axes: [cut-out or plate], rows: [isl_dots_held, engraving_and_text], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: seal or read, axes: [use], rows: [isl_seal_mirror], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: star geometry, axes: [n], rows: [isl_geometry_construction, pattern_closes], state: weak}
+- {decision: strapwork at the border, axes: [outline], rows: [isl_strapwork_border], state: weak}
+- {decision: arabesque, axes: [style], rows: [isl_arabesque], state: weak}
+- {decision: hand and eye, axes: [motif], rows: [isl_hand_eye], state: weak}
+- {decision: crescent, axes: [motif], rows: [isl_crescent], state: weak}
+- {decision: man's ring metal, axes: [custom], rows: [isl_mens_ring_metal], state: weak, only: [ring]}
+- {decision: ring stone, axes: [stone], rows: [isl_ring_stone], state: weak, only: [ring]}
+- {decision: strap width and crossing, axes: [width, depth], rows: [isl_strap_width], state: weak}
+- {decision: script, axes: [naskh, kufic], rows: [isl_script_choice], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: vowel marks, axes: [kept, held], rows: [isl_vowel_marks], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: long text, axes: [size, engrave], rows: [isl_long_text], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: calligraphy bail, axes: [where], rows: [isl_calligraphy_bail], state: weak, only: [pendant, necklace, bail]}
+- {decision: hamsa size, axes: [height, plate], rows: [isl_hamsa_size], state: weak, only: [pendant, necklace, earring, bracelet.charm]}
+- {decision: arch motif, axes: [construction], rows: [isl_arch_motif], state: weak}
+- {decision: finish, axes: [polish, ground], rows: [isl_finish], state: weak}
+- {decision: name from Latin spelling, axes: [confirm], rows: [isl_name_transliteration], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: pattern on band or dome, axes: [repeat], rows: [isl_pattern_on_round], state: weak}
+- {decision: amulet case, axes: [box, loops], rows: [isl_amulet_case], state: weak, only: [pendant, necklace]}
+- {decision: signet face and ring size, axes: [mm], rows: [signet_face_size_and_shape], state: weak, only: [ring, head.signet_table]}
+- {decision: raised letter size, axes: [shared row], rows: [raised_and_engraved_letters], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: loops and size of a name pendant, axes: [shared row], rows: [pend_name_letters], state: weak, only: [pendant, necklace]}
+- {decision: man's ring top thickness, axes: [shared row], rows: [signet_top_plate], state: weak, only: [ring, head.signet_table]}
+- {decision: engraving depth on a ring face, axes: [shared row], rows: [signet_engraving_depth], state: weak, only: [ring, head.signet_table, motif.lettering]}
+- {decision: walls of a seal cut, axes: [shared row], rows: [signet_seal_mirrored], state: weak, only: [ring, head.signet_table, relief.sigil]}
+- {decision: lid hinge pin, axes: [shared row], rows: [hinge_wall_and_pin], state: weak, only: [pendant, bracelet]}
+- {decision: a circle of letters held, axes: [layout], rows: [calligraphy_circle_holds], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: isl tasbih, axes: [detail], rows: [isl_tasbih], state: weak, only: [bracelet, necklace]}
+- {decision: isl arabic digits, axes: [detail], rows: [isl_arabic_digits], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: quran pendant size, axes: [detail], rows: [quran_pendant_size], state: weak, only: [pendant, necklace]}
+- {decision: evil eye drawing, axes: [detail], rows: [evil_eye_drawing], state: weak, only: [pendant, necklace, earring, bracelet]}
+- {decision: Islamic gold armlet proportions, axes: [filigree and granules], rows: [isl_museum_armlet_size], state: closed, only: [bracelet]}

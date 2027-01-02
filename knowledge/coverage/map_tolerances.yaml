@@ -1,0 +1,8 @@
+# How far the delivered size may differ; rows are in knowledge/decisions/.
+kind: tolerances
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar, head_ornament]
+all_kinds: true
+asked: 'toleranc'
+places:
+- {decision: casting size tolerance, axes: [detail], rows: [casting_size_tolerance], state: weak}
+- {decision: render to piece tolerance, axes: [detail], rows: [render_to_piece_tolerance], state: weak}

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import trimesh
 from PIL import Image
+import preprocess
 
 from . import look
 from .judging import _crop, _row
@@ -68,7 +69,7 @@ def pack(photo, piece, out_dir, size: int = 700) -> str:
     """Writes out_dir/coarse.jpg and returns the text to give, word for word, to one fresh reader."""
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    shot = preprocess.open_photo(photo)
     p = as_photographed(piece.shown())
     glossy = look.beside_photo(photo, piece, out / 'views', views=('photo',), size=size)[1]['photo']
     bare = trimesh.Trimesh(p.metal.vertices, p.metal.faces, process=False)

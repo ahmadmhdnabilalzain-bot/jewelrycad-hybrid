@@ -64,7 +64,8 @@ def seated(mesh, shape, W, xs, stone_type="cz", count=None, setting="prong"):
 def test_every_cut_gets_a_seat():
     sizes = {"round": (3.0, 3.0), "oval": (5.0, 3.0), "pear": (5.0, 3.0), "marquise": (6.0, 3.0), "cushion": (4.0, 4.0),
              "princess": (4.0, 4.0), "emerald": (6.0, 4.0), "asscher": (4.0, 4.0), "radiant": (6.0, 4.0),
-             "heart": (4.0, 4.0), "baguette": (3.0, 1.5), "cabochon": (4.0, 4.0)}
+             "heart": (4.0, 4.0), "baguette": (3.0, 1.5), "cabochon": (4.0, 4.0), "wedge": (6.0, 4.0),
+             "trillion": (4.0, 4.0)}
     assert set(sizes) == set(seats.SEATED_SHAPES)
     for shape, (L, W) in sizes.items():
         mesh = block([(shape, L, W, 0.0)])
@@ -90,6 +91,17 @@ def test_every_cut_gets_a_seat():
         assert gap <= 150, (shape, gap)
         assert gem.extra["density"] > 2, "the policy's density goes with the gem"
         assert in_metal(mesh, body) > 0.3, f"{shape}: the stone stood in the form's metal before"
+
+
+def test_a_seat_faces_the_way_the_stone_does():
+    """A wedge is wider at one end and a trillion points three ways. block() draws both towards +x
+    (seats.stone_outline); turned 35 degrees on the form, the seat turns with them."""
+    for shape, L, W, turns in (("wedge", 6.0, 4.0, 1), ("trillion", 4.0, 4.0, 3)):
+        mesh = block([(shape, L, W, 0.0)])
+        mesh.apply_transform(trimesh.transformations.rotation_matrix(math.radians(35), [0, 0, 1]))
+        _top, x = CS.dome_frame(mesh, dome_at(mesh, 0.0, W), shape, L, W)
+        off = (math.degrees(math.atan2(x[1], x[0])) - 35) % (360 / turns)
+        assert min(off, 360 / turns - off) < 5, (shape, off, x)
 
 
 def test_a_bare_dome_gets_a_rim_and_a_thin_one_no_seat():

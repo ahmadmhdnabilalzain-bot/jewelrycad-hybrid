@@ -98,17 +98,31 @@ def main():
 
     # 4. Hex pavé pitch D + 0.10 (cast-in-place girdle gap) on a flat patch, CIP beads notched.
     patch = S.SurfacePatch("plane", S.frame_at([0, 0, 0.0], [0, 0, 1], [1, 0, 0]), 4.5, 4.5)
-    pv = S.pave_field(patch, 1.0, layout="hex", pitch=1.10, cast_in_place=True, seat_fit=0.03)
+    pv = S.pave_field(patch, 1.0, layout="hex", pitch=1.10, cast_in_place=True, seat_fit=0.03, karat=18)
     pr = pv.meta["seat_frames"]
     close(np.linalg.norm(pr[1][:3, 3] - pr[0][:3, 3]), 1.10, "hex pitch override")
-    pv0 = S.pave_field(patch, 1.0, layout="hex")
+    pv0 = S.pave_field(patch, 1.0, layout="hex", karat=18)
     close(np.linalg.norm(pv0.meta["seat_frames"][1][:3, 3] - pv0.meta["seat_frames"][0][:3, 3]), 1.05,
           "default hex pitch")
     assert all(n >= 3 for n in pv.meta["beads_per_stone"])
     pmetal = S.apply_settings(plate(8.0), [pv])
     assert S.manifold_to_trimesh(pmetal).is_watertight
     assert gem_overlap(pmetal, [pv]) < 1e-4, "CIP pavé stones must be clear of metal"
-    raises(lambda: S.pave_field(patch, 5.0, cast_in_place=True, bead_height=0.65), "beads below the girdle")
+    raises(lambda: S.pave_field(patch, 5.0, cast_in_place=True, bead_height=0.65, karat=18), "beads below the girdle")
+    # the bead's size may be given (rg154: the photo shows 0.32 where the rule says 0.45), down to the smallest
+    # bead the pool knows to cast (0.35, settings#pave_bead); the beads must still reach every stone
+    assert S.pave_field(patch, 0.9, layout="rail", karat=18).meta["bead_d"] == S.bead_diameter(0.9), "no size given"
+    for layout in ("rail", "hex"):
+        fine = S.pave_field(patch, 0.9, layout=layout, bead_d=0.35, karat=18)
+        assert fine.meta["bead_d"] == 0.35 and all(n >= 2 for n in fine.meta["beads_per_stone"]), fine.meta
+        box = fine.retainers[0].decompose()[0].bounding_box()
+        close(box[3] - box[0], 0.35, f"bead Ø built in a {layout} field")
+    try:
+        S.pave_field(patch, 0.9, bead_d=0.32, karat=18)
+    except ValueError as e:
+        assert "0.35" in str(e) and "cast" in str(e), e
+    else:
+        raise AssertionError("a bead under the smallest castable one must be refused")
 
     # 5. Collet walls thickened 0.5/0.25 → 0.65/0.35; the bore (stone − 0.2) stays.
     col = S.collet_setting(1.5, at(0, 0), sink=0.2, host_depth=PLATE_T + 0.5, base_wall=0.65, lip_wall=0.35)

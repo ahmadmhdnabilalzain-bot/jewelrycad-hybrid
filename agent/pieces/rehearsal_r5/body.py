@@ -15,6 +15,8 @@ import numpy as np
 import seats
 from bench.wrapped_leaf import Leaf, leaf
 from scipy.interpolate import CubicSpline
+from bench.solids import CRUMB_MM3
+from bench.solids import joined as union
 
 # The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
 PATH = ((0.0, 36.0), (8.0, 35.1), (15.5, 32.9), (21.5, 29.2), (26.0, 24.6), (27.6, 22.2), (29.7, 17.3),
@@ -36,7 +38,6 @@ LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 END_STOP = 2.2                       # the arm's last collar stops this far short of the end bar
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
-CRUMB_MM3 = 0.05
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 SECTION_POINTS = 440                     # round a section: 0.09 mm facets, for the printer's detail bar
 LEAVES = 7                                # photo: many narrow pointed leaves, in two layers
@@ -98,10 +99,6 @@ def skin(rings, what: str) -> m3d.Manifold:
         if solid.status() == m3d.Error.NoError and solid.volume() > 0:
             return solid
     raise ValueError(f'{what}: the rings do not close to a solid')
-
-
-def union(parts) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(parts), m3d.OpType.Add)
 
 
 def cylinder_z(x: float, y: float, r: float, z0: float, z1: float) -> m3d.Manifold:

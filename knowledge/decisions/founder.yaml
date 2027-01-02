@@ -1,0 +1,154 @@
+# Questions that were waiting for the founder or a bench jeweller, answered by search (FOUNDER_INSTRUCTIONS 124).
+# Safe side where sources differ; "our judgement" is marked, and the order sheet states the assumption.
+# Format: the header of settings.yaml.
+decisions:
+  clasp_pull_force:
+    question: How hard must a clasp hold before it opens?
+    when: a clasp is chosen or a cast hook is designed
+    for: [bracelet, necklace, anklet, child]
+    page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
+    answer: "Our judgement: an adult clasp holds 20 N (about 2 kg) or more; a child's neck chain does the opposite and lets go under 67 N (15 lbf). Write the assumption on the order sheet; measure with a pull gauge"
+    grade: C
+    basis: "the child figure is ASTM F2923 as told by mecmesin.com (search result, not opened); no published adult figure found, so 20 N is judgement; measure; no code holds it"
+    agrees: []
+    supersedes: []
+
+  comfort_fit_dome:
+    question: How deep is the dome inside a comfort fit band?
+    when: a band is drawn comfort fit
+    for: [ring]
+    page: 'agent/skills/shanks.md'
+    answer: "Inside dome 0.3 to 0.5 mm (0.3 is the engine's, wall 1.5 or more; 0.5 on a 2 mm wall); the finger size is measured at the innermost circle. Measure a sample if the customer has one"
+    grade: C
+    basis: "engine comfort_dome 0.3 (source whiteflash.comfort, in knowledge/coverage/building_blocks.yaml); Orchid thread 17196, opened: 2 mm wall, inside rounded to a 0.5 mark; measure"
+    agrees: []
+    supersedes: []
+
+  stack_ring_gap:
+    question: How much gap is accepted against an engagement ring?
+    when: a second ring is made to stack beside an engagement ring
+    for: [ring]
+    page: 'agent/skills/wearing.md'
+    answer: "Draw them touching; our judgement: accept a gap of 0.1 to 0.2 mm at most (measure), and if the head or basket forces more, curve or notch the second ring or say on the order sheet that it stands off and by how much. then measure the gap on the two models"
+    grade: C
+    basis: "our own judgement, no published figure found (searched); measure on the models; no code holds it"
+    agrees: []
+    supersedes: []
+
+  ring_head_wear_height:
+    question: How tall may a ring head stand before it catches?
+    when: a head or setting height is chosen for daily wear
+    for: [ring]
+    page: 'agent/skills/wearing.md#Edges that catch cloth, hair and skin'
+    answer: "Our judgement: daily wear, at most 7 mm above the finger; over 8 say on the order sheet that it catches. Lower is always safer, and a claw tip stays at or below the stone's table. Measure from the inside of the shank"
+    grade: C
+    basis: "GIA: low settings snag less (search result, not opened); Orchid thread 57880, opened: claw tips not above the table; repo solitaire heads run 3.8 to 8; measure"
+    agrees: []
+    supersedes: []
+
+  pear_drop_swing:
+    question: How is a pear drop hung so that it swings freely?
+    when: a drop hangs from an earring or pendant
+    for: [earring, pendant, necklace]
+    page: 'agent/skills/hang.md#Joints and bails as designers built them (measured, A)'
+    answer: "A closed eye at the narrow tip, straight above the centre of mass, and two loose links crossed at 90 degrees (eye, jump ring, loop) so it swings both ways and faces front; ring opening clears the wire by 0.2 to 0.4 mm. Check and measure the clearance over the whole swing; ask the setter for a half drilled stone"
+    grade: C
+    basis: "Orchid threads 22158 and 17644: hang point above the centre of gravity (17644 opened); the two crossed links and the clearance are our judgement; measure"
+    agrees: []
+    supersedes: []
+
+  earring_drop_length:
+    question: How long an earring do customers wear?
+    when: a drop or chandelier length is chosen and the order gives none
+    for: [earring]
+    page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
+    answer: "Below the lobe: short 10 to 20 mm, medium 20 to 40, long 40 to 70, shoulder length 70 or more. With no order and no scale in the photo, keep the drop at 40 mm or less and write the length on the order sheet; measure on the wearer"
+    grade: C
+    basis: "two sellers' guides (diamondsandgem.com bands; ajluxe.com typical 13 to 38), search results not opened; the default is our judgement; measure"
+    agrees: []
+    supersedes: []
+
+  sacred_sign_unchanged:
+    question: May a sacred word, cross or family sign be changed to fit the piece?
+    when: the design carries a sacred text, a religious sign or a family sign
+    for: [every]
+    page: 'agent/skills/signs_meaning.md'
+    answer: "No. Letters, order, orientation and count stay; change the frame or the size of the whole sign instead. If a stroke is too thin to cast, thicken it evenly or back it with a plate, show the customer and get a written yes. Text goes on the order sheet letter by letter"
+    grade: C
+    basis: "founder-facing rule, our judgement on the safe side; no religious or legal source opened; ask the customer to proof the text"
+    agrees: []
+    supersedes: []
+
+  bangle_size_chart:
+    question: What size chart is used for bangles, for adults and children?
+    when: a bangle size is given as a letter, an Indian number or an age
+    for: [bracelet.bangle, child]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Inside diameter. Indian 2-2 54.0, 2-4 57.2, 2-6 60.3, 2-8 63.5 mm. Children, about: 3 months 41, 6 months 44, 2 years 47, 4 years 50, 5 years 54. Write the diameter on the order sheet and measure the wearer; hand size decides, not age"
+    grade: C
+    basis: "bluestone.com and Bees Jewellery charts (adult), Showcase Jewellers guide (child), search results not opened; measure; no code holds it"
+    agrees: []
+    supersedes: []
+
+  child_chain_length:
+    question: How long is a bracelet or anklet for a child or a baby?
+    when: a child's bracelet or anklet is ordered without a measure
+    for: [bracelet, anklet, child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "Bracelet: baby to 1 year 114 mm, 1 to 4 years 127, 3 to 6 years 140. Anklet: baby 115 to 140, toddler 140 to 165. Add an extender of 20 to 30 and write the age and length on the order sheet; measure the child"
+    grade: C
+    basis: "theograce.com and blingjewelry.com (bracelet), ksupreme.in (anklet), search results not opened; sellers differ; measure"
+    agrees: []
+    supersedes: []
+
+  child_metal_limits:
+    question: Which safety standard applies to children's pieces where you sell (lead, cadmium, nickel, magnets)?
+    when: the wearer is a child, whatever the country
+    for:
+    - child
+    page: agent/skills/wearing.md#Children, small letters, small safe sizes
+    answer: 'US: lead at most 100 ppm in an accessible part of a child''s product. UK and EU: lead under 0.05 percent
+      in each part, cadmium under 0.01 percent of the metal. Use nickel free metal and solder, no loose small magnet,
+      no part that comes off; measure parts. Say on the sheet that no lab test was done'
+    short: 'US child: lead max 100 ppm per accessible part. UK/EU: lead under 0.05 %, cadmium under 0.01 %. Nickel
+      free metal and solder, no loose small magnet, no detachable part; measure parts. State that no lab test was
+      done.'
+    grade: B
+    basis: https://www.legislation.gov.uk/eur/2006/1907/annex/XVII and https://eur-lex.europa.eu/eli/reg/2006/1907/2025-09-01/eng
+      opened (entries 23 and 63); https://www.cpsc.gov/Business--Manufacturing/Business-Education/Lead/Total-Lead-Content
+      opened; magnets 16 CFR 1262 not opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  expanding_bangle_size:
+    question: How thick is the wire of an expanding bangle and how far does it open?
+    when: an expanding (sliding loop) bangle is designed
+    for: [bracelet.bangle]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Drawn wire 1.6 to 2.0 mm, never cast, measure it; it closes at about 56 to 58 mm inside and opens to 65 to 75. The wire is bought and wound at the bench; only charms and end beads are cast. Measure the hand"
+    grade: C
+    basis: "hersey.co.uk (58 to 75, and 2 mm wire 56 to 67), artbeads.com (1.6 mm), search results not opened; measure; no code holds it"
+    agrees: []
+    supersedes: []
+
+  hallmark_order:
+    question: Is a hallmark struck before or after the final polish?
+    when: a piece must be hallmarked, or a mark is modelled
+    for: [every]
+    page: 'agent/skills/finish_plan.md'
+    answer: "A struck mark goes on before the final polish, on the unfinished piece with all its parts; a laser mark goes on the finished piece. Leave a flat place with metal behind it, and never model the official mark into the file; ask the assay office"
+    grade: C
+    basis: "assayofficelondon.co.uk and Wikipedia Hallmark, search results not opened; ask the caster or assay office; no code holds it"
+    agrees: []
+    supersedes: []
+
+  casting_size_tolerance:
+    question: What size tolerance can a casting be expected to hold?
+    when: a fit between parts, a ring size or a stated dimension matters
+    for: [every]
+    page: 'agent/skills/measuring.md'
+    answer: "Allow up to 0.1 mm either way (a service bureau states 0.05 to 0.10) on a ring's inside diameter and on small dimensions; wider on long thin parts. Fits that need less are cleaned at the bench: model the metal to be removed. Then ask the caster for their figure and write it on the order sheet"
+    grade: C
+    basis: "shapeways.com materials pages, gold and silver, opened: ring inside diameter typically within 0.05 to 0.10 mm; one bureau, its own process; ask the caster"
+    agrees: []
+    supersedes: []

@@ -1,0 +1,233 @@
+# Bezel, collet and tube: one answer per place of knowledge/coverage/map_bezel.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top).
+decisions:
+
+  bezel_style_full_or_half:
+    question: Full bezel, half bezel or partial bezel, which do I build and for which stone?
+    when: choosing the setting of one stone; the photo shows a rim round or partly round the stone
+    for: [head.bezel, setting.bezel_tube]
+    page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
+    answer: "Follow the photo: metal all round = full bezel; two walls with the sides open = half bezel. Full bezel for cabochons, opals, soft or fragile stones and daily wear. Half bezel only for hard stones, walls at the two ends or two long sides, no bare arc over 150 degrees. Where the photo hides the back, build full and ask the caster or the client"
+    short: "Follow the photo. Full bezel: cabochons, opals, soft or fragile stones, daily wear. Half bezel: only hard stones, walls at two ends or sides, no bare arc over 150 degrees. Hidden back: build full, ask caster or client."
+    grade: C
+    basis: "150 degrees is the limit of our check (cad.quality STONE hold_gap_deg); the choice by stone is bench habit, no page measured"
+    agrees:
+      - {at: 'cad.quality:STONE.hold_gap_deg', value: 150.0}
+    supersedes: []
+
+  bezel_half_opening:
+    question: How wide can the open side of a half bezel be, and how much of the girdle do the two walls cover?
+    when: "a half or partial bezel is drawn; the stone must not slide out of the open side; the rim covers only the two ends or the two long sides, as on a marquise or oval, and each end piece has a length"
+    for: [head.bezel]
+    page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
+    answer: "Each open side at most 150 degrees of the girdle, so on a round stone the two walls cover at least 30 degrees each and usually 90-120 each. Wall, lip and height as for a full bezel; finish the wall ends square or rounded, not to a knife edge (at least 0.45 mm thick at the end). To fix the covered arc, measure the photo"
+    short: "Open sides at most 150 degrees each; on round stones walls cover at least 30 each, usually 90-120. Wall and lip as full bezel; wall ends square or rounded, not knife edged (at least 0.45 thick). Measure the photo."
+    grade: C
+    basis: "150 degrees is our check (cad.quality STONE hold_gap_deg); 90 to 120 degrees is own judgment; 0.45 is the designers' small-bezel wall"
+    agrees:
+      - {at: 'cad.quality:STONE.hold_gap_deg', value: 150.0}
+    supersedes: []
+
+  bezel_lip_shape:
+    question: What shape is the top edge of a bezel, how thin is the lip that is burnished over, and where does the taper start?
+    when: the rim of a bezel, collet or tube is profiled
+    for: [head.bezel, setting.bezel_tube]
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
+    answer: "Full wall up to the girdle, then taper to the lip: 0.25 mm at the top up to 5 mm stones, 0.3 to 8 mm, 0.4 above. Lip top flat with both corners rounded about 0.1 mm (0.4 x lip at most, never over 0.12). The stone's edge shows inside the lip; nothing is sharp to the finger"
+    grade: A
+    basis: "designer files for the lip thickness (5 (7) tube 0.4-0.5 to 0.25); the corner round is what cad.heads bezel_head draws, own choice"
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.lip', value: 0.25}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.1.lip', value: 0.3}
+    supersedes: []
+
+  bezel_seat_and_ledge:
+    question: What seat, ledge and hole does a bezel have inside for the stone to sit on?
+    when: the inside of a bezel, collet or tube is cut; how big the opening under the stone is
+    for: [head.bezel, setting.bezel_tube]
+    page: 'engine/cad/heads.py'
+    answer: "Seat at the stone's girdle outline plus 0.03 mm a side, bearing on a cone that follows the pavilion; keep 0.5 mm of metal under the bearing before the back opens. A plain tube on small rounds: opening under the stone about 0.55 x stone (designers' melee bezels). Culet at least 0.3 mm above what is below it in our head"
+    short: "Seat: girdle outline +0.03 a side, cone bearing following the pavilion, 0.5 metal under it. Small rounds, plain tube: opening about 0.55 x stone. Culet at least 0.3 above what is below."
+    grade: A
+    basis: "designer files (melee bezel light hole about 0.55 x stone); 0.03, 0.5 and 0.3 are what cad.heads draws"
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.fit', value: 0.03}
+      - {at: 'cad.heads:BEZEL_LEDGE_MM', value: 0.5}
+      - {at: 'cad.heads:HEAD_RULES.culet_clear', value: 0.3}
+    supersedes: []
+
+  bezel_total_height:
+    question: How tall is the whole bezel head from the top of the lip to its foot?
+    when: "the height of a bezel solitaire or collet above the band is set; how deep or tall the collet is from the finger side up to the table"
+    for: [head.bezel, setting.bezel_tube]
+    page: 'engine/cad/heads.py'
+    answer: "Calculation: height = wall above girdle (half the crown) + girdle + the larger of (pavilion + 0.3) and (0.5 + wall). Round stones in 18k: 4 mm 2.4; 5 mm 3.0; 6.5 mm 3.8; 8 mm 4.6; 10 mm 5.7 mm. A lower head is possible only if the band under it gets a pocket for the culet"
+    grade: A
+    basis: "calculation from cad.heads bezel_head and the rule's round proportions; worked for round brilliants"
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.culet_clear', value: 0.3}
+      - {at: 'cad.heads:BEZEL_LEDGE_MM', value: 0.5}
+    supersedes: []
+
+  bezel_outer_diameter:
+    question: How wide is a bezel across the outside for a given stone size?
+    when: "the footprint of a bezel is needed for the band width, a halo or a row of bezels; how much metal shows around the stone once it is rubbed over"
+    for: [head.bezel, setting.bezel_tube]
+    page: 'engine/seat_rules.py'
+    answer: "Calculation: outside = stone + 2 x (wall at the base + 0.03). Round, 18k: 4 mm stone 5.0; 5 mm 6.0; 6.5 mm 7.8; 8 mm 9.7; 10 mm 11.7. Fancy shapes: offset the stone outline by the same. Small accents on designer pieces run about 1.55 x the stone outside"
+    short: "Outside = stone + 2 x (base wall + 0.03); fancy shapes offset alike. Round 18k, stone→outside: 4→5.0, 5→6.0, 6.5→7.8, 8→9.7, 10→11.7. Small accents about 1.55 x stone."
+    grade: A
+    basis: "calculation from seat_rules.bezel_walls; 1.55 x stone from designer melee bezels"
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.fit', value: 0.03}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness.table.0.base', value: 0.45}
+    supersedes: []
+
+  bezel_outside_taper:
+    question: Is the outside of a bezel or collet straight or tapered, and by what angle?
+    when: the side view of a bezel is drawn from the girdle down to the foot
+    for: [head.bezel]
+    page: 'engine/cad/heads.py'
+    answer: "Tapered in toward the foot by about 9 degrees (designers 8 to 10), never leaving less than half the wall at the foot. Straight (0 degrees) only for a plain tube collet. Read the side view of the photo; a flared cup flares the other way and is its own shape"
+    grade: A
+    basis: "designer files (collet splay 8-10 degrees, R46 10); cad.heads uses 9"
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.collet_taper_deg', value: 9.0}
+    supersedes: []
+
+  bezel_on_pointed_stone:
+    question: How is a bezel made round the point of a pear, marquise, heart or princess?
+    when: a fancy shape with corners or points is bezel set
+    for: [head.bezel]
+    page: 'engine/seat_rules.py'
+    answer: "The wall follows the outline at the same thickness, the points kept as sharp as the stone's; do not round the metal past the point so the point loses cover. Thicken walls about 1.15 x round fragile stones. A burnisher cannot close a sharp point well: many benches leave a V of extra metal there, range 0.1 to 0.3 mm thicker; ask the caster"
+    short: "Wall follows the outline, points sharp; do not round metal past a point. Round fragile stones: walls about 1.15 x thicker. Sharp points burnish badly: often 0.1-0.3 extra metal; ask the caster."
+    grade: C
+    basis: "1.15 is seat_rules FRAGILE_SCALE (stone_types ST-E03); the V at a point is bench habit, own judgment"
+    agrees:
+      - {at: 'seat_rules:FRAGILE_SCALE', value: 1.15}
+    supersedes: []
+
+  bezel_cabochon:
+    question: How high and how thick is a bezel round a cabochon, and how does the stone sit?
+    when: "a cabochon, opal or other flat-backed stone is bezel set; an opal or other domed stone with a flat bottom: how far up its side the metal comes"
+    for: [head.bezel]
+    page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
+    answer: "Flat seat under the base. Wall up to about a third of the stone's height (more if the sides are near vertical), 0.5-1.0 mm above the base edge of a low stone. Cast wall by the faceted table (0.45 up to 5 mm, 0.8 over 8 mm); a fabricated strip is 0.3-0.8. To size it, measure the stone"
+    short: "Flat seat. Wall to about a third of stone height (more if sides near vertical), 0.5-1.0 above a low stone's base edge. Cast wall by faceted table (0.45 to 5 mm, 0.8 over 8); fabricated strip 0.3-0.8. Measure."
+    grade: C
+    basis: "Orchid and a findings seller's page, BZ-012 to BZ-015; no designer cabochon bezel measured"
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.cabochon_inside_bezel.value', value: 0.33}
+    supersedes: [BZ-014, BZ-015]
+
+  bezel_open_or_closed_back:
+    question: Should the back of a bezel be open or closed?
+    when: the underside of a bezel, collet or pendant cup is decided
+    for: [head.bezel, setting.bezel_tube]
+    page: 'engine/cad/heads.py'
+    answer: "Open for transparent faceted stones: light, cleaning, and the culet clears. Closed only for opaque cabochons, inlay and antique foiled looks, with at least 1.0 mm under the culet of a flush stone or the stone's depth plus 0.2. A closed cup that holds powder or air needs a vent (0.8-1.2 mm); ask the caster"
+    short: "Open for transparent faceted stones. Closed only for opaque cabochons, inlay, foiled looks: at least 1.0 under a flush stone's culet, or stone depth +0.2. Vent closed cups that hold powder or air (0.8-1.2); ask caster."
+    grade: C
+    basis: "our bezel head is open backed; closed-back habits are bench and antique practice, range 0.2 to 1.0 mm metal under the stone, own judgment"
+    agrees: []
+    supersedes: []
+
+  bezel_milgrain_edge:
+    question: How big is a milgrain edge on a bezel and where does it go?
+    when: "the photo shows a beaded rim on a bezel; how wide the rim must be to carry a row of tiny beads"
+    for: [head.bezel, milgrain]
+    page: 'knowledge/expert/design_vocabulary/designer_questions.csv'
+    answer: "Beads at least 0.4 mm, at least 0.15 mm of metal each side of the row, half of each bead proud; on the side or outer shoulder of the rim, not on the edge that is burnished over. So the rim must be at least 0.7 mm wide where the beads stand. Finer beads are left off the model and rolled by hand"
+    short: "Beads at least 0.4, at least 0.15 metal each side, half proud; on the side or outer shoulder, not the burnished edge. Rim at least 0.7 wide there. Finer beads: leave off the model, roll by hand."
+    grade: B
+    basis: "Stuller production standards for CAD/CAM (DQ-021), read 30 December; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bezel_on_band_joint:
+    question: How does a bezel sit on the ring band and how do the two join?
+    when: a bezel head is put on a shank
+    for: [head.bezel, ring]
+    page: 'analysis/pairs/GROUP_classic.md'
+    answer: "Sink the foot of the bezel into the band so they overlap all round at least 0.3 mm, no hairline crease. A low collet may run down to the finger, its bottom flush with the bore (designer 1.7 mm tall collet, wall 0.8). Under 0.3 mm of metal is not left anywhere between seat and band; a wider stone than the band needs the band to swell or a shoulder into the collet"
+    short: "Sink bezel foot into band, overlap at least 0.3 all round, no hairline crease. Low collet may run flush to bore (1.7 tall, wall 0.8). Under 0.3 is not left between seat and band; wide stones: swell the band."
+    grade: A
+    basis: "designer file R46 (collet flush with the bore, wall 0.8, 1.7 tall, splay 10); the 0.3 overlap is own judgment, range 0.3 to 0.5, ask the caster; no code holds it"
+    agrees: []
+    supersedes: []
+
+  bezel_closing_the_metal:
+    question: What room and finish does the setter need to close a bezel after casting?
+    when: the model leaves metal and tool access for burnishing or punching the lip
+    for: [head.bezel, setting.bezel_tube]
+    page: 'knowledge/expert/bench_setting/rules_bezel_channel_flush.csv'
+    answer: "Leave the lip standing and open all round: nothing (prongs, halo, shoulders) over the rim. The burnished metal must cover at least 10% of the crown, girdle to table, with no gap. Punching a square bezel starts near 45 degrees and finishes near 70, so keep about 1 mm free outside the rim for the punch; ask the setter"
+    short: "Lip stands open all round: nothing (prongs, halo, shoulders) over rim. Burnished metal covers at least 10% of crown, no gap. Square bezel punching starts near 45 degrees, ends near 70: keep about 1 mm free outside; ask setter."
+    grade: B
+    basis: "GIA bench tip (10% contact, BZ-002, BZ-003), JCK square bezel (BZ-016); 1 mm of tool room is own judgment, range 0.8 to 1.5"
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.crown_contact.value', value: 0.10}
+    supersedes: [BZ-002, BZ-003, BZ-006, BZ-016]
+
+  bezel_head_weight:
+    question: What does a bezel head weigh in gold?
+    when: estimating weight or choosing between a claw head and a bezel
+    for: [head.bezel]
+    page: 'engine/export.py'
+    answer: "Calculation from our bezel head, 18k yellow, after the seat is cut, without the band: 4 mm stone about 0.4 g; 6.5 mm about 1.3 g; 10 mm about 4.2 g. Weight goes roughly with the stone size cubed. 14k is 0.84 x, platinum 1.34 x (by density 13.07 and 20.7 against 15.5)"
+    short: "Calculated 18k yellow bezel head, seat cut, no band (without it): 4 mm stone about 0.4 g, 6.5 about 1.3, 10 about 4.2; roughly size cubed. 14k 0.84 x, platinum 1.34 x (densities 13.07, 20.7, 15.5)."
+    grade: A
+    basis: "calculation: volume of cad.heads bezel_head less its seat cutter times export density"
+    agrees:
+      - {at: 'export:DENSITY.gold_18k_yellow', value: 15.5}
+    supersedes: []
+
+  bezel_ring_resize:
+    question: Can a ring with a bezel stone be resized, and what stays fixed?
+    when: "a bezel ring is drawn in several sizes or resized later; sizing a rubover ring up or down some sizes"
+    for: [ring, head.bezel]
+    page: 'analysis/pairs/GROUP_classic.md'
+    answer: "Regenerate the band for the new size and keep the bezel and stone as they are: the designers never scale a stone head. A plain back takes sizing by cut and solder; keep stones and engraving off the bottom third. Heat near a bezel set opal, emerald or pearl is a risk: ask the setter, range of 2 sizes either way without rework"
+    short: "Regenerate band, keep bezel and stone: designers never scale a stone head. Plain back cuts and solders; keep stones, engraving off bottom third. Heat risks opal, emerald, pearl; ask setter; 2 sizes either way without rework."
+    grade: C
+    basis: "rigid head from analysis/pairs/GROUP_classic.md; 2 sizes is shop habit, own judgment"
+    agrees: []
+    supersedes: []
+
+  bezel_wear:
+    question: How does a bezel wear compared with claws, and what stones does it protect?
+    when: the client wears the piece daily and asks which setting
+    for: [head.bezel, setting.bezel_tube]
+    page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
+    answer: "A full bezel covers the girdle, snags nothing and is the safest for soft or cleaving stones (emerald, opal, tanzanite) and hands that work. It hides 0.45 to 0.8 mm of width round the stone and lets less light in at the edge. Daily wear: wall at least 0.45, 1.0-1.25 on a large ring stone if the client is rough; ask the caster"
+    short: "Full bezel: snags nothing, safest for emerald, opal, tanzanite and working hands; hides 0.45-0.8 width, less light. Daily wear wall at least 0.45; 1.0-1.25 on a large stone for rough wear; ask caster."
+    grade: C
+    basis: "Orchid bezel threads (BZ-010, BZ-011) and bench habit; widths are our wall table"
+    agrees: []
+    supersedes: []
+
+  flush_stone_seat:
+    question: What seat and through-hole does a flush or gypsy set stone need in a band?
+    when: a stone is sunk level into the surface of a band or plate
+    for: [ring]
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
+    answer: "Hole through about 0.75 x stone, leaving a ledge of at least 0.3 mm for the stone to sit on; the table level with the surface. Metal thickness more than the stone's whole depth, otherwise the hole must run through so the culet clears inside the finger. Where the band is thick enough keep 0.5 from the culet to the finger side (flush_setting_metal); a closed back keeps 1.0 under the culet (bezel_open_or_closed_back)."
+    short: "Hole about 0.75 x stone, ledge at least 0.3, table flush. Metal thinner than stone depth: hole runs through. Keep 0.5 culet to finger side (flush_setting_metal); closed back 1.0 under culet."
+    grade: B
+    basis: "Ganoksin flush setting article (BZ-021, BZ-022), our PV-057"
+    agrees:
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.through_hole.value', value: 0.75}
+      - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.seat_ledge_min.value', value: 0.3}
+    supersedes: [BZ-021]
+
+  mens_bezel_look:
+    question: How is a man stone ring bezel kept strong without looking heavy?
+    when: a large men stone ring, a bezel that looks thick
+    for: [head.bezel, ring.signet.mens]
+    page: agent/skills/heads.md
+    answer: Taper the bezel outer wall 10 to 20 degrees, lip 0.4 to 0.6 wide with a bright edge, wall 0.8 to 1.0 at the base behind a step or groove that breaks the width, open the underside; shoulders flow into the shank; ask the customer and measure
+    grade: C
+    basis: bezel_outside_taper and bezel_wall; the look is our judgement
+    agrees: []
+    supersedes: []

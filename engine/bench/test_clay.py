@@ -12,9 +12,10 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair
+from render_normals import corner_normals
 
 from bench import clay as C
-from bench import wires
+from bench import locks, wires
 from bench.camera import Camera
 
 BORE = 17.0
@@ -107,7 +108,7 @@ def test_camera_and_bend():
     assert np.linalg.norm(pose.place(in_sketch(p)) - p, axis=1).max() < .15
     marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -3, 14], [0, -4.5, 12.5], [9.4, 1.2, 0], [-9.4, 1.2, 0], [0, 1.2, -9.4], [0, 0, -10.6]])
     cam, miss = C.find_camera(marks, CAM.project(marks)[0], (1000, 1400))
-    assert miss.max() < .02 and np.degrees(np.arccos(cam.towards_viewer @ CAM.towards_viewer)) < 1, miss
+    assert miss.max() < .02 and np.degrees(np.arccos(min(cam.towards_viewer @ CAM.towards_viewer, 1.0))) < 1, miss
     ears, still = marks[:2], np.vstack([marks[4:], [[0, 0, 9]]])
     aim = CAM.project(ears)[0] + [20, -8]
     bent = C.bend(s, pose, CAM, in_sketch(ears), aim, in_sketch(still))
@@ -250,6 +251,70 @@ def test_patch(clay):
                    CAM.project(np.array([[-1, -1, .35], [1, -1, .35], [1, 1, .35], [-1, 1, .35]]))[0]), .3)
 
 
+def _block():
+    """A flat block, top at z = 0, with one bump at (0, 2), and a line along x to cut at."""
+    lo, step = np.array([-3.5, -3.5, -2.5]), .1
+    x, y, z = np.meshgrid(*(lo[k] + np.arange(n) * step for k, n in enumerate((71, 71, 36))), indexing='ij')
+    f = np.maximum.reduce([np.abs(x) - 3, np.abs(y) - 3, z, -z - 2])
+    f -= .08 * np.exp(-(x ** 2 + (y - 2) ** 2) / .02)
+    n = 101
+    line = C.Line(np.c_[np.linspace(-2.5, 2.5, n), np.zeros(n), np.zeros(n)], np.tile([0., 0, 1], (n, 1)))
+    return C.Clay(f.astype(np.float32), lo, step), line
+
+
+def _heights(clay, ys):
+    """z of the top skin over (0, y)."""
+    z = np.linspace(-1, .5, 601)
+    out = []
+    for y in ys:
+        d = clay.distance(np.c_[np.zeros_like(z), np.full_like(z, y), z])
+        i = np.flatnonzero(d < 0)[-1]
+        out.append(z[i] + (z[i + 1] - z[i]) * -d[i] / (d[i + 1] - d[i]))
+    return np.array(out)
+
+
+def test_a_polished_form_shows_no_zigzag():
+    """The grid's slivers tilt the render's normals to and fro: every highlight on polished gold came out ragged."""
+    T = trimesh.transformations.euler_matrix(np.pi / 2 + .12, .07, 0)[:3, :3]
+
+    def off(p):                                        # a tilted torus, exact: ring 2 mm, tube .5 mm
+        q = p @ T
+        return np.hypot(np.hypot(q[..., 0], q[..., 1]) - 2, q[..., 2]) - .5
+    step = .1
+    at = -2.9 + step * np.arange(59)
+    form = C.Clay(off(np.stack(np.meshgrid(at, at, at, indexing='ij'), -1)).astype(np.float32), np.full(3, -2.9), step)
+    metal, _ = C.finish(form)
+    normal = np.stack([off(metal.vertices + e) - off(metal.vertices - e) for e in np.eye(3) * 1e-4], 1)
+    normal = (normal / np.linalg.norm(normal, axis=1, keepdims=True))[metal.faces.ravel()]
+    lean = np.degrees(np.arccos(np.clip((corner_normals(metal.vertices, metal.faces) * normal).sum(1), -1, 1)))
+    p95, p99 = np.percentile(lean, [95, 99])
+    assert p95 < 1.2 and p99 < 2 and np.abs(off(np.r_[metal.vertices, metal.triangles_center])).max() < .007, (p95, p99)
+    bored, _ = C.finish(form, bore_mm=3.1)             # the finger hole stays the exact cut: no point slid into it
+    hole = repair.from_manifold(repair.to_manifold(bored) ^ wires.finger_hole(3.1))
+    assert abs(float(hole.volume)) < 1e-4, hole.volume
+
+
+def test_smoothing_leaves_the_edges_that_were_cut():
+    """A sculptor's later smoothing turned an 83 degree ledge into 37 degrees."""
+    block, line = _block()
+    over = C.Box((-3, -3, -1), (3, 3, 1))
+    ys, bump = np.linspace(-.35, .35, 71), [2.0]
+    for profile in ('step', 'v'):
+        cut = C.carve(block, line, width=1.2, depth=.3, profile=profile)
+        later = {'smooth': C.smooth(cut, over, .2), 'polish': C.polish(cut, over, .2),
+                 'evened': locks.on(cut, cut.field, even=2.0)}
+        for name, after in later.items():
+            moved = np.abs(_heights(after, ys) - _heights(cut, ys)).max()
+            assert moved < .008, f'{name} moved the {profile} edge by {moved:.3f} mm'
+            assert _heights(after, bump)[0] < .5 * _heights(cut, bump)[0], f'{name} left the bump'
+    assert C._grown(cut, cut.bounds + [[-1], [1]]).edges == cut.edges       # `join` keeps them
+    # an edge that no tool laid (a plane meeting a plane, an imported form) is named by hand
+    plain = C.replace(C.carve(block, line, width=1.2, depth=.3, profile='step'), edges=())
+    named = C.smooth(plain, over, .2, spare=[line])
+    assert np.abs(_heights(C.smooth(plain, over, .2), ys) - _heights(plain, ys)).max() > .03
+    assert np.abs(_heights(named, ys) - _heights(plain, ys)).max() < .08
+
+
 def test_sharpen():
     box = trimesh.creation.box((6, 6, 4))
     melted = C.smooth(C._from_mesh(box, STEP, None), C.Ball([0, 0, 0], 9), .4)
@@ -361,6 +426,182 @@ def _band_field(band):
     return band.distance(np.stack(np.meshgrid(*axes, indexing='ij'), -1)).astype(np.float32), lo, .08
 
 
+def dome() -> C.Clay:
+    """The top of an 8 mm ball: a form whose every distance is known."""
+    return C._from_mesh(trimesh.creation.icosphere(subdivisions=6, radius=8.0), .07, np.array([[-7, -2, 0], [7, 9, 11.]]))
+
+
+def around(az, el) -> np.ndarray:
+    """Unit directions from the ball's middle: az round the upright axis, el above the equator (rad)."""
+    az, el = np.broadcast_arrays(az, el)
+    return np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
+
+
+def proud(clay, az, el) -> np.ndarray:
+    """mm that the skin stands over the ball in these directions."""
+    d = around(az, el)
+    lo, hi = np.full(d.shape[:-1], 7.0), np.full(d.shape[:-1], 10.5)
+    for _ in range(30):
+        m = (lo + hi) / 2
+        metal = clay.distance(d * m[..., None]) < 0
+        lo, hi = np.where(metal, m, lo), np.where(metal, hi, m)
+    return lo - 8
+
+
+def test_a_wide_stroke_has_no_ripples():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)                                                  # a curved line
+    for sharp in (1.0, .3):
+        c = C.raise_(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):                                             # the crest and down the flank
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off)
+        assert abs(proud(c, [0.0], .45)[0] - 1.0) < .008
+
+
+def test_a_wide_cut_has_no_ripples_on_its_floor():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)
+    for sharp in (1.0, .3):
+        c = C.carve(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off, np.ptp(h))
+        assert abs(proud(c, [0.0], .45)[0] + 1.0) < .008
+
+
+DOWN = Camera(np.eye(3), 200.0, 10000.0, 400, 700, 800, 900)                # looks along -z at the dome, 52 px to the mm
+
+
+def px(az, el) -> np.ndarray:
+    return DOWN.project(8 * around(az, el).reshape(-1, 3))[0]
+
+
+def oval(az, el, across, along, turn=np.linspace(0, 2 * np.pi, 40, endpoint=False)) -> np.ndarray:
+    """An outline on the ball: half `across` mm sideways and `along` mm up, round (az, el)."""
+    return px(az + across / 8 * np.cos(turn), el + along / 8 * np.sin(turn))
+
+
+def test_a_mass_is_as_high_as_asked_and_smooth():
+    for wide in (1.0, 6.0):
+        c = C.masses(dome(), DOWN, [C.Mass(oval(0, .45, wide / 2, wide / 2), .7)])
+        assert abs(proud(c, [0.0], .45)[0] - .7) < .03, wide
+        assert abs(proud(c, [0.0], .45 + (wide / 2 + .3) / 8)[0]) < .01, 'nothing outside the outline'
+    az = np.linspace(-.35, .35, 100)
+    bent = np.concatenate([px(az, .6), px(az[::-1], .3)])                     # a lock 2.4 mm wide along a curve
+    c = C.masses(dome(), DOWN, [C.Mass(bent, .8, crest=px(az, .45))])
+    along = np.linspace(-.25, .25, 500)
+    h = proud(c, along, .45)
+    assert abs(h.mean() - .8) < .03 and np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (h.mean(), np.ptp(h))
+
+
+def test_two_masses_meet_in_a_crisp_valley():
+    left, right = (C.Mass(oval(a, .45, 1.2, 1.5), .8) for a in (-1.2 / 8 / np.cos(.45), 1.2 / 8 / np.cos(.45)))
+    c = C.masses(dome(), DOWN, [left, right])
+    x = np.array([-.25, 0, .25]) / 8 / np.cos(.45)
+    h = proud(c, x, .45)
+    assert h[1] < .12 and h[0] - h[1] > .15 and h[2] - h[1] > .15, h          # a V, not a saddle
+
+
+def test_the_later_mass_lies_over_the_earlier():
+    a = C.Mass(oval(-.06, .45, 1.5, 1.5), .9)
+    b = C.Mass(oval(.06, .45, 1.5, 1.5), .5)
+    at = [.06]                                                               # b's middle, inside a too
+    assert abs(proud(C.masses(dome(), DOWN, [a, b]), at, .45)[0] - .5) < .03
+    assert proud(C.masses(dome(), DOWN, [b, a]), at, .45)[0] > .6
+
+
+def test_a_mass_runs_out_softly_where_its_trace_is_open():
+    out = oval(0, .45, 1.2, 2.0)
+    firm, soft = (C.masses(dome(), DOWN, [C.Mass(out, .8, open_at=o)]) for o in (None, (22, 38)))   # open: the lower end
+    low = .45 - 1.7 / 8
+    assert proud(soft, [0.0], low)[0] < proud(firm, [0.0], low)[0] - .1
+    assert abs(proud(soft, [0.0], .45 + .5 / 8)[0] - proud(firm, [0.0], .45 + .5 / 8)[0]) < .05
+
+
+def test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away():
+    az = np.linspace(-.8, .8, 160)
+    lock = np.concatenate([px(az, .6), px(az[::-1], .3)])
+    c = C.masses(dome(), DOWN, [C.Mass(lock, .8, crest=px(az, .45))])
+    assert np.abs(proud(c, [-.6, -.3, 0, .3, .6], .45) - .8).max() < .03          # whole, to both sides of the ball
+    along = np.linspace(-.6, .6, 900)
+    for el in (.45, .45 + .7 / 8):                                                # the crest and a flank
+        h = proud(c, along, el)
+        assert np.ptp(h - np.polyval(np.polyfit(along, h, 6), along)) < .008, (el, np.ptp(h))
+
+
+def test_a_masses_flank_runs_into_the_skin_cleanly():
+    az = np.linspace(-.5, .5, 30)
+    outline = np.concatenate([px(az, np.arcsin(np.sin(.45) + 1.2 / 8)), px(az[::-1], np.arcsin(np.sin(.45) - 1.2 / 8))])
+    c = C.masses(dome(), DOWN, [C.Mass(outline, 1.0, crest=px(az, .45))])
+    span = np.linspace(-.3, .3, 500)
+    def up(mm):                                                              # el that many mm above the crest, as seen
+        return float(np.arcsin(np.sin(.45) + mm / 8))
+    for side in (-1, 1):
+        for inside in (.1, .3):                                              # mm from the outline
+            h = proud(c, span, up(side * (1.2 - inside)))
+            assert np.ptp(h - np.polyval(np.polyfit(span, h, 4), span)) < .012, (side, inside)
+        foot = float(proud(c, [0.0], up(side * 1.14))[0])
+        assert foot < .06, ('the foot is a small radius, not a wall', side, foot)
+
+
+def test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else():
+    base = dome()
+    a, b = 8 * around(0.0, .45) * .9, 8 * around(0.0, .45) * 1.2              # a stub out of the skin, outwards
+    c = C.sleeve(base, a, b, radius=1.2)
+    way = around(0.0, .45)
+    assert abs(float(c.distance((a + .5 * (b - a) + 1.2 * C._unit(np.cross(way, [0, 1, 0])))[None])[0])) < .03
+    assert proud(c, [0.0], .45)[0] > 1.5, 'the flat end stands where asked'
+    assert np.abs(proud(c, np.linspace(.4, .6, 20), .45)).max() < .003, 'nothing away from it'
+
+
+def test_two_planes_meet_in_an_edge_of_the_radius_asked_and_stay_planes_through_the_hand_over():
+    from bench import locks
+    step = .08
+    g = np.arange(-5.0, 5.0 + step, step)
+    ball = C.Clay((np.linalg.norm(np.stack(np.meshgrid(g, g, g, indexing='ij'), -1), axis=-1) - 4).astype(np.float32),
+                     np.array([-5.0] * 3), step)
+    normals = [C._unit(np.array([x, 0.0, 1.0])) for x in (-.6, .6)]               # 62 degrees apart
+
+    def rim(n, depth=3.4, turns=8):                                            # points of the ball `depth` out along n
+        a = C._unit(np.cross(n, [0.0, 1.0, 0.0]))
+        b, out = np.cross(n, a), np.sqrt(16 - depth ** 2)
+        return [depth * n + out * (np.cos(t) * a + np.sin(t) * b) for t in np.linspace(0, 2 * np.pi, turns, endpoint=False)]
+
+    corner = np.array([0.0, 0.0, 3.4 / normals[0][2]])                        # where the two planes cross
+    for radius in (.1, .4):
+        cut = ball
+        for n in normals:
+            cut = C.plane(cut, rim(n), radius=radius)
+        short = radius * (1 / normals[0][2] - 1)                           # how far a round edge stays inside a sharp one
+        ts = np.linspace(-.2, .2, 401)
+        along = corner + ts[:, None] * [0.0, 0.0, 1.0]
+        skin = ts[np.argmax(cut.distance(along) > 0)]
+        assert abs(-skin - short) < .02, (radius, -skin, short)
+    metal = locks.finish(cut)[0]
+    for n in normals:
+        away = metal.vertices @ n - 3.4
+        flat = metal.vertices[(np.abs(away) < .05) & (np.linalg.norm(metal.vertices - 3.4 * n, axis=1) < 1.2)
+                              & (np.abs(metal.vertices[:, 0]) > .5)]
+        assert len(flat) >= 3 and np.abs(flat @ n - 3.4).max() < .01, 'the facet is a plane'    # few points left on a plane
+    try:
+        C.plane(ball, rim(normals[0]), radius=.1, reach=1.0)
+    except ValueError as e:
+        assert 'reach' in str(e)
+    else:
+        raise AssertionError('a facet running past its reach would leave a wall')
+
+
+def test_the_measure_of_planes_tells_a_swell_from_faceted_gold():
+    from bench import facets
+    ball, block = trimesh.creation.icosphere(subdivisions=5, radius=4), trimesh.creation.box((6, 6, 6))
+    swell, faceted = facets.planes(ball), facets.planes(block)
+    assert swell['plane'] < .05 and swell['firm'] == 0, swell
+    assert faceted['plane'] > .6 and .05 < faceted['firm'] < .4, faceted
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
@@ -368,6 +609,15 @@ if __name__ == '__main__':
     test_hole_open_to_one_side()
     test_a_fine_box_of_a_large_piece()
     test_crisp()
+    test_a_wide_stroke_has_no_ripples()
+    test_a_mass_is_as_high_as_asked_and_smooth()
+    test_two_masses_meet_in_a_crisp_valley()
+    test_the_later_mass_lies_over_the_earlier()
+    test_a_mass_runs_out_softly_where_its_trace_is_open()
+    test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away()
+    test_a_wide_cut_has_no_ripples_on_its_floor()
+    test_a_masses_flank_runs_into_the_skin_cleanly()
+    test_a_sleeve_thickens_the_form_round_a_bore_and_nothing_else()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
     test_tune_camera(CLAY)
@@ -375,9 +625,13 @@ if __name__ == '__main__':
     test_carve(CLAY)
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
+    test_a_polished_form_shows_no_zigzag()
+    test_smoothing_leaves_the_edges_that_were_cut()
     test_sharpen()
     test_polish()
     test_morph(CLAY)
     test_join_and_finish(CLAY)
     test_engrave_and_inlay(CLAY)
+    test_two_planes_meet_in_an_edge_of_the_radius_asked_and_stay_planes_through_the_hand_over()
+    test_the_measure_of_planes_tells_a_swell_from_faceted_gold()
     print('ok')

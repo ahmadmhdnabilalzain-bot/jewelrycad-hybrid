@@ -44,6 +44,7 @@ class Made:
     items: list
     bought: list = field(default_factory=list)
     report: list = field(default_factory=list)
+    worn: tuple = ()  # (bought bodies of one ear in place, bench.closures.Closure list): what opens, to be measured
 
 
 def one_body(solid: m3d.Manifold, step: str) -> m3d.Manifold:
@@ -71,6 +72,6 @@ def seated(metal: m3d.Manifold, stones: list[dict], name: str, karat: int, group
     """`metal` with a real seat and shared beads for each stone dict (cad.plan.seat_stones)."""
     if not stones:
         return Item(name, one_body(metal, name))
-    cutters, beads, placed = CP.seat_stones(stones, name, karat)
+    cutters, beads, placed = CP.seat_stones(stones, name, karat, open_face=True)
     asm = Assembly([Part(name, "setting", metal, stones=placed, cutters=cutters, retainers=beads)])
     return Item(name, one_body(CP.union(asm), name), [(s, group) for s in placed])

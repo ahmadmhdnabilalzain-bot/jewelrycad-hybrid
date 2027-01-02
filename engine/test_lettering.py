@@ -8,6 +8,8 @@
 3. Spoilt pieces are refused: a letter cut off, a dot cut off, Arabic unjoined, Arabic reversed.
 4. The bail eyes are open and at one height above the centre of mass; every limit raises with its number.
 5. The photo path (surface_detail.TextLayout → build_detail → read_text) sets and reads the same texts.
+The cut-out plate's outline and solids are in test_lettering_cut.py; the Arabic scripts, their raised and engraved
+   work and seals in test_lettering_scripts.py. The three run side by side.
 """
 import sys
 import tempfile

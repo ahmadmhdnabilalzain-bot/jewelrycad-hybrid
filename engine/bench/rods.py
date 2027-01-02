@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-from .wires import MAX_CELLS, SLAB, surface
+from .wires import MAX_CELLS, SLAB, _without_pinholes, one_body, skin
 
 SPACING = 0.02               # mm between the samples of a bar's middle line
 
@@ -86,27 +86,34 @@ def solid(rods, fillet: float = 0.12, step: float = 0.05, base=None) -> trimesh.
         d = np.asarray(base.distance(p), float) if base else np.full(len(p), 9.0)
         n = _outward(base, p, d, step) if base else np.zeros((len(p), 3))
         for c, tree in zip(lines, trees):
-            far, k = tree.query(p, distance_upper_bound=c[:, 3].max() + 4 * fillet + 4 * step)
+            reach = c[:, 3].max() + 4 * fillet + 4 * step
+            # only the grid inside the bar's own box: a wide gallery of 30 bars was searched whole for each (162 s, now 64)
+            x, y, z = (np.flatnonzero((a > c[:, j].min() - reach) & (a < c[:, j].max() + reach))
+                       for j, a in enumerate((axes[0][i:i + SLAB], *axes[1:])))
+            near = ((x[:, None, None] * shape[1] + y[:, None]) * shape[2] + z).ravel()
+            far, k = tree.query(p[near], distance_upper_bound=reach)
             ok = np.isfinite(far)
-            away = p[ok] - c[k[ok], :3]
-            away /= np.maximum(far[ok, None], 1e-9)
-            d[ok], n[ok] = _join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet)
+            at, far, k = near[ok], far[ok], k[ok]
+            away = p[at] - c[k, :3]
+            away /= np.maximum(far[:, None], 1e-9)
+            d[at], n[at] = _join(d[at], n[at], far - c[k, 3], away, fillet)
         field[i:i + SLAB] = d.reshape(-1, *shape[1:])
-    return surface(field, lo, step, [r.name for r in rods])
+    return one_body(_without_pinholes(skin(field, lo, step)), [r.name for r in rods])
 
 
 def threaded_post(diameter: float, start: float, end: float, pitch: float = 0.25, depth: float = 0.06,
                   plain: float = 1.0) -> trimesh.Trimesh:
     """A bought screw post along Z from `start` to `end`, for the 3DM and the pictures (never cast). `plain`: the smooth
-    length at `start` that sits in the casting. Pitch and depth: M1 coarse thread (ISO 261: 0.25 mm); measure on the photo."""
-    length = abs(end - start)
+    length at `start` that sits in the casting. Pitch and depth: M1 coarse thread (ISO 261: 0.25 mm); measure on the photo.
+    The thread is right-handed whichever way the post points: a bought screw back goes onto no other."""
+    length, way = abs(end - start), np.sign(end - start)
     turns, around = np.arange(0, length + 1e-9, pitch / 8), 48
     phi = np.linspace(0, 2 * np.pi, around, endpoint=False)
     along, turn = np.meshgrid(turns, phi, indexing='ij')
-    saw = np.abs((along / pitch - turn / (2 * np.pi)) % 1 - .5) * 2                      # 0 in the root, 1 on the crest
+    saw = np.abs((along / pitch - way * turn / (2 * np.pi)) % 1 - .5) * 2                # 0 in the root, 1 on the crest
     fade = np.clip((along - plain) / pitch, 0, 1) * np.clip((length - along) / pitch, 0, 1)
     r = diameter / 2 - depth * (1 - saw) * fade - .15 * diameter * np.clip(1 - (length - along) / (.2 * diameter), 0, 1)
-    z = start + np.sign(end - start) * along
+    z = start + way * along
     pts = np.stack([r * np.cos(turn), r * np.sin(turn), z], -1).reshape(-1, 3)
     a = (np.arange(len(turns) - 1)[:, None] * around + np.arange(around)).ravel()
     b = (np.arange(len(turns) - 1)[:, None] * around + (np.arange(around) + 1) % around).ravel()

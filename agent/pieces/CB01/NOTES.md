@@ -3,6 +3,13 @@
 Build scripts, traces and pictures of this piece are kept out of the public repository.
 
 ## State (2026-12-23)
+- **Not castable on the merged code: stones too close.** `bench.stone_gap` (new in the sign-off) finds 22 pairs under the
+  setter's 0.05 mm in the standard, geometry unchanged: 0.031 mm twice (1.3 beside 1.3), then 0.039 to 0.047. Nothing else
+  fails. The "castable" lines below are from before that check. No `sign_off.json` is written until the stones are mended.
+- New lightweight with clean walls: 11.655 g, 14.6 % less, the same 165 stones, least measured metal 0.67 mm to the skin
+  and to the stones, 1.13 mm to the side faces. It fails on the same stone pairs and on nothing else, but `two_versions`
+  releases no lighter version while the standard fails. **It differs in the photo view, inside the recess only** (deeper,
+  steeper walls, a wider lower end), so it needs its own readers. Not judged.
 - Judged by `agent/JUDGE.md`: rounds 1, 2 and 3 **1 of 3** each, round 4 **3 of 3, nothing WRONG: passed**.
 - The same build signed: **castable**, no failing check, 13.645 g, 165 stones (0.8: 37, 0.9: 27, 1.0: 35, 1.1: 20, 1.2: 12,
   1.25: 4, 1.3: 15, 1.4: 11, 1.5: 4). Notes of the sign-off: the shank's thickness was not graded by the casting check (no
@@ -50,8 +57,14 @@ Round 4: only WEAK: round ball beads instead of cut grains, cheek stones a littl
   further than 0.35 mm from a stone, and the finger hole cut once more after the pave with 0.004 mm less diameter (on the
   same diameter it left slivers that the quality gate refuses).
 
+- The clean recess: at every 2 degrees round the finger the widest and deepest superellipse that keeps the walls, its two
+  sides and its depth smoothed along the ring (a running minimum first, so smoothing never thins a wall), lofted into one
+  cutter. It must cover the old recess to its very end, or the old edge stays as a step. Under the head it starts inside the
+  old recess and leaves it over its whole width; starting narrow it cut a tongue. The band's blunt end counts as skin.
+
 ## Next
-1. A clean lightweight: build the recess deeper with smooth walls (0.6 mm left, 1.0 mm rails) and hand it to
-   `two_versions(lighter=...)` with the same stones, in place of the tool's stepped pocket. Then judge it.
+1. The 22 stone pairs: open them to 0.05 mm (move or one size smaller, both sides alike), then build the metal again, sign
+   both versions, look at the head against round 4 (a changed pave may need readers again), and only then `sign_off.json`.
+   Then the lightweight's recess is cut again with the new stones and read.
 2. Optional, only if it cannot cost the pass: cut grains instead of balls, cheek stones closer, chin stones larger.
 Camera: lens 311 mm. Finger hole 16.23 mm. `bead_over_mm` 0.15, `gap_mm` 0.06, `grains` True.

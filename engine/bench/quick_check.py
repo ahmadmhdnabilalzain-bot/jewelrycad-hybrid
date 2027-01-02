@@ -10,6 +10,7 @@ rest). Every place is named: which casting, and the fill or bought part nearest 
 from __future__ import annotations
 
 import re
+import io
 import sys
 import time
 from collections.abc import Callable
@@ -29,7 +30,7 @@ import final_check
 import seats
 from cad import quality
 
-from . import checklist, detail_report, finish, machines, stone_gap
+from . import checklist, detail_report, finish, machines, nicks, stone_gap
 from .piece import Piece
 
 NOT_CHECKED = (
@@ -46,7 +47,7 @@ PLACE = re.compile(r'[(\[](-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?
 @dataclass
 class QuickReport:
     refused: list[str] = field(default_factory=list)      # each one also stops sign_off
-    thin: list[str] = field(default_factory=list)         # thinner than a casting process fills, but not refused by itself
+    thin: list[str] = field(default_factory=list)         # thinner than a casting service takes, not refused by itself
     seconds: dict[str, float] = field(default_factory=dict)
 
 
@@ -65,6 +66,9 @@ class Places:
         self._names = [f'fill {i} {name}' for i, (name, _) in enumerate(piece.fills, 1)]
         self._names += [f'bought part {name}' for name, _ in piece.findings]
         parts = [mesh.vertices for _, mesh in (*piece.fills, *piece.findings)]
+        empty = [name for name, part in zip(self._names, parts) if not len(part)]
+        if empty:
+            raise ValueError(f'quick_check: {", ".join(empty)}: empty mesh, the build made no geometry for it')
         self._owner = np.repeat(np.arange(len(parts)), [len(p) for p in parts])
         self._parts = cKDTree(np.concatenate(parts)) if parts else None
 
@@ -90,13 +94,27 @@ def stray_and_overlap(piece: Piece) -> list[str]:
     return [r.line() for r in results if not r.ok]
 
 
-def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
+def _as_sent(metal: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The mesh as a reader gets it back from the STL, which is what the sign-off grades (else equal places are named
+    differently)."""
+    cleaned = export.clean_for_stl(metal)[0]
+    return trimesh.load(io.BytesIO(cleaned.export(file_type='stl')), file_type='stl')
+
+
+def nicked(metal: trimesh.Trimesh) -> list[str]:
+    """bench.nicks on the written mesh, said as the sign-off says it."""
+    return [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
+            for n in nicks.find(_as_sent(metal))[:5]]
+
+
+def coarse_turns(metal: trimesh.Trimesh, stones=()) -> list[str]:
     """The gate's detail check on the whole mesh, as the sign-off runs it; a refusal carries detail_report's worst
     places, casting by casting. A casting is not refused on its own: the sign-off could pass what that refuses."""
-    rejects = quality.detail_check(metal)['rejects']
+    metal = _as_sent(metal)
+    rejects = quality.detail_check(metal, stones=stones)['rejects']
     if not rejects:
         return []
-    places = _turn_places(detail_report.report(metal))
+    places = _turn_places(detail_report.report(metal, stones))
     return [f'quality gate: {quality.reject_text(r)}{places}' for r in rejects]
 
 
@@ -153,9 +171,9 @@ def _patch_line(patch: dict) -> str:
             f"at {patch['centre']}")
 
 
-def _gauges(piece: Piece, cast: dict, karat: int) -> list[str]:
+def _gauges(piece: Piece, metal: trimesh.Trimesh, cast: dict, karat: int) -> list[str]:
     """What castability refuses: the reasons, the gate's rejects with their places, and the thin places it leaves out."""
-    gate = quality.gauge_check(piece.metal, piece.order.kind, karat, cast)
+    gate = quality.gauge_check(metal, piece.order.kind, karat, cast)
     told = {str(r['where']) for r in gate['rejects']}
     return (checklist.casting_failures(cast) + [f'quality gate: {quality.reject_text(r)}' for r in gate['rejects']]
             + [f'casting: thickness: {_patch_line(x)}' for x in _thin_patches(cast, 'fail') if str(x['centre']) not in told])
@@ -173,17 +191,16 @@ def _machine_answers(measures: dict) -> dict:
 
 def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     """(refused, thin): walls and wires under the casting floors, or that no printer and casting machine can make.
-    `machines` names only the thinnest wall and wire; thin: the other patches (no tips) under what the best process
-    fills, among the 25 that castability lists."""
+    `machines` names only the thinnest wall and wire; thin: every place under a casting service's floor, by kind, as the
+    sign-off's notes tell it."""
     karat = int(piece.order.karat.rstrip('k'))
-    cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0)   # mm
-    refused = _gauges(piece, cast, karat)
+    metal = _as_sent(piece.metal)
+    cast, skin = castability.analyse(metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
+    refused = _gauges(piece, metal, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []
-    refused += machines.no_route(_machine_answers(machines.measure(skin)))
-    fills = min(floor['filigree_mm'][0] for floor in machines.casting_data()['process_floor'].values())
-    return refused, [_patch_line(x) for x in _thin_patches(cast, 'warn')
-                     if x.get('kind') != 'tip' and x['thickness_mm'] < fills]
+    refused += machines.no_route(_machine_answers(machines.measure(skin, metal)))
+    return refused, [line for line in cast['risky'] if line.startswith('RISKY:')]     # the sign-off's own lines
 
 
 # ------------------------------------------------------------------------------------------------------- the run
@@ -195,7 +212,8 @@ def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -
     def named(lines: list[str]) -> list[str]:
         return [places.named(line) for line in lines]
     checks = {'bodies and overlap': lambda: (named(stray_and_overlap(piece)), []),
-              'coarse turns': lambda: (named(coarse_turns(piece.metal)), []),
+              'coarse turns': lambda: (named(coarse_turns(piece.metal, piece.stones)), []),
+              'nicks': lambda: (named(nicked(piece.metal)), []),
               'fills': lambda: (buried_or_loose(piece), []),                   # each names itself
               'thin metal': lambda: map(named, thin_metal(piece)),
               'stone gaps': lambda: stone_gap.problems(piece.stones)}      # each names its two stones

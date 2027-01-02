@@ -21,33 +21,83 @@ GAP_TOL = 0.01  # facet allowance on a designed clearance
 SOLDER_GAP = 0.05  # a soldered pair must sit this close (the capillary fit of a solder joint; inferred)
 MOTION_STEPS = 25
 # The escape search. Step 0.15 is under the thinnest wall of any joint (0.5), so a body cannot jump through metal.
-# A body that gets REACH mm away from where it started is out.
+# A body that gets its reach away from where it started is out. The reach is farther than the joint's own slack: the
+# longest opening the other body passes through, plus REACH_MARGIN, and never under REACH.
 STEP = 0.15
 REACH = 2.5
+REACH_MARGIN = 1.0
+LARGE = 200_000  # triangles; above it only the metal near the joint is searched (4 million: over 10 minutes and 13 GB, now 42 s)
 TILT_DEG = 12.0  # the search repeats with the body tipped this far about each axis
+MOVES = tuple(itertools.product(range(3), (-1, 1)))  # (axis, sign): every way a body can creep
 
 
 def overlap(a: m3d.Manifold, b: m3d.Manifold) -> float:
     return abs((a ^ b).volume())
 
 
-def escape_offset(fixed: m3d.Manifold, moving: m3d.Manifold, reach: float = REACH, step: float = STEP,
-                  tilts: bool = True) -> tuple | None:
+def _threaded(body: m3d.Manifold, other: m3d.Manifold) -> float:
+    """The longest opening of `body` that `other` passes through, mm; 0 when it passes through none. Each loose solid is
+    looked at flat on, along the axis it is thinnest on: a link's opening shows there however the link lies."""
+    longest = 0.0
+    for part in body.decompose():
+        points = np.asarray(part.to_mesh().vert_properties)[:, :3]
+        centre = points.mean(axis=0)
+        axes = np.linalg.svd(points - centre, full_matrices=False)[2]  # rows: widest first, thinnest last
+        if np.linalg.det(axes) < 0:
+            axes[0] *= -1
+        lay = np.c_[axes, -axes @ centre].tolist()
+        flat = part.transform(lay)
+        lo_hi = flat.bounding_box()
+        through = other.transform(lay).trim_by_plane((0, 0, 1), lo_hi[2]).trim_by_plane((0, 0, -1), -lo_hi[5])
+        if through.is_empty():
+            continue
+        through = through.project()
+        for ring in flat.project().to_polygons():
+            x, y = ring[:, 0], ring[:, 1]
+            if np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)) >= 0:
+                continue  # an outline, not a hole
+            if (m3d.CrossSection([ring[::-1]]) ^ through).area() > 1e-6:
+                longest = max(longest, float(np.linalg.norm(ring[:, None] - ring[None, :], axis=2).max()))
+    return longest
+
+
+def reach_for(fixed: m3d.Manifold, moving: m3d.Manifold) -> float:
+    opening = max(_threaded(fixed, moving), _threaded(moving, fixed))
+    return max(REACH, opening + REACH_MARGIN) if opening else REACH
+
+
+def escape_offset(fixed: m3d.Manifold, moving: m3d.Manifold, reach: float | None = None, step: float = STEP,
+                  tilts: bool = True, moves: tuple = MOVES) -> tuple | None:
     """The offset at which `moving` has left `fixed`, or None when `fixed` holds it. Best-first search (farthest
     first) over the collision-free translations on a `step` lattice, repeated for small tilts about the body's own
-    centre."""
+    centre. moves: the directions it may creep in, where only those matter (a toggle is loose when slack; what counts
+    is that it does not follow the pull). reach: None takes it from the metal (reach_for)."""
+    if reach is None:
+        # Held at REACH is held at any longer reach, so the metal is read only for a body that got out there.
+        out = escape_offset(fixed, moving, REACH, step, tilts, moves)
+        longer = reach_for(fixed, moving) if out is not None else REACH
+        return out if longer <= REACH else escape_offset(fixed, moving, longer, step, tilts, moves)
     bb = np.array(moving.bounding_box())
     centre = (bb[:3] + bb[3:]) / 2
     poses = [None] + ([(axis, s * TILT_DEG) for axis in np.eye(3) for s in (-1, 1)] if tilts else [])
     for pose in poses:
         body = moving if pose is None else moving.transform(rotation_about(centre, pose[0], pose[1]))
-        out = _search(fixed, body, reach, step)
+        out = _search(fixed, body, reach, step, moves)
         if out is not None:
             return out
     return None
 
 
-def _search(fixed, body, reach, step) -> tuple | None:
+def _meeting(a: m3d.Manifold, b: m3d.Manifold, pad: float) -> m3d.Manifold:
+    """The part of `a` that `b`, moved up to `pad` along each axis, can touch: what lies in b's box grown by pad."""
+    box = np.array(b.bounding_box())
+    return a ^ m3d.Manifold.cube((box[3:] - box[:3] + 2 * pad).tolist()).translate((box[:3] - pad).tolist())
+
+
+def _search(fixed, body, reach, step, moves) -> tuple | None:
+    if fixed.num_tri() + body.num_tri() > LARGE:     # the overlaps stay the same: they lie in both boxes
+        fixed, body = _meeting(fixed, body, reach + 2 * step), _meeting(body, fixed, reach + 2 * step)
+
     def free(cell):
         return overlap(fixed, body.translate([c * step for c in cell])) <= OVERLAP_MM3
 
@@ -58,7 +108,7 @@ def _search(fixed, body, reach, step) -> tuple | None:
     queue = [(0.0, next(tick), start)]
     while queue:
         _, _, cell = heapq.heappop(queue)
-        for axis, sign in itertools.product(range(3), (-1, 1)):
+        for axis, sign in moves:
             nxt = tuple(c + (sign if i == axis else 0) for i, c in enumerate(cell))
             if nxt in seen:
                 continue
@@ -122,7 +172,7 @@ def _units(joint: Joint) -> list[tuple]:
     return [tuple(b for b in joint.bodies if b.name in g) for g in groups]
 
 
-def pull_failures(joint: Joint, reach: float = REACH) -> list[str]:
+def pull_failures(joint: Joint, reach: float | None = None) -> list[str]:
     """Every body (a soldered group as one) against all the others: nothing may come out."""
     out = []
     units = _units(joint)
@@ -149,7 +199,7 @@ def release_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:
     return out
 
 
-def failures(joint: Joint, reach: float = REACH) -> list[str]:
+def failures(joint: Joint, reach: float | None = None) -> list[str]:
     """Everything wrong with the joint; [] when it works."""
     bad = sound_failures(joint)
     if bad:
@@ -157,7 +207,7 @@ def failures(joint: Joint, reach: float = REACH) -> list[str]:
     return closed_failures(joint) + motion_failures(joint) + pull_failures(joint, reach) + release_failures(joint)
 
 
-def verify(joint: Joint, reach: float = REACH) -> None:
+def verify(joint: Joint, reach: float | None = None) -> None:
     bad = failures(joint, reach)
     if bad:
         raise JointError(f"{joint.kind}: " + "; ".join(bad))

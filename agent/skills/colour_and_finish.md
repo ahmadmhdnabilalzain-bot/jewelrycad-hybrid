@@ -14,7 +14,9 @@ that is white on the photo and rose in the build is judged a different piece.
    under the plate to over the beads. Only the picture and the factory page use it; the casting stays one body, one alloy.
 4. **Two golds side by side** (a yellow shank with a white head) is not plating when it is two alloys: that is two castings
    soldered together. Say which it is in the notes.
-5. **Enamel, onyx, mother-of-pearl:** cut the cell into `metal` (flat floor, 0.5 to 0.7 deep, walls 0.45 or more between
+5. **Enamel, onyx, mother-of-pearl:** cut the cell into `metal` (flat floor; depth by what fills it, so the fill sits flush: enamel 0.5 to
+   0.7; a sawn stone or shell plate, its own thickness as supplied, 0.8 where none is named (our figure); inlay slabs cut
+   to a channel are often 1.5 to 3 (UNCONFIRMED: [search preview](https://skyjems.ca/pages/encyclopedia-channel-inlay)), walls 0.45 or more between
    cells: `knowledge/expert/design_vocabulary/techniques.yaml`, enamel.champleve), then give what fills it as
    `fills=(('enamel_black', mesh),)`. It goes on the 3DM's Inlays layer and never into the STL. The sign-off fails a fill
    that lies in solid metal or touches none.

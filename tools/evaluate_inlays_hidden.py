@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import preprocess  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / 'analysis' / 'bench_complex'
@@ -90,7 +91,7 @@ def sheet(mesh, photo: Path, pose, path: Path, label: str, metal='yellow') -> fl
     pc, nc = (pts - pose.centre) @ pose.frame.T, nrm @ pose.frame.T
     views = [pose.view] + B.STD_VIEWS
     cands = [Image.fromarray(J.render_points(pc, nc, J.view_rotation(*v), 384, metal=metal)[0]) for v in views]
-    ref = Image.open(photo).convert('RGBA')
+    ref = preprocess.open_photo(photo).convert('RGBA')
     bg = Image.new('RGBA', ref.size, (255, 255, 255, 255))
     bg.alpha_composite(ref)
     ref = bg.convert('RGB')

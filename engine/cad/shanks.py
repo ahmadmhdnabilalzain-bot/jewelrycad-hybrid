@@ -375,12 +375,12 @@ def _cuff(p):
     wb, tb, wt, tt, edge = p.gauges()
     b = p.id_mm / 2
     a = b * p.aspect
-    gap_half = math.degrees(math.asin(min(0.99, p.cuff_gap_mm / 2 / b)))
-    deg = np.linspace(-180 + gap_half, 180 - gap_half, 241) + 180  # 0 at the bottom .. the gap at the head
+    gap_half = math.degrees(math.asin(min(0.99, p.cuff_gap_mm / 2 / a)))   # the ends lie a sin(gap_half) off x = 0
+    deg = np.linspace(-180 + gap_half, 180 - gap_half, 241)  # 0 at the bottom .. the gap at the head
     th = np.radians(deg) - math.pi / 2
     P = np.c_[a * np.cos(th), b * np.sin(th), np.zeros(len(th))]
-    w = _taper(deg, wb, wt)
-    t = _taper(deg, tb, tt)
+    w = _taper(deg + 180, wb, wt)                          # _taper counts from the head
+    t = _taper(deg + 180, tb, tt)
     return _sweep(P, w, t, p.profile, edge, n_sections=30)
 
 
@@ -653,6 +653,10 @@ def build(params: ShankParams) -> list:
         raise ValueError(f'shank thickness below the designer floor {S.MIN_T} mm')
     if p.style == 'open' and p.head_gap_deg <= 0:
         raise ValueError('an open shank needs head_gap_deg > 0')
+    if p.style == 'multirow' and p.head_gap_deg:
+        raise ValueError('a multirow band has its bar at the head: head_gap_deg is not built')
+    if p.style == 'spiral' and (p.width_top not in (None, wb) or p.thickness_top not in (None, tb)):
+        raise ValueError('a spiral is one section all round: a taper (width_top, thickness_top) is not built')
     if p.style == 'cuff' and not CUFF_GAP_MM[0] <= p.cuff_gap_mm <= CUFF_GAP_MM[1]:
         raise ValueError(f'cuff opening {p.cuff_gap_mm} mm outside the brand range {CUFF_GAP_MM}')
     if p.section and p.style not in ('plain', 'twist'):

@@ -1,3 +1,5 @@
+> **Superseded by [analysis/proof_plan/README.md](analysis/proof_plan/README.md), the plan of record (ledger #79). History only.**
+
 # AI jewelry designer: photo → variations → photoreal renders → factory-ready STL + 3DM
 
 **Target product.** Anyone can use it: a factory, a wholesaler, or a private buyer with a screenshot of a

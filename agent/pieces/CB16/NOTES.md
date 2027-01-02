@@ -15,7 +15,7 @@
 
 ## Next
 
-State 2026-12-23 00:40 UTC: done. It passes the workshop card, and both versions are signed castable.
+State 2026-12-23 02:44 UTC: reopened. The card passed (standard), but the lightweight version signed with 199 stones against 211; it must be the same design, only lighter.
 
 - Last tally (agent/JUDGE.md): round 3, 3 of 3 readers pass (standard version). Round 2: 1 of 3.
 - Signed: standard 21.38 g, 211 stones; lightweight 18.30 g, 199 stones; nothing failing on either.
@@ -23,5 +23,5 @@ State 2026-12-23 00:40 UTC: done. It passes the workshop card, and both versions
 - Fixed since round 2: stone sizes mixed, ring foot low, thin drop bezels.
 - `bench.stones_compare` still says FAIL on muzzle, cheeks, chin and neck: 1.6 to 2.7 times the stones per mm2 that could be clicked on the photo. Its finder found no stones on this photo, so the photo's side is a lower bound.
 - Tried, did not work: fewer fillers without any squeeze (irregular neck, bare patches); many tiny fillers (reads as small stones again, count over the limit); two heavy jobs at once (laying takes about 4 GB, closing and sign-off 6 to 7 GB).
-- Next step: none needed. If it is taken up again: muzzle pads and chin further forward, the mouth deeper with fine lengthwise grooves.
-- Running: nothing.
+- Next step: rebuild the lightweight version from the standard's laid stones and beads, change only wall and bore, keep the drop staples closed, sign, compare both from the photo camera.
+- Running: the base added a stone-gap gate, so both versions are being signed again (since about 02:26). The rebuilt lightweight had signed castable with unchanged stones before that gate. Not yet committed.

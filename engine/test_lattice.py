@@ -89,7 +89,8 @@ def main():
     frm = np.median([e for _, e in ds[1.4]])
     # outer face flush with S: the highest metal at the cap centre is the sphere
     top = max(np.linalg.norm(np.asarray(out.vertices)[np.asarray(out.vertices)[:, 2] > 9.0], axis=1))
-    assert abs(top - R_OUT) < 0.03 + 0.7, top  # frame wire Ø1.4 sits flush too
+    assert abs(top - R_OUT) < 0.03, top  # frame wire Ø1.4 sits flush too
+    assert abs(inf - 0.28) <= 0.02 and abs(frm - 1.4) <= 0.03, (inf, frm)
 
     # 2. relief scales with a seat per scale
     st2 = L.lattice(region(tm), "scales", cell=2.2, mode="relief", outline=0.62, stone_d=1.0)

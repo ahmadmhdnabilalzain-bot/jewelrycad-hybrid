@@ -1,0 +1,24 @@
+# The stone and setting decisions that hold for every piece with stones; rows are in knowledge/decisions/.
+kind: stone_setting
+for: [head, pave, shank.pave, shank.channel, shank.shared_prong, setting]
+asked: 'set(?:ting)? (?:a |the )?stones?|stone setter|heat.{0,20}stones?|prongs? (?:as cast|thickness)'
+places:
+- decision: claw size and metal left for the setter
+  axes: [stone size, karat]
+  rows: [claw_diameter, metal_left_for_the_setter]
+  state: weak
+- decision: stones that stand no heat or bath
+  axes: [stone species]
+  rows: [stone_takes_no_heat_or_bath]
+  state: weak
+- decision: head metal and how it joins
+  axes: [metal colour]
+  rows: [head_alloy_on_two_colour]
+  state: weak
+- decision: fragile stones and hammering
+  axes: [stone species]
+  rows: [soft_stone_setting_warning]
+  state: weak
+- {decision: carat from mm size, axes: [detail], rows: [carat_estimate_from_mm], state: weak}
+- {decision: claws in high karat, axes: [detail], rows: [claw_bead_floor_21k_22k], state: weak}
+- {decision: invisible set cluster, axes: [detail], rows: [invisible_cluster_build], state: weak}

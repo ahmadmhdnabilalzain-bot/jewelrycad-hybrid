@@ -67,7 +67,7 @@ CATEGORIES = {
                      'feature': 'thickness.prong'},
     'stone_loose': {'label': 'Stone loose or fell out', 'checks': ['thickness', 'clearance'],
                     'feature': 'thickness.prong'},
-    'size_wrong': {'label': 'Wrong ring size', 'checks': ['ring_id'], 'feature': 'ring_id'},
+    'size_wrong': {'label': 'Wrong size', 'checks': ['ring_id'], 'feature': 'ring_id'},
     'surface_defect': {'label': 'Surface defect (rough, pitted, lines)', 'checks': ['print', 'flow'],
                        'feature': 'print.min_feature'},
     'print_failed': {'label': 'The resin print failed', 'checks': ['print'], 'feature': 'print.min_feature'},

@@ -12,7 +12,8 @@ What is measured, and the verify check each result counts under (Result.group):
 
     watertight    stl.closed        the STL as a reader welds it: no open, non-manifold or degenerate geometry
                   bodies            loose solids against the number the order asks for (ring 1, earring pair 2, ...)
-                  voids             sealed hollows (trapped resin, weight that is not there)
+                  voids             sealed hollows (trapped print material, weight that is not there)
+                  hollow.drain      hollows open only by holes too small for investment (and a resin print's resin) to leave
                   overlap           metal covered twice by overlapping shells, or a shell turned inside out
                   3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
@@ -20,7 +21,9 @@ What is measured, and the verify check each result counts under (Result.group):
                                     and its band checks too (`.finger2` names the second, the +X one)
     ring_id       ring.swivel       a declared swivel ring (Expected.swivel) is a band and a bezel, one casting each; its
                                     size is the largest circle past both, and band and bezel close the opening together
+    ring_id       bracelet.length   a bracelet's or necklace's length (necklace.length), a bangle's inside
     ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
+    ring_id       pendant.size      the larger of width and height against the ordered size, plus a cast bail
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
@@ -39,6 +42,8 @@ Frame: mm, finger axis +Y, head +Z (the delivery convention; pipeline.canonicali
 from __future__ import annotations
 
 import base64
+import functools
+import itertools
 import json
 import math
 import re
@@ -50,6 +55,10 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, find_objects, label, median_filter
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -60,6 +69,7 @@ import export as E  # noqa: E402
 import factory_notes as FN  # noqa: E402
 import findings as F  # noqa: E402
 import mesh_rays as MR  # noqa: E402
+import seat_rules  # noqa: E402
 import shank as S  # noqa: E402
 import weight as W  # noqa: E402
 
@@ -68,12 +78,15 @@ GROUPS = ('watertight', 'ring_id', 'castability', 'weight', 'stone_seats')
 
 ID_TOL_MM = 0.05            # PLAN §2 step 7: ring size +-0.05 mm
 LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.bracelets.check.SIZE_TOL on a diameter
+BRACELET_TOL_MM = 1.5  # a flexible bracelet, clasp included, against the ordered length
 EARRING_TOL_MM = 0.5  # an ordered drop or hoop: the same tolerance on a diameter as a bangle's (LENGTH_TOL_MM / pi)
 EARRING_MAX_MM = 90.0  # other_sizes.csv earring_drop_jaw 70-90 mm; no source for anything longer
 EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's cast top eye, outside
+PENDANT_BAIL_MM = F.RULES['rabbit_void'][1] + F.RULES['rabbit_wire_eq']  # a cast bail above the body (gpd0006 §3)
 # piece type -> (comfortable from, to, smallest that can be worn) in mm; first prefix that matches wins
 EARRING_MM = {
-    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4; the smallest sold is 6 inside = 8 outside (huggie_id_range)
+    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4. The floor of 8 outside (6 inside) is our judgement: the page
+    # huggie_id_range cites quotes 8-12 mm and does not say inside; 6 inside is one other shop's clicker, not checked
     'earring.huggie': (8.0, 23.0, 8.0),
     'earring.hoop': (12.0, 60.0, 8.0),    # taxonomy earring.hoop: outer diameter, small 12 to large 60
     'earring.drop': (15.0, 60.0, 0.0),    # other_sizes.csv earring_drop_small 15-45, earring_drop_comfort 40-60
@@ -95,6 +108,15 @@ RAY_STEP_MM = 0.10
 RAY_DEG = 0.5
 COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
+DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
+DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+NEAR_SLAB = 64              # cells: how much of the grid is measured at a time (_near)
+DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
+# Both read off the training designer STLs on the grid above; no published row. A pocket of room up to 10.7 mm3 (20.stl)
+# is no hollow; the widest probe that gets out of 20's other pockets reads 1.68 mm. The grid reads a way out 0.1-0.25 mm
+# under its width: 1.75 is the rule's 2 mm hole, 1.5 a 1.6 mm mouth
+DRAIN_POCKET_MM3 = 11.0
+DRAIN_PASS_MM, DRAIN_DESIGNER_MM = 1.75, 1.5
 
 
 # ---------------------------------------------------------------- what is asked, what is found
@@ -122,6 +144,8 @@ class Expected:
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
     swivel: bool = False                         # a bezel cast on its own closes the opening between the band's two ends
+    # the files as cast, closed meshes, each poured on its own (bench.piece.Piece.castings); () = not said
+    castings: tuple = ()
     second_diameter_mm: float | None = None      # a two-finger ring: the +X finger's ID (inner_diameter_mm: the -X one)
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
@@ -129,6 +153,10 @@ class Expected:
     length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand; an earring's
     piece_type: str | None = None                # the reading's type ('earring.hoop'): which earring limits apply
     built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
+    chain_bought_mm: float | None = None         # chain bought, not in the file: length_mm is the cast part's size
+    wall_mm: float | None = None                 # the hollow or thin worn wall its builder declares, as drawn
+    hollow: str | None = None                    # what that hollow is ('scooped back', 'pin bore'); a ring needs none
+    worn_mm: tuple = ()                          # a jointed pair of earrings: (x, y, z) of each as worn (checklist)
 
 
 @dataclass
@@ -259,6 +287,24 @@ def _from_rhino(g) -> trimesh.Trimesh:
 
 # ---------------------------------------------------------------- bodies, voids, overlaps
 
+SLIVER_MM3 = 1e-6               # 10 micrometres cubed
+
+
+def _shell_of_face(m: trimesh.Trimesh) -> np.ndarray:
+    """The connected shell each face belongs to."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    f = np.asarray(m.faces)
+    # joined by an edge, not by a point: solids that only touch at a corner are cast apart
+    edge = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    _, edge = np.unique(edge, axis=0, return_inverse=True)
+    face = np.tile(np.arange(len(f)), 3)
+    n = len(f) + int(edge.max()) + 1                    # faces, then the edges they hang on
+    graph = coo_matrix((np.ones(len(face)), (face, len(f) + edge.ravel())), shape=(n, n))
+    _, k = np.unique(connected_components(graph, directed=False)[1][:len(f)], return_inverse=True)
+    return k
+
+
 @dataclass
 class Shells:
     volume: np.ndarray      # signed, per connected shell
@@ -267,16 +313,18 @@ class Shells:
 
     @classmethod
     def of(cls, m: trimesh.Trimesh) -> 'Shells':
-        from scipy.sparse import coo_matrix
-        from scipy.sparse.csgraph import connected_components
-        f = np.asarray(m.faces)
-        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]]])
-        n = len(m.vertices)
-        lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)[1]
-        _, k = np.unique(lab[f[:, 0]], return_inverse=True)
+        """Found once per mesh, and again when it changes: trimesh empties its cache then. Four checks ask."""
+        if (found := m._cache['shells']) is None:
+            m._cache['shells'] = found = cls._found(m)
+        return found
+
+    @classmethod
+    def _found(cls, m: trimesh.Trimesh) -> 'Shells':
+        f, k = np.asarray(m.faces), _shell_of_face(m)
         t = np.asarray(m.triangles)
         t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
         vol = np.bincount(k, np.einsum('ij,ij->i', t0[:, 0], np.cross(t0[:, 1], t0[:, 2])) / 6)
+        vol[np.abs(vol) < SLIVER_MM3] = 0               # a weld's crumb is no body and no void
         cnt = np.bincount(k)
         lo, hi = np.full((len(cnt), 3), np.inf), np.full((len(cnt), 3), -np.inf)
         np.minimum.at(lo, k, t.min(1))
@@ -291,7 +339,7 @@ class Shells:
 def check_bodies(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Loose solids, sealed voids and metal counted twice."""
     sh = Shells.of(metal)
-    out = [_bodies(sh, expected), _voids(sh, expected)]
+    out = [_bodies(sh, expected), _voids(sh, expected), check_drain(metal, expected)]
     cross, xy = MR.lattice(np.asarray(metal.triangles), RAY_STEP_MM)
     ray, lo, hi, wind = cross.spans()
     odd = (wind > 1) | (wind < 0)
@@ -332,7 +380,128 @@ def _voids(sh: Shells, expected: Expected) -> Result:
     return Result('voids', 'watertight', FAIL if bad else PASS, worst, limit, 'mm3',
                   'castability_proven.json print.cavity_mm3',
                   '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
-                  'sealed hollow: resin stays trapped in it' if bad else '')
+                  'sealed hollow: resin or support wax stays trapped in it' if bad else '')
+
+
+def _depth(air: np.ndarray, p: float) -> np.ndarray:
+    """distance_transform_edt(air, sampling=p), its own sums done slab by slab: it holds 5 GB for 90 million cells, this 2."""
+    to = distance_transform_edt(air, sampling=p, return_distances=False, return_indices=True)
+    out = np.empty(air.shape)
+    for a in range(0, air.shape[0], NEAR_SLAB):
+        part = to[:, a:a + NEAR_SLAB]
+        away = part - np.indices(part.shape[1:], dtype=part.dtype)
+        away[0] -= a
+        out[a:a + NEAR_SLAB] = np.sqrt(np.add.reduce((away.astype(np.float64) * p) ** 2, axis=0))
+    return out
+
+
+def _near(there: np.ndarray, p: float, reach: float) -> np.ndarray:
+    """The cells nearer than `reach` to a cell of `there`. Slab by slab, each with its margin: the same answer as over the whole
+    grid, which for 90 million cells took 2 GB at a time."""
+    out, margin = np.zeros(there.shape, bool), int(np.ceil(reach / p)) + 1
+    for a in range(0, there.shape[0], NEAR_SLAB):
+        b, start = a + NEAR_SLAB, max(0, a - margin)
+        slab = there[start:b + margin]
+        if slab.any():                                              # without one, the distances mean nothing
+            out[a:b] = (distance_transform_edt(~slab, sampling=p) < reach)[a - start:b - start]
+    return out
+
+
+def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
+    """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
+    probe sweeps, labelled, with each neck's box and the necks that reach the outer air (over the whole grid: a way
+    out may run through any thickness of metal)."""
+    lab, boxes, outer = necks
+    pad = int(np.ceil(probe / p)) + 4
+    box = tuple(slice(max(0, b.start - pad), b.stop + pad) for b in find_objects((fits == c).astype(np.int8))[0])
+    room = distance_transform_edt(fits[box] != c, sampling=p) < probe
+    near = binary_dilation(room, iterations=2)
+    ways = np.intersect1d(np.unique(lab[box][near]), outer)
+    wide = [float(2 * edt[boxes[i - 1]][lab[boxes[i - 1]] == i].max()) for i in ways[ways > 0]]
+    return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
+
+
+def outer_shells(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+    """Each outer shell of the file with the voids sealed inside it."""
+    k = _shell_of_face(metal)
+    parts = [metal.submesh([np.flatnonzero(k == i)], append=True) for i in range(int(k.max()) + 1)]
+    outer = sorted((p for p in parts if p.volume > 0), key=lambda p: p.volume)
+    held = [[p] for p in outer]
+    for void in (p for p in parts if p.volume <= 0):
+        at = void.vertices[0]
+        for p, group in zip(outer, held):                       # the smallest shell round it: an odd count of walls out
+            if np.all(p.bounds[0] <= at) and np.all(at <= p.bounds[1]) and \
+                    len(E._manifold(p).ray_cast(at, at + np.array([0.577, 0.5771, 0.5774]) * 1e3)) % 2:
+                group.append(void)
+                break
+    return [trimesh.util.concatenate(g) if len(g) > 1 else g[0] for g in held]
+
+
+def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Result:
+    """Castings poured apart are each read by themselves: one lying beside another shuts none of its holes. Apart are
+    the declared castings, and a swivel's bezel. Several bodies are not enough: links and hinges cast in place have
+    their holes beside each other in the wax too, so without that word the file is read as it lies."""
+    parts = list(expected.castings) if expected else []
+    if not parts and expected and expected.swivel:
+        parts = outer_shells(metal)
+    if not parts:
+        return _drain(metal)
+    found = [_drain(part) for part in parts]
+    return max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
+
+
+def _drain(metal: trimesh.Trimesh) -> Result:
+    """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for investment (or a print's resin) to get
+    out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
+    p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2
+    cross, xy = MR.lattice(np.asarray(metal.triangles), p)
+    ray, lo, hi = cross.runs()
+    nx = len(np.unique(xy[:, 0]))
+    z0 = float(metal.bounds[0, 2]) - p / 2
+    nz = int(np.ceil(metal.extents[2] / p)) + 2
+    ends = np.zeros((len(xy), nz + 1), np.int16)
+    np.add.at(ends, (ray, np.clip(np.ceil((lo - z0) / p).astype(int), 0, nz)), 1)
+    np.add.at(ends, (ray, np.clip(np.floor((hi - z0) / p).astype(int) + 1, 0, nz)), -1)
+    solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
+    margin = int(np.ceil(probe / p)) + 1
+    air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
+    edt = _depth(air, p)
+    fits, n = label(edt >= probe)                                       # where the probe's centre can be
+    count = np.bincount(fits.ravel(), minlength=n + 1)
+    count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
+    source = 'casting_rules.csv cast.hollow.escape'
+    held, noted, necks = [], [], None
+
+    @functools.cache
+    def outer(d):               # where a probe of diameter d can travel from the corner, which is the outer air
+        ways = label(edt >= d / 2)[0]
+        return ways == ways[0, 0, 0]
+
+    def gets_out(c, d):
+        return bool(outer(d)[fits == c].any())
+
+    for c in np.flatnonzero(count):
+        if gets_out(c, DRAIN_PASS_MM):
+            continue
+        if necks is None:
+            lab = label(air & ~_near(fits != 0, p, probe), np.ones((3, 3, 3)))[0]
+            out = binary_dilation(_near(fits == fits[0, 0, 0], p, probe), iterations=2)
+            necks = lab, find_objects(lab), np.unique(lab[out])
+        room, wide = _openings(fits, edt, c, p, probe, necks)
+        if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
+            continue
+        area = sum(np.pi * w * w / 4 for w in wide)
+        many = len(wide) >= 3 and area >= 2 * np.pi * probe ** 2        # as open as the two holes the rule asks for
+        washes = many or gets_out(c, DRAIN_DESIGNER_MM)
+        (noted if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
+    if not held and not noted:
+        return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
+    value, worst, ways, area = max(held or noted)
+    at = np.argwhere(fits == worst).mean(0) - margin
+    where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
+    said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: investment, and resin from a resin print, stay in it' if held else
+            f'no {DRAIN_HOLE_MM:g} mm way out ({ways} openings, {area:.0f} mm2 together): caster, check that it washes out')
+    return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
 
 
 def check_closed(topo: dict) -> Result:
@@ -454,7 +623,167 @@ def check_two_fingers(metal: trimesh.Trimesh, expected: Expected) -> list[Result
     return out
 
 
-def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+WORN_WALL_MM = 0.5          # casting_rules.csv cast.wall.abs_min: a worn wall under it is said, and has to be declared
+WALL_EDGE_MM = 0.5          # the sides of a band run out to nothing on every rounded profile: not read as a wall
+WALL_AREA_MM2 = 1.0         # our measuring floor: less of it in one place is an edge or a groove, not a wall
+WALL_TOL_MM = 0.02          # the rays are exact on the file; this is its tessellation
+
+
+def _across(skin: np.ndarray) -> np.ndarray:
+    """A thickness as it holds across the rays beside it: the middle of 3 x 3, round the finger on axis 0. A ray that
+    clips a rounded window edge reads a sliver its neighbours do not; a wall that wide or wider keeps its figure."""
+    return median_filter(np.pad(skin, ((1, 1), (0, 0)), 'wrap'), 3, mode='nearest')[1:-1]
+
+
+# A gap between two runs of a ray is the inside of a hollow only where, seen from it, nearly everything round is metal.
+OPEN_SKY = 0.12             # our judgement from planted shapes and rg173, no source (the figures: _lips)
+GAP_REACH_MM = 12.0         # past this a way out of a gap counts as open; hits are looked for in half-millimetre steps
+
+
+def _gaps(cells: np.ndarray, begin: np.ndarray, end: np.ndarray, shape: tuple) -> np.ndarray:
+    """A label per cell: neighbouring cells are one gap where their stretches of air overlap along the rays."""
+    at = np.full(shape, -1)
+    at.flat[cells] = np.arange(len(cells))
+    pairs = []
+    for other in (np.roll(at, -1, 0), np.pad(at[:, 1:], ((0, 0), (0, 1)), constant_values=-1)):
+        i, j = at[(at >= 0) & (other >= 0)], other[(at >= 0) & (other >= 0)]
+        meet = np.minimum(end[i], end[j]) > np.maximum(begin[i], begin[j])
+        pairs.append(np.stack([i[meet], j[meet]]))
+    i, j = np.concatenate(pairs, 1)
+    joined = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(cells), len(cells)))
+    return connected_components(joined, directed=False)[1]
+
+
+def _lips(man, points: np.ndarray, cells: np.ndarray, patches: np.ndarray) -> np.ndarray:
+    """The cells (flat indices; `points`, the middle of each one's gap; `patches`, `_gaps`' labels) whose gap is open
+    to the outside: judged by the typical place of each connected gap, so a drain hole or a light opening does not open
+    the cavity round it.
+    OPEN_SKY: of the sky, the typical place of a gap sees 0.00 in a shell with a drain, 0.00 to 0.03 beside windows in
+    its side, 0.07 between a gallery's thin bars, 0.16 to 0.31 in a groove 1.2 mm wide and 2 to 0.75 mm deep, and 0.41
+    under rg173's disc lip. A deeper or narrower groove than these still counts as a hollow: the safe side."""
+    open_ = np.zeros(len(cells), bool)
+    rng = np.random.default_rng(0)
+    for k in np.unique(patches):
+        of = patches == k
+        some = rng.permutation(np.flatnonzero(of))[:40]
+        open_[of] = np.median([_sky(man, points[i], 100, reach=GAP_REACH_MM) for i in some]) >= OPEN_SKY
+    return cells[open_]
+
+
+CORNER_NEAR_MM, CORNER_AREA_MM2 = 0.25, 0.25     # how far from the thin run faces are looked for; a real patch of
+# WALL_AREA_MM2 has two faces that large, a clipped corner has none
+
+
+def _ray_points(band, grid, cells: np.ndarray, begin: np.ndarray, end: np.ndarray) -> np.ndarray:
+    """The two ends and the middle of one run per cell (flat indices of the radial grid)."""
+    theta, y = grid.theta[cells // grid.shape[1]], grid.y[cells % grid.shape[1]]
+    return np.concatenate([np.column_stack([band.centre[0] + r * np.cos(theta), y, band.centre[1] + r * np.sin(theta)])
+                           for r in (begin, (begin + end) / 2, end)])
+
+
+def _two_faced(surface, points: np.ndarray, floor: float) -> bool:
+    """Whether the surface by `points` has metal under `floor` straight behind it (`check_hollow_walls`' reading: along
+    the normal, to a face turned the other way): the radial ray's thin reading is a wall there and no clipped corner."""
+    man, P, N, each = surface
+    near = cKDTree(P).query_ball_point(points, CORNER_NEAR_MM)
+    near = np.unique(np.fromiter(itertools.chain.from_iterable(near), np.int64))
+    n = 0
+    for i in near:
+        hit = _first(man, P[i] - 1e-4 * N[i], P[i] - (floor + 0.05) * N[i])
+        if hit is not None and np.dot(hit.normal, N[i]) < -0.7 and np.linalg.norm(np.asarray(hit.position) - P[i]) < floor:
+            n += 1
+            if n * each >= CORNER_AREA_MM2:
+                return True
+    return False
+
+
+def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> Result:
+    """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
+    no thinner, at its thinnest and typically. Undeclared it is refused, but under a stone's seat only below the
+    designers' thinnest there (HANDOVER 8 "Metal"). A wall that leans to the ray reads thick by 1/cos."""
+    name, source, want = 'wall.declared', 'casting_rules.csv cast.wall.abs_min; the order', expected.wall_mm
+    band = measure_band(metal)
+    if band is None:
+        return not_measured(name, 'castability', 'no finger hole on the +Y axis')
+    grid = MR.radial(np.asarray(metal.triangles) - [band.centre[0], 0.0, band.centre[1]],
+                     math.radians(RAY_DEG), RAY_STEP_MM)
+    ray, start, end = grid.crossings.runs()
+    order = np.lexsort((start, ray))
+    ray, start, end = ray[order], start[order], end[order]
+    cell, at = np.unique(ray, return_index=True)
+    last = np.r_[at[1:], len(ray)] - 1
+    skin, radius = np.full(grid.shape, np.inf), np.zeros(grid.shape)
+    for i in (at, last):                        # the run over the finger, then the outermost: the thinner of the two
+        t = end[i] - start[i]
+        thinner = t < skin.flat[cell]
+        skin.flat[cell[thinner]] = t[thinner]
+        radius.flat[cell[thinner]] = (start[i] + end[i])[thinner] / 2
+    hollow = np.zeros(grid.shape, bool)
+    hollow.flat[cell[last > at]] = True
+    inside = binary_erosion(np.isfinite(skin), np.ones((1, 2 * round(WALL_EDGE_MM / RAY_STEP_MM) + 1), bool))
+    floor = max(WORN_WALL_MM, want or 0.0) - WALL_TOL_MM
+    # Where the outer run is the thinner and its gap is open to the outside, that run is a lip over a groove, not the
+    # skin of a hollow. The run over the finger stays the worn wall whatever lies beyond it.
+    a, z = at[last > at], last[last > at]
+    outer = (end[z] - start[z]) < (end[a] - start[a])
+    a, z, cells = a[outer], z[outer], cell[last > at][outer]
+    if (skin.flat[cells] < floor).any():
+        mid = (end[z - 1] + start[z]) / 2
+        theta, y = grid.theta[cells // grid.shape[1]], grid.y[cells % grid.shape[1]]
+        points = np.column_stack([band.centre[0] + mid * np.cos(theta), y, band.centre[1] + mid * np.sin(theta)])
+        hollow.flat[_lips(E._manifold(metal), points, cells, _gaps(cells, end[z - 1], start[z], grid.shape))] = False
+    found, n = label(inside & (skin < floor))
+    cell_mm2 = radius * math.radians(RAY_DEG) * RAY_STEP_MM
+    areas = np.bincount(found.ravel(), cell_mm2.ravel())[1:]
+    thin = np.isin(found, 1 + np.flatnonzero(areas >= WALL_AREA_MM2))
+    if want is not None:            # a ray that clips the corner of solid metal reads a short chord where no wall is
+        solid = [k for k in 1 + np.flatnonzero(areas >= WALL_AREA_MM2) if hollow.ravel()[(found == k).ravel()].mean() < 0.5]
+        if solid and (surface := _surface(metal)) is not None:
+            for k in solid:
+                cells = np.flatnonzero((found == k).ravel())
+                a, z = (np.searchsorted(ray, cells, side) for side in ('left', 'right'))
+                run = np.where((end - start)[a] <= (end - start)[z - 1], a, z - 1)
+                if not _two_faced(surface, _ray_points(band, grid, cells, start[run], end[run]), floor):
+                    thin &= found != k
+    read = thin | (hollow & inside)
+    if not read.any():
+        said = f'declared {want:g} mm; no thin or hollow wall found' if want else 'no thin worn wall'
+        return Result(name, 'castability', PASS, None, want, 'mm', source, reason=said)
+    held = _across(skin)
+    values = held[read & np.isfinite(held)]
+    values = values if len(values) else skin[read]
+    thinnest, typical = (float(np.percentile(values, q)) for q in (1, 50))
+    said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
+    # read from the finger and at its 1st percentile: a wall that faces sideways (round a passage) is not in it
+    other = CA.thinnest_across(metal.triangles, thinnest - ACROSS_SAYS_MM, stones or ())
+    if other:
+        said = (f'thinnest {thinnest:.2f} mm from the finger ({other[0]:.2f} mm straight across at '
+                f'{np.round(other[1], 1).tolist()}), typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2')
+    under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
+    if want is None:
+        if not thin.any():
+            return Result(name, 'castability', PASS, thinnest, None, 'mm', source, reason=f'hollow: {said}')
+        theta, y = (x.ravel() for x in np.meshgrid(grid.theta, grid.y, indexing='ij'))
+        r = radius.ravel()
+        at = np.column_stack([band.centre[0] + r * np.cos(theta), y, band.centre[1] + r * np.sin(theta)])
+        refused = None
+        sealed = (Shells.of(metal).volume < 0).any()        # a closed hollow is refused by `voids`: one fault, one line
+        for k in 1 + np.flatnonzero(areas >= WALL_AREA_MM2):
+            patch = (found == k).ravel()
+            mm = float(np.median(skin.ravel()[patch]))     # its typical, not its edge: a ray grazes there
+            walled = hollow.ravel()[patch].mean() >= 0.5    # a solid side that runs thin is band.thickness's
+            if walled and not sealed and mm >= 0.015 and (mm < SEAT_WALL_MM - WALL_TOL_MM or _under_a_seat(at[patch], stones) < 0.5):
+                refused = min(refused or (mm, areas[k - 1]), (mm, areas[k - 1]))
+        return Result(name, 'castability', FAIL if refused else WARN, thinnest, WORN_WALL_MM, 'mm', source,
+                      reason=f'wall {thinnest:.2f} mm found where the design says solid: {said}'
+                      + (f'; refused: {refused[0]:.2f} mm over {refused[1]:.1f} mm2' if refused
+                         else '; open until the builder declares it'))
+    ok = thinnest >= want - WALL_TOL_MM
+    return Result(name, 'castability', PASS if ok else FAIL, thinnest, want, 'mm', source,
+                  reason=f'declared {want:g} mm; {said}{under}' + ('' if ok else ': thinner than declared'))
+
+
+def check_band(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> list[Result]:
     """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
     if expected.second_diameter_mm is not None:
         return check_two_fingers(metal, expected)
@@ -464,9 +793,10 @@ def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     if band is None:
         why = 'no finger hole on the +Y axis'
         return [not_measured('ring.size', 'ring_id', why), not_measured('band.thickness', 'castability', why)]
-    return [_ring_size(band, expected), *_band_section(band, expected)]
+    return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected, stones)]
 
 
+ACROSS_SAYS_MM = 0.05       # check_wall says the reading straight across where it is this much thinner
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
 
 
@@ -591,19 +921,26 @@ def inside_perimeter(metal: trimesh.Trimesh) -> float | None:
 
 def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """A bangle goes round the ordered hand; a flexible bracelet is the ordered length."""
-    name = 'bangle.inside' if expected.bangle else 'bracelet.length'
+    name = 'bangle.inside' if expected.bangle else f'{expected.category}.length'
     if expected.length_mm is None:  # ordered by the wrist, or not at all: nothing to hold the metal to
         return [Result(name, 'ring_id', WARN, reason='the order has no length: check the size at the bench')]
+    if expected.chain_bought_mm is not None:
+        got = float(max(metal.extents))
+        err = got - expected.length_mm
+        return [Result(name, 'ring_id', PASS if abs(err) <= EARRING_TOL_MM else FAIL, got, expected.length_mm, 'mm',
+                       f'the order, +-{EARRING_TOL_MM:g} mm: the cast part; the chain is bought', '', f'{err:+.2f} mm off')]
     got = inside_perimeter(metal) if expected.bangle else expected.built_length_mm
     if got is None and expected.bangle:
         return [not_measured(name, 'ring_id', 'the metal is not a loop')]
     if got is None:  # the mesh path's station piece: its length is the bought chain the bench cuts
         return [Result(name, 'ring_id', WARN, None, expected.length_mm, 'mm', 'the order', '',
-                       'no builder measured the length: check it at the bench')]
+                       'no closed loop to measure the length on')]
     err = got - expected.length_mm
-    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured by the builder (bought '
-                                                    'clasp and chain are not in the files)')
-    return [Result(name, 'ring_id', PASS if abs(err) <= LENGTH_TOL_MM else FAIL, got, expected.length_mm, 'mm', source,
+    flexible_bracelet = expected.category == 'bracelet' and not expected.bangle
+    tol = BRACELET_TOL_MM if flexible_bracelet else LENGTH_TOL_MM
+    source = f'the order, +-{tol:.1f} mm' + ('' if expected.bangle else '; measured round the assembly '
+                                                    '(bought clasp and chain are not in the files)')
+    return [Result(name, 'ring_id', PASS if abs(err) <= tol else FAIL, got, expected.length_mm, 'mm', source,
                    '', f'{err:+.2f} mm off')]
 
 
@@ -616,7 +953,9 @@ def check_earring_length(metal: trimesh.Trimesh, expected: Expected) -> list[Res
         return []
     sh = Shells.of(metal)
     size = sh.size[sh.volume > 0]
-    if len(size) > 2:   # a jointed drop is laid out flat in its castings: no file shows it hanging
+    if expected.worn_mm:        # jointed: measured as the assembly holds the castings together
+        size = np.array(expected.worn_mm)
+    elif len(size) > 2:   # a jointed drop is laid out flat in its castings: no file shows it hanging
         return [Result(name, 'ring_id', WARN, reason=f'{len(size)} castings laid out flat: measure the assembled length '
                                                      'at the bench')]
     hoop = kind.startswith(('earring.hoop', 'earring.huggie'))
@@ -648,6 +987,19 @@ def _ordered_earring(name: str, each: np.ndarray, ordered: float, eye: float) ->
     return Result(name, 'ring_id', PASS if abs(over[i]) <= EARRING_TOL_MM else FAIL, float(each[i]), ordered, 'mm',
                   f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {eye:.1f} mm of top eye' if eye else ''), '',
                   f'{each[i] - ordered:+.2f} mm off')
+
+
+def check_pendant_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """The largest of the pendant's width and height as worn against the order. An ordered size is the body's
+    (cad.pendant_size), so the height may be longer by a cast bail."""
+    if expected.length_mm is None:  # the job path has no ordered size; bench.checklist.sign_off refuses that
+        return []
+    got = float(max(np.ptp(metal.bounds, 0)[:None if expected.category == 'ornament' else 2]))      # an object has no front: its longest side
+    bail = 0.0 if expected.category in ('brooch', 'head_ornament', 'ornament') else PENDANT_BAIL_MM      # these cast none
+    over = max(got - expected.length_mm - bail, 0.0) - max(expected.length_mm - got, 0.0)
+    return [Result(f'{expected.category}.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
+                   'mm', f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {bail:.1f} mm of cast bail' if bail else ''), '',
+                   f'{got - expected.length_mm:+.2f} mm off')]
 
 
 def _band_section(band: Band, expected: Expected) -> list[Result]:
@@ -713,6 +1065,14 @@ def count_tolerance(n: int) -> int:
     return math.floor(0.10 * n) if n <= COUNT_EYE_MAX else math.floor(stone_count.COUNT_TOL * n)
 
 
+def count_line(built: int, read: int) -> str | None:
+    """What is said of a piece whose count is not the reading's but inside its tolerance: a photo cannot always be
+    counted, so it is not refused, and it is never silent. None: equal, or outside the tolerance (which refuses)."""
+    if built == read or abs(built - read) > count_tolerance(read):
+        return None
+    return f'{built} stones built, {read} read off the photo'
+
+
 def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[ReadStones] | None) -> list[Result]:
     """The stones placed (export.Stone) against the reading, and each one's seat in the metal."""
     if reading is None:
@@ -727,8 +1087,20 @@ def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[Read
                   f'the photo reading, +-{tol}', '', f'{off:+d} stones' if off else '')]
     out += _main_stone(stones, reading)
     if stones:
-        out += _seated(metal, stones)
+        out += _seated(metal, stones) + _held(metal, stones)
     return out
+
+
+def _held(metal, stones) -> list[Result]:
+    """Gold over the edge of every stone set in a wall, on the file as written (bench.held)."""
+    from bench import held
+    failing, remarks = held.problems(metal, stones)
+    source = 'bench.held (ours: bare over 90 degrees or held under 60 %)'
+    result = lambda status, why: Result('stones.held', 'stone_seats', status, None, None, '', source, '', why)
+    if not failing and not remarks:
+        walled = sum(held.walled(s) for s in stones)
+        return [Result('stones.held', 'stone_seats', PASS, walled, walled, 'stones', source)] if walled else []
+    return [result(FAIL, line) for line in failing] + [result(WARN, line) for line in remarks]
 
 
 def _main_stone(stones, reading) -> list[Result]:
@@ -819,18 +1191,434 @@ def _gems_match(gems, stones) -> Result:
 
 # ---------------------------------------------------------------- the gate
 
+# ---------------------------------------------------------------- the skin of a hollow, and holes too narrow to clear
+
+SPACING_MM = 0.1                # one sample per 0.1 x 0.1 mm of surface
+SEAT_WALL_MM = 0.24             # HANDOVER 8 "Metal": the designers' thinnest under a stone's seat (0.24 to 0.27)
+HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8: "floor 0.4"
+HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
+FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
+FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.05, 0.2      # a strip 0.06 wide still reads as one line
+WELL_SEAT_X = 2.25                              # CD-038, a seat's own hole
+WELL_READ_MM = 0.03                               # a hole drilled exactly to the limit is not over it
+WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
+HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
+BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
+RIM_GAP_MM = 0.3                                          # from a rim to the side of its stone, a claw's room included
+HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
+BLIND_BORE_MM, BLIND_BORE_X = 0.5, 0.5        # a blind hole: this deep, and this share of its width; less is a dimple
+
+
+def _surface(metal: trimesh.Trimesh):
+    """(solid, points, outward normals, mm2 each) over the whole surface, or None where the metal is no solid."""
+    man = E._manifold(metal)
+    if man.status() != E.manifold3d.Error.NoError:
+        return None
+    n = int(min(metal.area / SPACING_MM ** 2, 250_000))
+    points, face = trimesh.sample.sample_surface(metal, n, seed=0)
+    return man, np.asarray(points), np.asarray(metal.face_normals)[face], metal.area / max(n, 1)
+
+
+def _first(man, a, b):
+    hits = man.ray_cast(a, b)
+    return hits[0] if hits else None
+
+
+def _patches(points, normals, keep):
+    """Connected patches of the kept samples, one face each (not across a wall)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    if not len(keep):
+        return []
+    pairs = cKDTree(points[keep]).query_pairs(2.5 * SPACING_MM, output_type='ndarray')
+    pairs = pairs[np.einsum('ij,ij->i', normals[keep[pairs[:, 0]]], normals[keep[pairs[:, 1]]]) > 0.7]
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(keep), len(keep)))
+    label = connected_components(graph, directed=False)[1]
+    return [keep[label == c] for c in np.unique(label)]
+
+
+def _around(axis):
+    """Two unit vectors that span the plane across `axis`."""
+    u = np.cross(axis, (1.0, 0, 0) if abs(axis[0]) < .9 else (0, 1.0, 0))
+    u /= np.linalg.norm(u)
+    return u, np.cross(axis, u)
+
+
+def _hits(man, at, d, reach: float = 6) -> bool:
+    """Whether metal lies within `reach` mm of `at` along `d`. In short steps: ray_cast looks through the whole box of its
+    segment, and a long one takes 100 times as long to answer."""
+    return any(man.ray_cast(at + a * d, at + (a + 0.5) * d) for a in np.arange(0, reach, 0.5))
+
+
+def _sky(man, at, directions: int = 200, side=None, reach: float = 6) -> float:
+    """The share of directions (all round, or on `side` of a face) that leave `at` without meeting metal."""
+    k = np.arange(directions) + 0.5
+    z, w = 1 - 2 * k / directions, k * math.pi * (3 - 5 ** 0.5)
+    ways = np.column_stack([np.sqrt(1 - z * z) * np.cos(w), np.sqrt(1 - z * z) * np.sin(w), z])
+    if side is not None:
+        ways = ways[ways @ side > 0]
+    return float(np.mean([not _hits(man, at, d, reach) for d in ways]))
+
+
+def _closed_round(man, m, n, axis, reach: float = BORE_REACH_MM) -> list | None:
+    """The distances to metal from `m` all round `axis`, or None where one of the ways is open."""
+    across = np.cross(axis, n)
+    out = []
+    for w in np.linspace(0, 2 * np.pi, 16, endpoint=False):
+        d = np.cos(w) * n + np.sin(w) * across
+        for a in np.arange(0, reach, 0.5):
+            hits = man.ray_cast(m + a * d, m + (a + 0.5) * d)
+            if hits:
+                out.append(a + np.linalg.norm(np.asarray(hits[0].position) - (m + a * d)))
+                break
+        else:
+            return None
+    return out
+
+
+def _bore_behind(man, p, n) -> bool:
+    """Whether the air a face looks into is a bore or a cavity: its cross-section closed all round, at least BORE_MM
+    wide, and closed on for BORE_LONG_MM and most of its own width, or a blind hole (_blind_hole). A flange stands in open air, a crevice between
+    beads is narrower, and a field inside a rim is shallower than it is wide."""
+    hit = _first(man, p + 1e-4 * n, p + BORE_REACH_MM * n)
+    if hit is None:
+        return False
+    m = (p + np.asarray(hit.position)) / 2
+    u, v = _around(n)
+    for a in np.linspace(0, np.pi, 8, endpoint=False):
+        axis = np.cos(a) * u + np.sin(a) * v
+        ring = _closed_round(man, m, n, axis)
+        if ring is None or 2 * np.median(ring) < BORE_MM:
+            continue
+        need, length = max(BORE_LONG_MM, 0.8 * 2 * float(np.median(ring))), 0.0
+        for way in (1, -1):
+            at = m
+            while length < need:
+                step = at + 0.2 * way * axis
+                if man.ray_cast(at, step) or _closed_round(man, step, n, axis) is None:
+                    break
+                at, length = step, length + 0.2
+        if length >= need - 1e-9 or _blind_hole(man, m, n, axis, 2 * float(np.median(ring))):
+            return True
+    return False
+
+
+def _blind_hole(man, m, n, axis, wide: float) -> bool:
+    """Whether the closed air at `m` is a hole with a floor one way along `axis` and its mouth the other, deep enough
+    that the metal round it is a ring wall (a post's boss) and no flat dimple."""
+    floors, depth = 0, 0.0
+    for way in (1, -1):
+        at = m
+        for _ in range(int(BORE_REACH_MM / 0.05)):
+            step = at + 0.05 * way * axis
+            hit = _first(man, at, step)
+            if hit is not None:
+                floors, depth = floors + 1, depth + float(np.linalg.norm(np.asarray(hit.position) - at))
+                break
+            if _closed_round(man, step, n, axis) is None:
+                break
+            at, depth = step, depth + 0.05
+    return floors == 1 and depth >= max(BLIND_BORE_MM, BLIND_BORE_X * wide) - WELL_READ_MM
+
+
+def _under_a_seat(points, stones) -> float:
+    """The share of the points that lie under a stone, its collet's wall included (WORN_WALL_MM past the outline). The wall
+    beside a stone is its collet: a cut stone's place is its girdle, a flat-backed one's its back, so there up to its top."""
+    under = np.zeros(len(points), bool)
+    for s in stones or ():
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = points - np.asarray(s.position, float)
+        h = v @ a
+        flat = getattr(s, 'shape', '') == 'cabochon'
+        high = max(0.3, s.extra.get('dome_mm', E.CABOCHON_DOME * min(s.dims))) if flat else 0.3
+        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < high)
+    return float(under.mean())
+
+
+def _beside_a_stone(points, normals, t, stones, gems) -> np.ndarray:
+    """Which wall samples are a stone's rim: one of the wall's two faces looks across at the stone, within RIM_GAP_MM."""
+    rim = np.zeros(len(points), bool)
+    for s, gem in zip(stones or (), gems):
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        near = np.linalg.norm(points - np.asarray(s.position, float), axis=1) < np.linalg.norm(s.dims) / 2 + 2
+        for i in np.flatnonzero(near & ~rim & (np.abs(normals @ a) < 0.7)):         # the floor under a stone is no rim
+            n = normals[i]
+            rim[i] = any(_first(gem, at, at + RIM_GAP_MM * way) is not None
+                         for at, way in ((points[i], n), (points[i] - t[i] * n, -n)))
+    return rim
+
+
+def _seat_lips(man, points, normals, t, stones, karat) -> np.ndarray:
+    """Which thin samples are the cast rim of a walled faceted stone, no thinner than that seat's own lip floor
+    (bezel_tube_flush.wall_thickness): the seat's record describes that gold and its rule has judged it (bench.held),
+    so it is not judged again as the wall of a hollow nobody declared. A lip has open air outside it: where another
+    hole stands behind the wall (a window beside the stone's well), it is that hole's wall too and stays judged."""
+    from bench import held
+    out = np.zeros(len(points), bool)
+    for s in stones:
+        if not held.walled(s) or getattr(s, 'shape', '') == 'cabochon':     # a flat back's lip stays an open line
+            continue
+        floor = seat_rules.bezel_walls(float(min(s.dims)), int(str(karat or 18).rstrip('kK')))[1] - WALL_TOL_MM
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = points - np.asarray(s.position, float)
+        h = v @ a
+        collet = ((np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM)
+                  & (h >= -float(max(s.dims))) & (h <= 0.5 * float(min(s.dims))) & (np.abs(normals @ a) < 0.7))
+        mine = np.flatnonzero(collet & (t >= floor))
+        if not len(mine):
+            continue
+        u, w = _around(a)
+        sector = (np.degrees(np.arctan2(v[mine] @ w, v[mine] @ u)) % 360 // 30).astype(int)
+        radial = v[mine] - np.outer(h[mine], a)
+        outward = (normals[mine] * radial).sum(1) > 0            # which of the wall's two faces the sample is on
+        for k in np.unique(sector):
+            here = np.flatnonzero(sector == k)
+            some = here[::max(len(here) // 5, 1)]
+            beyond = [(points[i], normals[i]) if o else (points[i] - t[i] * normals[i], -normals[i])
+                      for i, o in zip(mine[some], outward[some])]
+            if np.mean([_bore_behind(man, p, n) for p, n in beyond]) < 0.5:
+                out[mine[here]] = True
+    return out
+
+
+def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, stones: list | None) -> Result:
+    """The wall of a bore or a drained cavity, under WORN_WALL_MM over HOLLOW_AREA_MM2, on any kind of piece. Its builder
+    declares it (Order.hollow: what it is; Order.wall_mm: the wall as drawn) and is held to that number. Undeclared it is
+    refused; under a stone's seat only where HOLLOW_AREA_MM2 of it is below the designers' thinnest there, else it is an
+    open line. A declared hollow is read with the stones in: a pocket open only under its stone is a hollow too. The rim
+    beside a stone is not that hollow's wall: it is judged as on a piece that declares nothing. A sealed cavity is
+    `voids`' to refuse; a sheet with no bore or cavity behind it is the thickness floors' to judge."""
+    name, source = 'wall.hollow', 'HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, each = surface
+    declared = expected.wall_mm if expected.wall_mm and (expected.hollow or expected.category == 'ring') else None
+    floor = (declared if declared else WORN_WALL_MM) - WALL_TOL_MM
+    if (Shells.of(metal).volume < 0).any():
+        return Result(name, 'castability', PASS, None, floor, 'mm', source, reason='a sealed hollow: see `voids`')
+    t = np.full(len(P), np.inf)
+    for i, (p, n) in enumerate(zip(P, N)):
+        hit = _first(man, p - 1e-4 * n, p - (floor + 0.05) * n)
+        if hit is not None and np.dot(hit.normal, n) < -0.7:        # a web between two bores is round
+            t[i] = np.linalg.norm(np.asarray(hit.position) - p)
+    thin = np.flatnonzero((t >= 0.015) & (t < floor))
+    rim, closed = np.zeros(len(P), bool), man
+    if declared and stones and len(thin):
+        gems = [E._manifold(E.gem_mesh(s)) for s in stones]
+        rim[thin] = _beside_a_stone(P[thin], N[thin], t[thin], stones, gems)
+        thin = thin[~rim[thin] | (t[thin] < WORN_WALL_MM - WALL_TOL_MM)]
+        closed = E.manifold3d.Manifold.batch_boolean([man, *gems], E.manifold3d.OpType.Add)
+    if stones and len(thin):
+        thin = thin[~_seat_lips(man, P[thin], N[thin], t[thin], stones, expected.karat)]
+    open_line = None
+    # a counted stone that was not delivered leaves its seat unknown (`stones.count` refuses that file)
+    unplaced = sum(g.count for g in expected.stones or ()) > len(stones or ())
+    found = [p for some in (thin[~rim[thin]], thin[rim[thin]]) for p in _patches(P, N, some)]
+    for mm, patch in sorted(((float(np.median(t[p])), p) for p in found), key=lambda x: x[0]):
+        area = len(patch) * each
+        held, air = (None, man) if rim[patch[0]] else (declared, closed)
+        if area < HOLLOW_AREA_MM2:
+            continue
+        some = patch[::max(len(patch) // 7, 1)]
+        if not any(np.mean([_bore_behind(air, p, n) for p, n in zip(Q, M)]) >= 0.5 for Q, M in
+                   ((P[some], N[some]), (P[some] - t[some, None] * N[some], -N[some]))):
+            continue
+        said = f'{mm:.2f} mm over {area:.1f} mm2'
+        thinner = (t[patch] < SEAT_WALL_MM - WALL_TOL_MM).sum() * each      # as much wall as any finding needs
+        if held is None and thinner < HOLLOW_AREA_MM2 and (unplaced or _under_a_seat(P[patch], stones) >= 0.5):
+            open_line = open_line or Result(name, 'castability', WARN, mm, SEAT_WALL_MM, 'mm', source,
+                                            _xyz(P[patch].mean(0)), f'an undeclared wall {said} under a stone seat: '
+                                            'open until the builder declares it')
+            continue
+        return Result(name, 'castability', FAIL, mm, held or WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
+                      f'a wall of a bore or cavity {said} '
+                      + (f'is thinner than the {held:g} mm declared' if held else 'that the builder did not declare'))
+    return open_line or Result(name, 'castability', PASS, None, declared or WORN_WALL_MM, 'mm', source,
+                               reason=f'{expected.hollow or "hollow"} declared {declared:g} mm' if declared else '')
+
+
+def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
+    """A wedge that runs out to nothing: faces within FEATHER_DEG of each other, closer than FEATHER_MM, along
+    FEATHER_LONG_MM. It does not fill, or breaks off at the polish. A crisp edge is a wider angle and passes. Only our
+    own files come here: designers' files carry such edges and are theirs (castability tells their thin walls)."""
+    name, source = 'edge.feather', 'judge-3 on met446732; printers.csv printer.heygears.pac10 min wall 0.12 mm'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    man = surface[0]
+    n = int(min(metal.area / FEATHER_SPACING_MM ** 2, 900_000))
+    P, face = trimesh.sample.sample_surface(metal, n, seed=0)
+    P, N = np.asarray(P), np.asarray(metal.face_normals)[face]
+    t = np.full(n, np.inf)
+    cos = -math.cos(math.radians(FEATHER_DEG))
+    for i, (p, m) in enumerate(zip(P, N)):
+        hit = _first(man, p - 1e-4 * m, p - FEATHER_MM * m)
+        if hit is not None and np.dot(hit.normal, m) < cos:
+            t[i] = np.linalg.norm(np.asarray(hit.position) - p)
+    thin = np.flatnonzero((t >= 0.004) & (t < FEATHER_MM))
+    worst = None
+    if len(thin):
+        pairs = cKDTree(P[thin]).query_pairs(FEATHER_JOIN_MM, output_type='ndarray')
+        pairs = pairs[np.einsum('ij,ij->i', N[thin[pairs[:, 0]]], N[thin[pairs[:, 1]]]) > 0.7]      # one face of it
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(thin), len(thin)))
+        label_ = connected_components(graph, directed=False)[1]
+        order = np.argsort(label_, kind='stable')
+        for patch in np.split(thin[order], np.flatnonzero(np.diff(label_[order])) + 1):
+            if len(patch) < 8:
+                continue
+            off = P[patch] - P[patch].mean(0)
+            long = float(np.ptp(off @ np.linalg.svd(off, full_matrices=False)[2][0]))
+            if long >= FEATHER_LONG_MM and (worst is None or long > worst[0]):
+                worst = (long, float(np.median(t[patch])), P[patch].mean(0))
+    if worst is None:
+        return Result(name, 'castability', PASS, None, FEATHER_LONG_MM, 'mm', source)
+    long, mm, at = worst
+    return Result(name, 'castability', FAIL, long, FEATHER_LONG_MM, 'mm', source, _xyz(at),
+                  f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}')
+
+
+def _ring(man, m, axis):
+    """The metal round `m` across `axis`: the 12 distances to it, or None where it does not close all round."""
+    u, v = _around(axis)
+    out = []
+    for w in np.linspace(0, 2 * np.pi, 12, endpoint=False):
+        d = math.cos(w) * u + math.sin(w) * v
+        hit = _first(man, m, m + WELL_REACH_MM * d)
+        if hit is None:
+            return None
+        out.append(float(np.linalg.norm(np.asarray(hit.position) - m)))
+    return np.asarray(out)
+
+
+def check_blind_wells(surface, stones: list | None = None) -> Result:
+    """A hole shut at one end and deeper than WELL_DEPTH_X times its width: the investment core in it is held at one
+    end only and breaks in the pour. Read from its floor, out along the floor's normal, while metal closes all round.
+    A hole open at both ends is held at both and is not read here. The light hole under a stone's seat may go to
+    WELL_SEAT_X (CD-038: "designer wins for seat holes; flag depth/dia > 2.25")."""
+    name = 'hole.blind_deep'
+    source = 'workshop.yaml printed_pattern_minimums (depth at most twice the width); under a seat CD-038 (2.25)'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, _ = surface
+    _, first = np.unique((P / 0.1).astype(int), axis=0, return_index=True)
+    found: list[tuple[float, float, np.ndarray]] = []
+    for p, n in zip(P[first], N[first]):
+        low = p + 0.08 * n
+        ring = _ring(man, low, n)
+        if ring is None:
+            continue
+        u, v = _around(n)                                 # a sample lands off the axis: move onto it and look again
+        w = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+        shift = (ring @ np.cos(w)) * u / 6 + (ring @ np.sin(w)) * v / 6
+        ring = _ring(man, low + shift, n)
+        p, low = p + shift, low + shift
+        if ring is None or ring.max() > 1.6 * max(ring.min(), 0.05):        # not a floor in a round hole
+            continue
+        width = float(np.median(ring + np.roll(ring, 6)))
+        if width < 0.25 or any(np.linalg.norm(low - q) < max(w, 0.5) for _, w, q, _ in found):
+            continue
+        widths, depth = [width], 0.08
+        while depth < 12:
+            ring = _ring(man, p + (depth + 0.1) * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * np.median(widths):      # the mouth
+                break
+            depth += 0.1
+            widths.append(float(np.median(ring + np.roll(ring, 6))))
+        wide = float(np.median(widths))
+        shut = depth + 0.1
+        for _ in range(4):                                # the mouth lies within the last step: find it to 0.01 mm
+            mid = (depth + shut) / 2
+            ring = _ring(man, p + mid * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * wide:
+                shut = mid
+            else:
+                depth = mid
+        most = WELL_SEAT_X if stones and _under_a_seat(p[None], stones) >= 1 else WELL_DEPTH_X
+        if depth < HOLE_DEEP_MM or depth <= most * wide + WELL_READ_MM:
+            continue
+        mouth = p + (depth + 0.1) * n
+        if _first(man, p + 1e-3 * n, mouth) is None and not _hits(man, mouth, n, 40):     # open above, shut below
+            found.append((depth / wide, wide, p + depth / 2 * n, most))
+    if not found:
+        return Result(name, 'castability', PASS, 0, WELL_DEPTH_X, 'x', source)
+    ratio, wide, at, most = max(found, key=lambda x: x[0] / x[3])
+    return Result(name, 'castability', FAIL, ratio, most, 'x', source, _xyz(at),
+                  f'a blind hole {wide:.2f} mm wide and {ratio * wide:.2f} mm deep at {np.round(at, 2).tolist()}: '
+                  'its core breaks in the pour')
+
+
+def check_narrow_holes(surface) -> Result:
+    """A straight hole narrower than HOLE_MM and HOLE_DEEP_MM long or more, open at an end: the investment in it breaks
+    off. Curved crevices between beads, wires and claws are not holes and are not read here."""
+    name, source = 'hole.narrow', 'casting_rules.csv hole.min_stuller; HANDOVER.md 8 Metal (floor 0.4)'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, _ = surface
+    _, first = np.unique((P / 0.12).astype(int), axis=0, return_index=True)
+    turn = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+    mid, along = [], []
+    for p, n in zip(P[first], N[first]):
+        hit = _first(man, p + 1e-4 * n, p + HOLE_MM * n)
+        if hit is None or np.dot(hit.normal, n) > -0.9 or np.linalg.norm(np.asarray(hit.position) - p) < 0.05:
+            continue                                        # thinner than that is a seam in the file, not a hole
+        m = (p + np.asarray(hit.position)) / 2
+        u, v = _around(n)
+        for a in np.linspace(0, np.pi, 8, endpoint=False):          # which way the hole might run
+            axis = np.cos(a) * u + np.sin(a) * v
+            across = np.cross(axis, n)
+            if all(man.ray_cast(m, m + HOLE_MM * (np.cos(w) * n + np.sin(w) * across)) for w in turn):
+                mid.append(m)
+                along.append(axis)
+                break
+    mid, along = np.asarray(mid).reshape(-1, 3), np.asarray(along).reshape(-1, 3)
+    long = []
+    if len(mid):
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        from scipy.spatial import cKDTree
+        pairs = cKDTree(mid).query_pairs(0.3, output_type='ndarray')
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(mid), len(mid)))
+        label = connected_components(graph, directed=False)[1]
+        for c in np.unique(label):
+            at, ways = mid[label == c], along[label == c]
+            _, sizes, frame = np.linalg.svd(ways, full_matrices=False)
+            axis = frame[0]
+            if sizes[0] ** 2 / len(ways) < 0.9:             # curved: a crevice, not a drilled hole
+                continue
+            span = float(np.ptp((at - at.mean(0)) @ axis))
+            some = at[::max(len(at) // 9, 1)]
+            shut = [np.mean([_hits(man, m, way * axis, 40) for m in some]) > 0.5 for way in (1, -1)]
+            if span >= HOLE_DEEP_MM and not all(shut) and np.median([_sky(man, m) for m in some]) <= HOLE_SKY:
+                long.append((span, at.mean(0)))
+    if not long:
+        return Result(name, 'castability', PASS, 0, 0, '', source)
+    span, at = max(long, key=lambda x: x[0])
+    return Result(name, 'castability', FAIL, len(long), 0, '', source, _xyz(at),
+                  f'{len(long)} holes under {HOLE_MM} mm wide, the longest {span:.1f} mm: the investment will not stay')
+
+
 def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) -> list[Result]:
     """Every measurement that needs the metal and the stones only (a builder's own metal before export)."""
     out = check_bodies(metal, expected)
     if expected.category is None:
         out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
     elif expected.category == 'ring':
-        out += check_band(metal, expected)
-    elif expected.category == 'bracelet':
+        out += check_band(metal, expected, stones)
+    elif expected.category in ('bracelet', 'necklace'):
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
+    elif expected.category in ('pendant', 'brooch', 'head_ornament', 'ornament'):
+        out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
+    surface = _surface(metal)
+    out.append(check_hollow_walls(metal, surface, expected, stones))
+    out.append(check_feather_edges(metal, surface))
+    out.append(check_blind_wells(surface, stones))
+    out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 
 
@@ -841,7 +1629,7 @@ def placements(manifest: dict | None) -> list | None:
         return None
     return [E.Stone(r['shape'], tuple(r['size_mm']), tuple(r['position']), tuple(r['direction']), r['setting'],
                     r['x_axis'] and tuple(r['x_axis']), r['material'],
-                    {'dome_mm': r['dome_mm']} if 'dome_mm' in r else {}) for r in rows]
+                    {k: r[k] for k in E.CARRIED if k in r}) for r in rows]
 
 
 def pdf_text(path) -> str:

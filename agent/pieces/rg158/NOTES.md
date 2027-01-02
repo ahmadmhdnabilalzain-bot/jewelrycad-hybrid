@@ -1,12 +1,10 @@
-1. Counted on the photo: 1 split band, 2 crossing arms (left one ends in a pointed peak), 1 wire loop, 1 S ribbon, 6 round stones (1.0 1.2 1.3 1.2 1.1 0.9), 12 beads, 1 small brace under the ribbon's end.
-2. Camera: `fit_ring` read the split band wrong, so the band circles were fitted to edges read on the photo, then `camera.refine` on a coarse build (overlap 0.913).
-3. Hidden sides decided: plain 1.45 x 1.0 band round the back; arms return to it by s = 19 mm; open back under every stone; inner faces flat on the finger.
-4. Casting: band thickness 1.0 (the floor), brace 0.55 x 0.65 (seen thinner), beads 0.5 (seen smaller), stones moved apart to at least 0.02 mm gaps.
-5. Differs: stones read smaller and duller than in the photo (bench renderer); bright table facets and bead grain are not matched.
-6. Differs: the arms' rolled face and the loop's two ridge lines are flat/plain here; band highlights differ (the plates have square faces with 0.22 edges).
-7. Differs: the holes beside the brace and the left loop opening are off by up to about 0.3 mm (outline.png); the peak tip is slightly long.
-8. Sign-off note left: 1 thickness patch under the engine floor but above the fail floor (designer gauges 0.18-0.25).
-9. Independent judge: same piece, narrowly (diamonds undersized, weakly graded). Full build about 20 min; step 0.032 (0.04 fails the detail check).
-10. Clean room: no designer file or banned source opened; a comment in engine/cad/quality.py names a "(158)" patch count among proven files (no dimension, not used).
-
-**Scoreboard:** castable yes (1.54 g standard, not run g lightweight, printers 6/10, casters 10/10); same piece 0/3 by the card; worst: stone settings: large ball prongs, no smooth S rim.
+1. Counted on the photo: 1 plain band open at the head (a split band whose arms cross over), 2 arms (the left one ends in a sharp peak and comes down as a leg), 1 flat wire loop, 1 S ribbon, 6 round stones (0.9 1.2 1.3 1.25 1.15 0.9), 12 beads, 1 small brace with an opening on either side.
+2. Built anew from the photo; nothing of the first build's shape is left. Camera fitted on the band's own edges.
+3. Hidden sides decided: plain 1.57 x 1.0 band round the back; ribbon open under every stone; inner faces flat on the finger.
+4. Seventh round: both judges accept d2fec952 but for one neck that both found, 0.24 thick at the foot of the ribbon's tail; a short bar inside it on the finger's side makes it 0.36. The sheet does not see necks: cut each bridge by planes square to it. This shape is not judged yet. Round every stone the border is cut down in one closed curve: above and below the stone a single arc with a soft edge (0.05), towards each bead a tongue of metal 0.42 wide.
+5. The peak keeps the tip that judge 1 accepted. Both arms rise in one soft bend into the ribbon's underside; the finger hole is part of the soft shape, so no fringe is left where it grazes the metal. A faint bend under the peak's leg can still be seen.
+6. Beads are cast as open pins (`metal`): 0.36 across, 0.19 to 0.35 over the stones' edges, lowest at the 1.30 and 1.20. `as_set` is the ring after the setter: the bead a 0.35 mm beading tool leaves, drawn 0.38 wide at its foot with a rounded top of 0.25 (photo 0.21), pressed over the girdle, about 0.64 apart (photo 0.8: there they would not hold). The gold is the same within 0.003 mm3. Open arcs as set 125 to 143 degrees, limit 150.
+7. Differs for casting: the ribbon is up to 0.2 wider at its ends; the strut is round, 0.36, at its foot 0.38 (the photo's is three-cornered, about 0.2 at its top). Openings beside it, overlap with the photo's: big 0.75, slim 0.71 (it was 0.28; the 0.81 named before was too kind a reading). From stone to outline there is 0.10 to 0.19 at the tightest place; judge-7 asked for 0.30, which needs a wider ribbon or smaller stones.
+8. Lighter weight: a soft channel low in each side of the band, on the finger, 0.16 deep (0.84 stays, floor 0.80), with 0.42 walls. None on the shoulders, where a ring bends. Saves 0.015 g, 1 %; the sheet says so.
+9. All ten printers and ten casting machines take it. The two end pins stand on a slope of 0.07, or the square corner beside them reads as a cut of 0.13 to 0.16. Under a casting service's 0.5 mm, told as risky: blades of 0.25 to 0.34 beside the stones, and the sharp corner of a rim by the first stone (0.04 mm2, named in one weight, the same metal in both).
+10. Clean room: no designer file or banned source opened; no designer number used.

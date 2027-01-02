@@ -1,0 +1,21 @@
+- what: A sculpted leaf spray built as extruded plates with raised rims read as flat cut sheet
+  seen: coarse reader at minute 8, then three readers, all WRONG on the leaves and the scrolls
+  cause: plates and ribbons of constant section; a height field added afterwards bends the face but models no leaf
+  cure: not cured in this job; model each leaf and volute as its own curved, sectioned surface before any stone is set
+  proof: 0 of 3 readers said same piece; leaves named main WRONG by 3 of 3
+  element: motif.leaf
+  piece: rehearsal_r6
+- what: Corrections after the first coarse look were believed without a second look
+  seen: the three readers named what the coarse reader had already named
+  cause: one coarse reading only, and the builder judged the corrections
+  cure: show the corrected coarse sheet to a fresh reader before detail work
+  proof: 4 elements named at minute 8 were still WRONG at minute 28
+  element: motif.scroll
+  piece: rehearsal_r6
+- what: A jump ring, eye and loop came out as empty meshes and quick_check crashed with an IndexError
+  seen: traceback in bench.quick_check while naming a place
+  cause: a ring builder was given 0 path segments, and the check does not refuse an empty finding mesh
+  cure: the ring takes its path segments from a fixed default
+  proof: the IndexError ended when the default went back to 72 segments
+  element: bail.jump_ring_fixed
+  piece: rehearsal_r6

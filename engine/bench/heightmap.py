@@ -1,11 +1,11 @@
 """A piece that is one relief with a hollow back (a cameo, a plaque, a flat figure), modelled as height maps over the photo.
 
-    f = Frame(px_per_mm=23.2, middle=(865, 752), x0=250, y0=195)             # photo pixels <-> mm, +Z towards the lens
-    skin = belly(region, seam_heights, round_=.8, px_per_mm=f.px_per_mm)     # a round lock, limb or fold over a traced region
-    leaf, cell = scales(light, hair)                                         # every pale petal or scale of the photo, as a form
-    back = under(front, wall_mm, f.px_per_mm)                                # the hollow back: an even wall, true on slopes
-    metal = solid(outline_mm, front, back, f, step=.055)                     # one closed skin for even_skin.even
-    enamel = tiles(kind, top, floor, f)                                      # {number: body} between two heights: Piece.fills
+    f = Frame(px_per_mm=23.2, middle=(865, 752), x0=250, y0=195)                       # photo pixels <-> mm, +Z towards the lens
+    skin = belly(region, seam_heights, round_=.8, px_per_mm=f.px_per_mm)               # a round lock, limb or fold over a traced region
+    leaf, cell = scales(light, hair, width_px=20)                                      # every pale petal or scale of the photo, as a form
+    back = under(front, wall_mm, f.px_per_mm)                                          # the hollow back: an even wall, true on slopes
+    metal = solid(outline_mm, front, back, f, step=.055)                               # one closed skin for even_skin.even
+    enamel = tiles(kind, top, floor, f)                                                # {number: body} between two heights: Piece.fills
 
 All maps are arrays on the photo's own pixels: heights in mm over the back plane, places as traced. Nothing can be undercut.
 One photo from the front gives places, never heights: `seam_heights` and `round_` are decisions, write them in NOTES.
@@ -61,15 +61,20 @@ def belly(region: np.ndarray, seam: np.ndarray, round_: float, px_per_mm: float)
     return out
 
 
-def scales(light: np.ndarray, where: np.ndarray, hearts=(), small: float = 2.8, large: float = 17.0, least_px: int = 110,
-           longest: float = 34.0, widest: float = 20.0, reach: float = 46.0) -> tuple[np.ndarray, np.ndarray]:
+def scales(light: np.ndarray, where: np.ndarray, hearts=(), *, width_px: float, small: float = 2.8, large: float = 17.0,
+           least_px: int = 110, longest: float = 34.0, widest: float = 20.0, reach: float = 46.0) -> tuple[np.ndarray, np.ndarray]:
     """(height of petals, scales or leaves over the skin, 0 to about 1.3; which one a pixel belongs to). light: the photo's
     brightness. A raised scale is paler than the lines round it, so each pale patch between dark lines is one scale: its
     place, size and direction are read, its form is a clean dome. hearts: the middles of open flowers (map pixels); petals
     within `reach` stand higher and dip to them. Dark ground gets no scale. small, large: blur (px) that takes out the
-    photo's grain and its slow shading; about a tenth and two thirds of a scale's width."""
+    photo's grain and its slow shading; about a tenth and two thirds of a scale's width. width_px: how wide one scale is on
+    this photo, measured; the other sizes are given for a scale 20 px wide and follow it."""
     from skimage.morphology import h_maxima
     from skimage.segmentation import watershed
+    if not width_px >= 8:
+        raise ValueError(f'width_px {width_px}: a scale under 8 px wide cannot be read, use a larger photo')
+    k = width_px / 20.0
+    small, large, longest, widest, reach, least_px = small * k, large * k, longest * k, widest * k, reach * k, least_px * k * k
     near = nd.distance_transform_edt(~where, return_distances=False, return_indices=True)
     full = light[tuple(near)]
     fine, broad = nd.gaussian_filter(full, small) - nd.gaussian_filter(full, large), nd.gaussian_filter(full, 1.8 * large)
@@ -77,39 +82,40 @@ def scales(light: np.ndarray, where: np.ndarray, hearts=(), small: float = 2.8, 
     cell = watershed(-fine, mark, mask=where)
     yy, xx = np.indices(light.shape).astype(float)
     hearts, out = np.asarray(hearts, float).reshape(-1, 2), np.zeros(light.shape)
-    for k, box in enumerate(nd.find_objects(cell), 1):
+    pad = round(14 * k)
+    for i, box in enumerate(nd.find_objects(cell), 1):
         if box is None:
             continue
-        s = tuple(slice(max(q.start - 14, 0), q.stop + 14) for q in box)
-        me, x, y = cell[s] == k, xx[s], yy[s]
+        s = tuple(slice(max(q.start - pad, 0), q.stop + pad) for q in box)
+        me, x, y = cell[s] == i, xx[s], yy[s]
         if me.sum() < least_px:
             continue
         pale = me & (fine[s] > 0)
-        if pale.sum() < 12:
+        if pale.sum() < 12 * k * k:
             continue
         w = np.where(pale, fine[s], 0)
         cx, cy = (w * x).sum() / w.sum(), (w * y).sum() / w.sum()
-        top = np.unravel_index(np.where(me, fine[s], -np.inf).argmax(), me.shape)                 # its palest place
+        top = np.unravel_index(np.where(me, fine[s], -np.inf).argmax(), me.shape)                            # its palest place
         palest = full[s][top]
         tone = palest / max(broad[s][top], 1)
         if palest < 62 or tone < .72:
             continue
         spread, axes = np.linalg.eigh(np.cov(np.stack([x[pale] - cx, y[pale] - cy])))
-        grown = min(np.sqrt(me.sum() / pale.sum()), 1.3)                                          # out to the dark line
-        minor, major = 2.02 * grown * np.sqrt(np.maximum(spread, 6))
+        grown = min(np.sqrt(me.sum() / pale.sum()), 1.3)                                                     # out to the dark line
+        minor, major = 2.02 * grown * np.sqrt(np.maximum(spread, 6 * k * k))
         major, minor = 1.05 * min(major, 2.4 * minor, longest), 1.05 * min(minor, widest)
         along = ((x - cx) * axes[0, 1] + (y - cy) * axes[1, 1]) / major
         across = ((x - cx) * axes[0, 0] + (y - cy) * axes[1, 0]) / minor
         t = np.sqrt(np.abs(along) ** 2.2 + np.abs(across) ** 2.2)
         lit = np.clip(.45 + .55 * (tone - .85) / .25, .45, 1.15)
-        h = np.clip(minor / 13, .55, 1.15) * lit * np.clip(1 - t ** 2.4, 0, 1) ** .7
-        inside = nd.gaussian_filter(nd.distance_transform_edt(me) - nd.distance_transform_edt(~me), 1.2)
-        h = h * np.sqrt(np.clip((inside + 1.5) / 7, 0, 1))                                        # down to the line between two
+        h = np.clip(minor / (13 * k), .55, 1.15) * lit * np.clip(1 - t ** 2.4, 0, 1) ** .7
+        inside = nd.gaussian_filter(nd.distance_transform_edt(me) - nd.distance_transform_edt(~me), 1.2 * k)
+        h = h * np.sqrt(np.clip((inside + 1.5 * k) / (7 * k), 0, 1))                                         # down to the line between two
         far = np.hypot(hearts[:, 0] - cx, hearts[:, 1] - cy)
         if len(far) and far.min() < reach:
             q = hearts[far.argmin()]
-            h = h * (.35 + .65 * np.clip(np.hypot(x - q[0], y - q[1]) / 26, 0, 1)) + .30 * (h > 0)
-        else:                                                                                     # it lies over the next one
+            h = h * (.35 + .65 * np.clip(np.hypot(x - q[0], y - q[1]) / (26 * k), 0, 1)) + .30 * (h > 0)
+        else:                                                                                                # it lies over the next one
             h = h * (.72 + .28 * np.clip(along, -1, 1))
         out[s] = np.maximum(out[s], np.where(where[s], h, 0))
     return out, cell

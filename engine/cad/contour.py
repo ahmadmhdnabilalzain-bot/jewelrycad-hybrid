@@ -9,6 +9,8 @@ Units mm.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 import manifold3d as m3d
@@ -18,6 +20,8 @@ from cad.types import ANGLE_DEG, CHORD_MM
 
 TURN = math.radians(ANGLE_DEG)     # a facet turns at most this much (the gate's printer bar)
 CLEFT_FILL_MM = 1.0                # a wall or plate round a heart runs across its cleft on this radius
+WIRE_STEP_MM = 0.09                # a round wire's facets along its path, under the 0.1 mm detail edge
+WIRE_LEAST_MM = 0.02               # ... and no two of its sections closer than this
 
 
 @dataclass(frozen=True)
@@ -125,6 +129,23 @@ def slab(c: Contour, z0: float, z1: float, d: float = 0.0, round_top: float = 0.
     return loft([(c.at(g), z) for g, z in prof])
 
 
+_FINER = ContextVar("finer", default=(1.0, 1.0))  # times as many segments: (on a claw, on everything else)
+
+
+@contextmanager
+def finer(claws: float, rest: float):
+    """Rounds built inside have this many times as many segments (heads.claw_head, for a head that reads faceted)."""
+    was = _FINER.set((claws, rest))
+    try:
+        yield
+    finally:
+        _FINER.reset(was)
+
+
+def fineness() -> tuple[float, float]:
+    return _FINER.get()
+
+
 def segments(r: float, strict: bool = True) -> int:
     """Circle segments of a round of radius r: within CHORD_MM of the surface and turning at most ANGLE_DEG between
     facets, narrow facets included (24 segments on a 1.08 claw left 0.14 mm facets turning 15 deg). strict=False lets
@@ -134,7 +155,7 @@ def segments(r: float, strict: bool = True) -> int:
     by_turn = math.ceil(360.0 / ANGLE_DEG)
     if not strict:
         by_turn = min(by_turn, math.ceil(2 * math.pi * r / 0.095))
-    return int(min(256, max(24, by_chord, by_turn)))
+    return int(min(256, round(max(24, by_chord, by_turn) * _FINER.get()[1])))
 
 
 def ball(r: float, at=(0.0, 0.0, 0.0), strict: bool = True) -> m3d.Manifold:
@@ -162,11 +183,20 @@ def rail(outline: np.ndarray, grow: float, z: float, d: float) -> tuple[m3d.Mani
 def ring_wire(path: np.ndarray, z: float, r: float) -> m3d.Manifold:
     """A round wire of radius r along a closed plane path (counter-clockwise) at height z."""
     c = contour(path)
-    n = max(int(360 / ANGLE_DEG), math.ceil(c.length() / 0.12))
-    p, nrm = c.walk(n=n)
+    # a facet under the printer's detail edge along the wire, and the path's own points kept where it turns: evenly
+    # 0.12 mm apart alone, a wire turned 20 deg a facet round a tight corner and no claw head passed (CS-07)
+    u = np.r_[np.arange(0.0, c.length(), WIRE_STEP_MM), _arc_length(c.points)[:-1]]
+    u = np.unique(np.round(u / WIRE_LEAST_MM)) * WIRE_LEAST_MM
+    p, nrm = c.along(u[u < c.length() - WIRE_LEAST_MM / 2])
+    n = len(p)
     a = np.linspace(0, 2 * math.pi, segments(r), endpoint=False)
-    v = np.stack([np.c_[p + nrm * (r * math.cos(t)), np.full(n, z + r * math.sin(t))] for t in a], axis=1).reshape(-1, 3)
-    return _solid(v, _quads(n, len(a), wrap=True)[:, ::-1], f"wire ring of radius {r}")
+    v = np.stack([np.c_[p + nrm * (r * math.cos(t)), np.full(n, z + r * math.sin(t))] for t in a], axis=1)
+    step = np.roll(p, -1, axis=0) - p
+    if any((((step + (np.roll(nrm, -1, axis=0) - nrm) * s) * step).sum(1) < -1e-9).any() for s in (r, -r)):
+        # a turn tighter than the wire: the swept tube crosses itself and leaves a skin inside the metal, which the
+        # sign-off reads as a wall. Built in pieces, the union keeps only the outside
+        return union([m3d.Manifold.hull_points(np.vstack([v[i], v[(i + 1) % n]]).tolist()) for i in range(n)])
+    return _solid(v.reshape(-1, 3), _quads(n, len(a), wrap=True)[:, ::-1], f"wire ring of radius {r}")
 
 
 def union(pieces: list[m3d.Manifold]) -> m3d.Manifold:

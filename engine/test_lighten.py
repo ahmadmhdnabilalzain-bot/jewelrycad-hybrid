@@ -10,6 +10,7 @@ import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import final_check
 import lighten as L
 
 R_IN = 8.65  # US 7
@@ -162,6 +163,25 @@ def test_link_hollow_vented():
     print(f"link: {lk.volume():.0f} → hollow vented {r.volume_mm3:.0f} mm³ ({r.params['vents']} vents)")
 
 
+def test_engine_vents_are_2mm_or_the_back_is_open():
+    """CS-14: two vents of 2.5 mm or more (resin.cupping.drain), and where they do not fit an open back, never smaller."""
+    for man, kind, pitch in ((pendant(), "pendant", PITCH), (link(), "bracelet", 0.08)):
+        f = L.prepare(man, kind, pitch=pitch)
+        r = L.lighten(f, "hollow_vented", "14k", "lightest")
+        assert r.params["vent_d"] is None or r.params["vent_d"] >= 2.5, r.params
+        assert final_check.check_drain(L.to_trimesh(r.manifold)).status != "fail", r.params
+
+
+def test_the_back_is_opened_first_and_vents_only_where_it_cannot_be():
+    """The designer opens the back and never seals (vs.weight_reduction, 7 of 7 files); vents are the second choice,
+    2.5 mm in a printed cavity (resin.cupping.drain)."""
+    f = L.prepare(pendant(), "pendant", pitch=PITCH)
+    r = L.lighten(f, "hollow_vented", "14k", "lightest")
+    assert r.params["open_backs"] >= 1, r.params
+    assert r.params["vents"] - r.params["open_backs"] == 0, ("this hidden back opens: nothing to drill", r.params)
+    assert L.RULES["vent_d"] >= 2.5
+
+
 def test_pendant_openwork_back():
     p = pendant()
     f = L.prepare(p, "pendant", pitch=PITCH)
@@ -311,5 +331,7 @@ if __name__ == "__main__":
     test_deep_slab_mouth_square()
     test_pendant_openwork_back()
     test_link_hollow_vented()
+    test_engine_vents_are_2mm_or_the_back_is_open()
+    test_the_back_is_opened_first_and_vents_only_where_it_cannot_be()
     test_versions_castability()
     print("test_lighten: all passed")

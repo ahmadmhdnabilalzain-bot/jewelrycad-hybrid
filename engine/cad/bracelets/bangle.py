@@ -21,7 +21,7 @@ from . import bangle_hinge as H
 from .bangle_curves import Curve, one_body, oval_curve, straight_curve
 from .bangle_stones import Layout, Setting, check_supported, needs
 from .bangle_surfaces import Band, groove, solid_band
-from .model import BraceletError, Design, Piece
+from .model import BraceletError, Design, Hinge, Piece
 
 # (width, depth, crown power) of a band with no stones
 BANDS = {"plain": (5.0, 2.0, 2.6), "pave": (5.0, 2.2, 4.0), "braid": (9.0, 4.2, 2.6), "rope": (4.0, 4.0, 2.0)}
@@ -156,9 +156,13 @@ def hinged(design: Design) -> Piece:
                f"({100 * halves.strain:.2f} % strain in the arms)")
     return Piece(design.kind, parts, inner_axis([m for _, m in parts], inner), inner[0], body.stones,
                  hardware=[("hinge_pin", halves.pin)],
+                 hinges=[Hinge(halves.motion, ("bangle_top",), pressed=(("bangle_top", halves.top_pressed),))],
+                 castings=(("bangle_top",), ("bangle_bottom",)),
                  links=[("bangle_top", "bangle_bottom"), ("bangle_top", "hinge_pin")], bought=halves.bought,
                  heads=body.heads,
-                 notes=[*_notes(design, body, how), opening])
+                 notes=[*_notes(design, body, how), opening,
+                        "the two halves are two casting files: pin the hinge and fit the clasp arms into their box after casting "
+                        f"(the arms have {H.PLAY:g} mm of play there, our judgement, no sourced figure)"])
 
 
 def strip(design: Design) -> Piece:
@@ -179,7 +183,7 @@ def strip(design: Design) -> Piece:
     closed = box[3] - box[0] + 2 * ends.ring_reach(design.karat) + ends.LOBSTER_MM
     return Piece(design.kind, [("strip", metal)], closed, length, body.stones,
                  hardware=[(f.ring_name, f.ring) for f in fittings],
-                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat), heads=body.heads,
+                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat, design.findings), heads=body.heads,
                  notes=[*_notes(design, body, how), "cast flat: bend to the wrist oval at the bench"])
 
 

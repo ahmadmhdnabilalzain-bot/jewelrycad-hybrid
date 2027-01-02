@@ -28,6 +28,7 @@ import trimesh
 import detail_metrics as DM
 from cad import quality
 from castability import DEBRIS_FACES
+import shells as _canon
 
 SPOTS = 5
 # printer grade (detail_metrics.PRINTER_GRADES): its number in a measurement, its bar in PRINTER, its unit
@@ -77,7 +78,7 @@ def _xyz(point) -> tuple[float, float, float]:
 
 def split_castings(mesh: trimesh.Trimesh) -> tuple[list[trimesh.Trimesh], int]:
     """The connected bodies, largest area first, and how many debris shells were left out."""
-    shells = mesh.split(only_watertight=False)
+    shells = _canon.split(mesh)
     bodies = [s for s in shells if len(s.faces) >= DEBRIS_FACES]
     return sorted(bodies, key=lambda s: -s.area), len(shells) - len(bodies)
 
@@ -124,18 +125,18 @@ def failing_grades(body: trimesh.Trimesh, measured: dict, gate_lines: list[str])
     return out
 
 
-def grade_casting(body: trimesh.Trimesh) -> Casting:
-    measured = DM.measure(body)
+def grade_casting(body: trimesh.Trimesh, stones=()) -> Casting:
+    measured = DM.measure(body, stones=stones)
     lines = quality.detail_check(body, measured=measured)['failing']
     return Casting(len(body.faces), _xyz(body.bounds.mean(axis=0)), _xyz(body.extents), bool(body.is_watertight),
                    round(float(body.volume), 2), lines, failing_grades(body, measured, lines))
 
 
-def report(mesh: trimesh.Trimesh) -> Report:
+def report(mesh: trimesh.Trimesh, stones=()) -> Report:
     bodies, debris = split_castings(mesh)
     if not bodies:
         raise ValueError(f'detail report: no body of {DEBRIS_FACES}+ faces in a mesh of {len(mesh.faces)} faces')
-    return Report(quality.detail_check(mesh)['failing'], [grade_casting(b) for b in bodies], debris)
+    return Report(quality.detail_check(mesh, stones=stones)['failing'], [grade_casting(b, stones) for b in bodies], debris)
 
 
 def passed(r: Report) -> bool:

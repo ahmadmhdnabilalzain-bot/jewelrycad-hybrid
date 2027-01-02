@@ -4,17 +4,20 @@ import contextlib
 import hashlib
 import io
 import json
+import subprocess
 import shutil
 import sys
 import tempfile
+from dataclasses import make_dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
+import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw
 
 SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
 
@@ -53,6 +56,22 @@ def rows_file(tmp: Path, kinds) -> Path:
     return tmp / 'rows.yaml'
 
 
+def ring_photo(path: Path, blue: int):
+    """The band of BUILD as its camera sees it (7000 px focal, 300 mm away, face on): a gold ring on white."""
+    photo = Image.new('RGB', (600, 600), (250, 250, blue))
+    draw = ImageDraw.Draw(photo)
+    for mm, colour in ((10.2, (186, 140, 60)), (8.455, (250, 250, blue))):
+        px = mm * 7000 / 300
+        draw.ellipse([300 - px, 300 - px, 300 + px, 300 + px], fill=colour)
+    photo.save(path)
+
+
+def whole_piece(first: str) -> str:
+    """A reading of as many elements as the card asks, the first graded `first` and the others SAME."""
+    grades = [first] + ['SAME'] * 5
+    return '\n'.join(f'{g} | main | element {i} | there | there' for i, g in enumerate(grades))
+
+
 def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight='0.2 % could come out'):
     """A photo delivered and checked without running a build: what the checker and the readers would have left."""
     folder = run.parent / f'delivery_{code}'
@@ -66,8 +85,9 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     S._write(run / 'checks' / code / 'result.json', result)
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
-        texts = [f'{"SAME" if i < yes else "WRONG"} | main | ring | a ring | a ring' for i in range(3)]
-        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
+        texts = [t.replace('there | there', f'there | there, as reader {i} saw it')   # one answer twice is one reader
+                 + ('\nWORST: nothing' if i < yes else '\nWORST: element 0') for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):
             f.write_text(text)
@@ -124,8 +144,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
            'difficulty': 'complex', 'image_url': SECRET_URL}
     fake = tmp / 'fake_bank.py'
     fake.write_text(f'print({json.dumps(json.dumps(row))})\n')
-    old_tool, old_dir = S.PHOTO_BANK, S.photo_bank.bank_dir
-    S.PHOTO_BANK, S.photo_bank.bank_dir = fake, lambda: bank
+    old_tool, old_dir, old_record = S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT
+    S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = fake, lambda: bank, tmp / 'spent.txt'
     try:
         run = tmp / 'run'
         S.new(run, 'sealed', None)
@@ -134,7 +154,8 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
             S.main(['start', str(run), 'p01'])
             S.main(['report', str(run)])
     finally:
-        S.PHOTO_BANK, S.photo_bank.bank_dir = old_tool, old_dir
+        spent = S.photo_bank.read_spent()
+        S.PHOTO_BANK, S.photo_bank.bank_dir, S.photo_bank.SPENT = old_tool, old_dir, old_record
     out = said.getvalue() + (run / 'report.md').read_text()
     for secret in ('999999', 'secret-tiger', SECRET_URL):
         assert secret not in out, secret
@@ -142,6 +163,34 @@ def test_the_bank_gives_no_name_or_link_away(tmp):
     kept = ''.join(f.read_text() for f in run.rglob('*.json'))
     assert '999999' not in kept and SECRET_URL not in kept, kept
     assert SECRET_ID in (bank / 'used.jsonl').read_text()          # shown once: never in another proof
+    assert list(spent) == [row['sha256']], 'and the record that survives the machine'
+
+
+def test_committing_the_spent_record_keeps_the_engine_frozen(tmp):
+    repo = tmp / 'repo'
+    (repo / 'engine').mkdir(parents=True)
+
+    def git(*args):
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@t', *args], check=True,
+                       capture_output=True)
+
+    def commit(path, text):
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+        git('add', '-A')
+        git('commit', '-m', path)
+
+    git('init')
+    commit('engine/a.py', '1')
+    root, S.ROOT = S.ROOT, repo
+    try:
+        frozen = S.engine_state()
+        commit('analysis/proof_plan/photos/spent.txt', 'x')
+        assert S.engine_state() == frozen, 'a record of spent photos is not the engine'
+        commit('engine/a.py', '2')
+        assert S.engine_state() != frozen
+    finally:
+        S.ROOT = root
 
 
 def test_the_bar_is_sixty_of_sixty(tmp):
@@ -293,13 +342,16 @@ def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
 
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
-    from bench import versions
+    from bench import fit_photo, versions
     good = tmp / 'agent'
     good.mkdir()
     (good / 'build.py').write_text(BUILD)
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
-    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    rows = rows_file(tmp, ['ring', 'ring', 'ring'])
+    for i in range(3):      # the photo shows the band BUILD makes: a photo with no piece in it stops the sign-off
+        ring_photo(tmp / f'{i}.png', 250 - i)
+    S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'
         shutil.copytree(good, folder)
@@ -326,6 +378,32 @@ def test_a_real_delivery(tmp):
     assert any('the record says' in p for p in got['p02']['problems']), got['p02']
     assert any('no lightweight version and no reason' in p for p in got['p02']['problems']), got['p02']
     assert any('not the build' in p for p in got['p03']['problems']), got['p03']
+
+
+def test_a_heavy_piece_with_one_weight_is_not_done(tmp):
+    """TD-03: above 5 g the second STL is required; the reason typed for none does not count."""
+    delivery, work = tmp / 'delivery', tmp / 'work'
+    (delivery / 'standard').mkdir(parents=True)
+    work.mkdir()
+    (delivery / 'standard' / 'a.stl').write_text('')
+    (delivery / 'versions.json').write_text(json.dumps({'standard': {'grams': 53.4}, 'lightweight_reason': 'no time'}))
+    (work / 'guard.json').write_text('[]')
+    piece = make_dataclass('P', ['photo_stones', 'order', 'metal'])([], None, None)
+    stand_ins = {(C.proof_score_piece, 'load'): lambda w: piece, (C, 'held_to_order'): lambda p, o: None,
+                 (C, 'replace'): lambda p, **k: p, (C.final_check, 'read_stl'): lambda p: 'metal',
+                 (C, 'lighter_exists'): lambda *a: False, (C.judging, 'pack'): lambda *a, **k: 'card'}
+    kept = {(where, name): getattr(where, name) for where, name in [*stand_ins, (C, 'check_version')]}
+    try:
+        for (where, name), stand_in in stand_ins.items():
+            setattr(where, name, stand_in)
+        for grams, done in ((53.4, False), (4.9, True)):
+            C.check_version = lambda *a, grams=grams, **k: {'castable': True, 'grams': grams, 'printers': ['x'],
+                                                            'casters': ['y'], 'failing': []}
+            got = C.check({'delivery': str(delivery), 'work': str(work), 'out': str(tmp), 'order': {}, 'photo': 'p'})
+            assert any('two weights' in p for p in got['problems']) is not done, (grams, got['problems'])
+    finally:
+        for (where, name), real in kept.items():
+            setattr(where, name, real)
 
 
 if __name__ == '__main__':

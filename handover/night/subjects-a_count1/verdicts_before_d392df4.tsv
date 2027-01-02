@@ -1,0 +1,61 @@
+id	verdict	answering_rows	note
+Q001	W	photo_tilt_ellipse_correction	Tilt correction only; close-range lens enlargement, the actual worry, not shown (skills/measuring.md only touches it).
+Q002	F	photo_blurred_low_resolution,pend_scale_from_photo	Says ask one known length, side view, original file; mark assumptions.
+Q003	F	cast_apart_and_locate,separate_part_gap,photo_blurred_low_resolution	One casting unless colour, movement, polish access or feed; joint clearance. Flowers not addressed specifically.
+Q004	M	quote_custom_piece_lines	Nothing in pool tells tiny stones from diamond-cut facets; only quoting rows shown.
+Q005	F	ear_pair_mirror	Mirror if directional motif, else equal; L/R is wearer's.
+Q006	F	brooch_back_finish,unseen_side_told	Default back, state it was chosen, ask for back photo.
+Q007	W	cut_from_blurry_photo,unseen_side_told	Only stone cut and unseen back; blurry-photo row (photo_blurred_low_resolution) not shown.
+Q008	F	ai_picture_impossible_details,changed_design_told_customer	Checklist of impossible details; keep silhouette, redraw, say what changed.
+Q009	M	ring_size_from_a_photo	Nothing on two pictures that disagree; shown hit is about ring size.
+Q010	F	ear_scale_from_photo,ear_hoop_size	Scale from post, lever back or stone; typical diameters.
+Q011	W	chain_strength,chain_grams	Hollow weakness and grams formula; no way to read solid/hollow from photo (solid_or_hollow_from_photo not shown).
+Q012	F	look_of_tension,floating_stone_or_unsupported_part	Hidden half bezel or bridge versus true tension needing hardened alloy.
+Q013	F	photo_tilt_ellipse_correction	Long axis true; correct across it; EXIF camera fit; ask better photo.
+Q014	M	solid_or_hollow_from_photo	No line separates hole, polished dent and stone under glare.
+Q015	W	pend_medallion_relief,unseen_side_told	Typical relief depths; never says whether rubbing plus snapshot can recover relief.
+Q016	F	enamel_on_a_pendant,enamel_cell_form	0.5 to 0.7 mm, walls 0.4. Y pool's enamel_model_allowance says 0.6 to 0.8.
+Q017	F	enamel_and_later_repair	No torch sizing; all-round enamel cannot be sized; laser only far from cells.
+Q018	W	enamel_and_later_repair	Says heat spoils enamel; no repair route, refire or strip, or stones rule for repair.
+Q019	F	cold_resin_or_fired_enamel	Differences and say which the price covers.
+Q020	F	agent/skills/finish_plan.md,enamel_order_of_work	Fire enamel first, then set stones.
+Q021	F	enamel_on_a_cast_piece,porous_spot_repair	No: pores discolour enamel; laser fill or dense recast.
+Q022	M		No enamel colour difficulty or red-on-yellow-gold line in pool or shown.
+Q023	M	enamel_cell_form	No finish rule for engraving under transparent enamel; shown 'floor roughened' would mislead here.
+Q024	H	knowledge/expert/design_vocabulary/techniques.yaml	Cloisonne wire 0.2 to 0.5 in pool; nothing on enamel cells shown.
+Q025	F	enamel_firing_and_backing	One-sided thin panel curls; counter enamel needed.
+Q026	W	fin_gold_plating,enamel_order_of_work	Plating follows polish; never states where black fill goes relative to rhodium.
+Q027	W	text_on_a_worn_ring	Engraving wear answered; enamel durability on daily signet not (cold_enamel_life not shown).
+Q028	F	enamel_proof_solder,fin_solder_karat	Easy solder melts at firing heat; fuse, laser or enamelling solder.
+Q029	H	knowledge/expert/design_vocabulary/techniques.yaml	Plique-a-jour definition in pool; nothing shown; repair not covered there.
+Q030	M	child_metal_limits	No line on lead in old enamels; only children's lead limits.
+Q031	F	gulf_set_pieces,gulf_gram_split	Pieces listed; necklace about half (own judgement).
+Q032	M	turkey_hallmark,hallmark_order	Nothing on Egyptian karat custom or marking.
+Q033	F	isl_long_text,isl_text_source	Alif 2 to 3 mm, disc several cm (vague); copy verified text, proofread.
+Q034	F	tr_fineness,tr_burma_build,tr_bangle_types	22 ayar 916; cast version possible but differs; woven must be made by hand.
+Q035	F	maang_tikka_size,tiara_weight_all_day	Maang tikka, drop under 15 g. Tiara 40 to 65 g figure weakly sourced.
+Q036	F	gulf_belt,tr_bridal_belt	Measure waist over dress, front clasp, spare rings.
+Q037	M	portrait_likeness	Nothing on Nefertiti facing direction or common copying faults.
+Q038	M	name_cast_or_cut,brooch_as_pendant	No map outline guidance.
+Q039	F	gulf_hand_ornament,gulf_ring_chain_sizing	Measure fingers, wrist, knuckle-to-wrist flat and closed; slack.
+Q040	F	tr_coins,pend_coin_frame	1.754 g at 22k (about 1.61 g fine); never solder near coin.
+Q041	H	agent/skills/styles_eastern.md	Polki uncut, no claws, in pool; only jhumka weight and claw rows shown.
+Q042	W	anklet_measured_forms,bangle_hollow_build	Hollow/solid guidance; the Bedouin twisted form not identified.
+Q043	M	pend_thickness,necklace_length_names	Nothing on Nubian disc necklace.
+Q044	W	granule_diameter,filigree_wire_gauges	Cast grain limits; no Yemeni-specific difference shown.
+Q045	F	isl_mens_ring_metal,isl_name_transliteration	Many avoid gold; silver 925; platinum disputed; no ruling.
+Q046	W	brc_weight_two_grades	Same face, hollow versus solid, 30 to 45 percent; no width/thickness millimetres.
+Q047	M	knowledge/expert/gems_settings/cuts_mm_carat.csv	No 1 ct = 0.2 g line in pool (only analysis/EXPORT_FORMAT.md, outside pool).
+Q048	W	chain_grams	Cable formula only; pool says rope weight per length undecided.
+Q049	F	pattern_to_metal_weight,karat_density_and_weight_factor,cast_tree_button	21k factor derivable from density 17.0 (about 10.8 g) plus sprue; no direct 21k figure.
+Q050	H	signet_resizing	Cube scaling (6 g x 2.4 is about 14 g) in pool, not shown.
+Q051	F	quote_custom_piece_lines	Full price formula.
+Q052	W	quote_custom_piece_lines	Stones priced separately; no carat-to-gram to find stone share of 4.5 g.
+Q053	F	workshop_casting_loss,fin_cleanup_sequence	Loss percentages and 0.1 to 0.2 mm.
+Q054	F	delivery_time_custom	Complex work 8 weeks or more; confirm with caster and setter.
+Q055	W	order_approval_and_deposit,quote_custom_piece_lines	No rule for a change after wax printed: who pays the print.
+Q056	F	signet_hollow_back,signet_weight_and_hollowing	Depth, walls, grams saved.
+Q057	F	ear_weight_two_grades,agent/skills/wearing.md	9 g is heavy; 7 to 10 g everyday limit (retail opinion).
+Q058	H	solder_fineness_by_law	Solder fineness law in pool; shown clasp rows answer neither counting nor clasp karat.
+Q059	H	pattern_to_metal_weight	Platinum ratio derivable from pool; only price formula, no platinum density shown.
+Q060	H	karat_density_and_weight_factor	14k to 21k factor (about 1.31, 28.8 g) not shown.

@@ -1,0 +1,196 @@
+# The decisions a designer takes for sculpted and figural ring heads, photo to castable file, in order; rows are in knowledge/decisions/.
+kind: sculpted_heads
+for: [ring.figurative, head.figurative, motif.animal]
+asked: 'sculpted|figur|animal|lion|panther|snake head|creature'
+places:
+- decision: 'What goes behind and under what the one front photo does not show?'
+  stage: read the photo
+  axes: [view]
+  rows: [unseen_side_choice]
+  state: weak
+- decision: 'How far round a ring does a figure or head ornament reach?'
+  stage: read the photo
+  axes: [finger or wrist size]
+  rows: [figure_arc_span]
+  state: closed
+- decision: 'How wide and long is a sculpted head or figure on a ring, for the finger size?'
+  stage: size
+  axes: [finger size D]
+  rows: [head_size_on_ring]
+  state: closed
+- decision: 'How far may a sculpted head stand above the finger on a ring?'
+  stage: size
+  axes: [finger size D, daily wear]
+  rows: [head_height_above_finger]
+  state: closed
+- decision: 'How wide may a sculpted ring head be along the finger and past its sides before the fingers cannot close or the knuckle cannot bend?'
+  stage: size
+  axes: [finger size, along-finger length]
+  rows: [head_across_fingers]
+  state: weak
+- decision: 'How long is an animal head terminal of a bangle or bracelet against the hoop?'
+  stage: size
+  axes: [bangle outer diameter, wrist]
+  rows: [terminal_head_size]
+  state: closed
+- decision: 'In what order is an animal head built: which big masses and planes come before the details?'
+  stage: masses
+  axes: [head size]
+  rows: [head_masses_first]
+  state: closed
+- decision: 'How far do nose, forehead and brow of an animal head stand in front of the eyes?'
+  stage: masses
+  axes: [head width W]
+  rows: [head_front_to_back]
+  state: closed
+- decision: 'How deep is a whole animal jewel against its outline?'
+  stage: masses
+  axes: [outline size]
+  rows: [creature_depth]
+  state: closed
+- decision: 'How thick are the muzzle, the jaws, the beak and the head of an animal in profile?'
+  stage: masses
+  axes: [head length L]
+  rows: [head_profile_thickness]
+  state: closed
+- decision: 'How deep is an animal''s eye cut, and how far does the eyeball stand out?'
+  stage: eyes
+  axes: [head width W]
+  rows: [carved_eye]
+  state: closed
+- decision: 'How big is the eye of an animal or face, and where on the head does it sit?'
+  stage: eyes
+  axes: [head width W]
+  rows: [eye_size_and_place]
+  state: closed
+- decision: 'How are stone eyes set into a sculpted animal head, and what stone size?'
+  stage: eyes
+  axes: [head width, stone size]
+  rows: [stone_eyes]
+  state: weak
+- decision: 'How is the pupil or iris of a carved eye cut without a stone?'
+  stage: eyes
+  axes: [eye width]
+  rows: [carved_pupil]
+  state: weak
+- decision: 'How deep and wide are the nostrils and the mouth line of an animal head, and may the mouth be open?'
+  stage: nose and mouth
+  axes: [head width W]
+  rows: [nose_and_mouth_cut]
+  state: weak
+- decision: 'How thick are teeth, fangs, tongue and whiskers of a sculpted head so that they cast and survive wear?'
+  stage: nose and mouth
+  axes: [head size, karat]
+  rows: [teeth_and_fangs]
+  state: weak
+- decision: 'Do horns and ears lie on the head or stand clear of it?'
+  stage: ears and horns
+  axes: [head width W]
+  rows: [horns_stand_free]
+  state: closed
+- decision: 'How thick is a horn at the root and at the tip, and how does it taper and curl?'
+  stage: ears and horns
+  axes: [head length L]
+  rows: [horn_taper]
+  state: closed
+- decision: 'What is the thinnest an ear tip, horn tip, beak tip or claw tip of a figure may be so that it survives wear?'
+  stage: ears and horns
+  axes: [karat, ring or pendant]
+  rows: [ear_tip_floor]
+  state: weak
+- decision: 'How long are the ears and how far back do they sit on an animal head?'
+  stage: ears and horns
+  axes: [face width F]
+  rows: [ear_size]
+  state: closed
+- decision: 'How deep and how wide are the grooves between toes, petals, scales, hair strands, granules and scroll leaves?'
+  stage: fur feathers scales
+  axes: [motif]
+  rows: [carved_groove_depth]
+  state: closed
+- decision: 'How is fur or hair texture cut on an animal: groove width, depth, spacing and direction?'
+  stage: fur feathers scales
+  axes: [head size W]
+  rows: [fur_strands]
+  state: closed
+- decision: 'How wide and deep are the locks of a lion mane or a long flowing tuft?'
+  stage: fur feathers scales
+  axes: [head width W]
+  rows: [mane_locks]
+  state: weak
+- decision: 'How big are the scales of a serpent, dragon or fish skin and how far do they stand out?'
+  stage: fur feathers scales
+  axes: [finger size D]
+  rows: [scale_texture]
+  state: closed
+- decision: 'How long, wide and deep are carved feathers on a bird or wing?'
+  stage: fur feathers scales
+  axes: [wing size]
+  rows: [feather_shape]
+  state: weak
+- decision: 'How much are the features of a small human face deepened or enlarged compared with true proportions so that they read?'
+  stage: fur feathers scales
+  axes: [face size]
+  rows: [human_face_exaggeration]
+  state: open
+- decision: 'How do the shoulders of a figural ring run into the band without a step?'
+  stage: transitions
+  axes: [finger size D, shank section]
+  rows: [head_to_band]
+  state: closed
+- decision: 'How wide and thick is the shank of a ring that carries a sculpted head?'
+  stage: transitions
+  axes: [finger size D]
+  rows: [figural_shank_section]
+  state: closed
+- decision: 'How much must a paw, jaw, tail or horn overlap or touch the band or another form so that the joint holds?'
+  stage: transitions
+  axes: [any]
+  rows: [figure_touching]
+  state: closed
+- decision: 'Does a sculpted head need undercut, and how much?'
+  stage: depth and undercut
+  axes: [head width W]
+  rows: [head_undercut]
+  state: closed
+- decision: 'How much metal stays behind a low scroll relief on a band?'
+  stage: depth and undercut
+  axes: [band]
+  rows: [wall_under_scroll_relief]
+  state: closed
+- decision: 'What is the smallest detail of a carved figure that the eye still sees and the casting holds, and how deep must carving around the eyes be to read at arm''s length?'
+  stage: depth and undercut
+  axes: [viewing distance, head size]
+  rows: [smallest_detail_seen]
+  state: weak
+- decision: 'How is a sculpted head hollowed from inside, and where does it open for casting and cleaning?'
+  stage: inside and weight
+  axes: [head size, casting]
+  rows: [head_hollowing]
+  state: closed
+- decision: 'What does a figural ring or head bangle weigh, and how much does a lighter version save?'
+  stage: inside and weight
+  axes: [karat, standard or light]
+  rows: [figural_weights]
+  state: closed
+- decision: 'How is a ring with a heavy sculpted head kept from turning on the finger?'
+  stage: inside and weight
+  axes: [head weight, band]
+  rows: [head_balance]
+  state: weak
+- decision: 'How is the underside of a sculpted ring head or pendant finished where it meets the skin?'
+  stage: underside and edges
+  axes: [bore side, pendant back]
+  rows: [figure_underside]
+  state: weak
+- decision: 'Which parts of a sculpted head are polished, left matte or darkened, and in what order?'
+  stage: castable and finish
+  axes: [surface areas]
+  rows: [figure_finish]
+  state: weak
+- decision: the unseen side
+  axes: [view]
+  rows: [back_of_one_photo_animal]
+  state: weak
+- {decision: which software, axes: [detail], rows: [sculpt_software_choice], state: weak}
+- {decision: trade and rare builds of sculpted heads, axes: [detail], rows: [portrait_likeness], state: weak}

@@ -1,0 +1,36 @@
+# Reading the customer's photo; rows are in knowledge/decisions/.
+kind: photo
+for: [ring, earring, brooch, cufflinks, tie_bar, anklet, enamel]
+asked: 'photo|picture|image|blur\w*|asymmetr\w*|symmetr\w*|perspective|floating|AI.?generated|render'
+places:
+- {decision: every piece from the order, axes: [detail], rows: [photo_asymmetry_keep_or_mirror, photo_tilt_ellipse_correction, photo_blurred_low_resolution, ai_picture_impossible_details, floating_stone_or_unsupported_part, karat_colour_from_photo, solid_or_hollow_from_photo, hidden_repeats_count, model_checked_against_photo], state: weak}
+- {decision: declaration from the order, axes: [detail], rows: [changed_design_told_customer], state: weak}
+- {decision: fingerprint engraving, axes: [shared row], rows: [fingerprint_engraving], state: weak, only: [ring.solitaire]}
+- {decision: cut from blurry photo, axes: [shared row], rows: [cut_from_blurry_photo], state: weak, only: [ring.solitaire]}
+- {decision: scale from a hand or nail, axes: [size, worn photo], rows: [photo_scale_from_hand], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: scale from a coin or card, axes: [plane, error], rows: [photo_scale_from_object], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: clues inside the picture, axes: [bought parts, stones], rows: [photo_scale_clues_in_piece], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: close-range distortion, axes: [distance, proportion], rows: [photo_close_range_distortion], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: soft and blurred parts, axes: [detail, depth], rows: [photo_shallow_focus], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: flipped, filtered, retouched, axes: [handedness, colour], rows: [photo_mirrored_or_retouched], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: depth from a front view, axes: [thickness], rows: [photo_depth_from_one_view], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: views that disagree, axes: [priority], rows: [photo_views_disagree], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: which photos to ask for, axes: [front, side, back], rows: [photo_views_to_ask], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: seams and joins, axes: [separate castings], rows: [photo_seams_show_build], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: splitting the model, axes: [parts, order], rows: [photo_when_to_split], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: hand-made, stamped or cast, axes: [surface], rows: [photo_handmade_or_cast_tell], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: stones or cast grain, axes: [sparkle], rows: [photo_stone_against_metal_grain], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: illusion plates and clusters, axes: [stone size], rows: [photo_illusion_and_cluster], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: pearls, beads, enamel, axes: [material], rows: [photo_pearl_bead_enamel_tell], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: old printed pictures, axes: [halftone, scale], rows: [photo_old_print], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: black and white pictures, axes: [colour, stones], rows: [photo_black_and_white_reading], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: AI-made pictures, axes: [impossible details], rows: [photo_ai_picture_tells], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: garbled or unreadable lettering, axes: [names], rows: [photo_lettering_unreadable], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: remaking a lost earring, axes: [mirroring], rows: [photo_lost_earring_of_pair], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: mixed reference pictures, axes: [mood board], rows: [photo_several_references], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: what was not seen, axes: [approval], rows: [photo_not_seen_list], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: stone size from ring size, axes: [scale], rows: [photo_stone_size_from_ring_size], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: chain links in a photo, axes: [solid or hollow], rows: [photo_chain_solid_or_hollow], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: medal from a rubbing and a snapshot, axes: [recovering relief], rows: [photo_relief_from_rubbing], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: closed bangle in a photo, axes: [hinge or slip-on], rows: [photo_hinge_or_slip_on], state: weak, only: [tie_bar, cufflinks, anklet]}
+- {decision: which parts move, from a still photo, axes: [swing or fixed], rows: [photo_moving_or_fixed_parts], state: weak, only: [tie_bar, cufflinks, anklet]}

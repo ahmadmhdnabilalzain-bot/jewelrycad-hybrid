@@ -18,7 +18,7 @@ Format description: analysis/EXPORT_FORMAT.md.
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -35,6 +35,7 @@ import gem_weight
 import needles
 import printers
 import rays
+import shells
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
 # (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
@@ -58,6 +59,14 @@ UPLOAD_NOTE = ('over this printer\'s upload form limit: send the full STL by lin
                'because a decimated STL loses the detail the factory prints (ledger #57)')
 SHRINK = DEFAULTS['export']['shrinkage']
 TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
+CASTING_TEXT = ('Assumed, not confirmed by your caster: no sprues in the file (you add them); walls from 0.8 mm and claws from '
+                '0.5 mm as drawn are safe in printed wax, 1.0 mm walls through a rubber mould; check anything thinner')
+# The caster casts from wax; printed directly or injected into a rubber mould is not known, so the sheet says both
+# (knowledge/decisions/casting.yaml: shrinkage_by_route, wax_printed_minimums, wax_injected_minimums, mould_undercuts).
+WAX_ROUTES = ('Printed wax: about 1.5-2 % smaller as cast (not compensated in the file); support wax is removed in a bath '
+              "at the wax maker's temperature (VisiJet M2 35 C); burnout on the wax maker's schedule",
+              'Rubber-mould wax: print a master first; about 5-7 % master to casting (RTV 1-3 %); keep walls 1.0 mm; '
+              'deep undercuts, hollows and interlocked parts need a core or to be split, or are printed in wax instead')
 # The designers' gauges are the final CAD (bench_setting README §"no blanket thickening", CONVENTIONS): nothing is added
 # for polishing, and the factory is told so with what polishing takes (PR-028, allow.finish.stuller).
 FINISHING = yaml.safe_load((DEFAULTS_YAML.parents[1] / 'bench_setting/engine_defaults.yaml').read_text(encoding='utf-8'))[
@@ -75,14 +84,39 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
+        'wedge': (0.60, 0.15, 0.03, 0.50),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
         'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
         # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
         # (crown 35 deg, pavilion 41 deg): they lie nearer the axis than half the width, so it is cut shallower
-        'lozenge': (0.62, 0.11, 0.03, 0.36)}
+        'lozenge': (0.62, 0.11, 0.03, 0.36),
+        # calibrated step-cut fancies: no published proportion range (grade C: measure the stone, ask the caster)
+        'hexagon': (0.65, 0.12, 0.03, 0.45), 'kite': (0.62, 0.11, 0.03, 0.40), 'trapezoid': (0.65, 0.12, 0.03, 0.45),
+        'halfmoon': (0.62, 0.12, 0.03, 0.45)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
 TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
+TRAPEZOID_NARROW = 0.6  # a trapezoid's short end / its wide end (grade C: calibrated pairs run 0.5-0.7)
+KITE_SHOULDER = 1 / 3   # a kite's side corners, this share of its length from its tail
+
+
+def cut_corners(shape, L, W):
+    """The corners of a straight-sided cut, counter-clockwise, length along x: a hexagon's points on x; a kite's long
+    point at +x; a trapezoid's wide end at -x."""
+    a, b = L / 2, W / 2
+    if shape == 'hexagon':
+        return np.array([(a, 0.0), (a / 2, b), (-a / 2, b), (-a, 0.0), (-a / 2, -b), (a / 2, -b)])
+    if shape == 'kite':
+        x = -a + KITE_SHOULDER * L
+        return np.array([(a, 0.0), (x, b), (-a, 0.0), (x, -b)])
+    return np.array([(a, -TRAPEZOID_NARROW * b), (a, TRAPEZOID_NARROW * b), (-a, b), (-a, -b)])
+
+
+def _sides(corners, n):
+    """About n points round a polygon, the same number on each side, every corner among them."""
+    k = max(n // len(corners), 2)
+    u = np.arange(k)[:, None] / k
+    return np.vstack([p * (1 - u) + q * u for p, q in zip(corners, np.roll(corners, -1, axis=0))])
 CABOCHON_DOME = 0.4  # dome height / width of a cabochon gem body (engine/inlays.py CAB_DEPTH)
 
 
@@ -188,7 +222,7 @@ def spec_notes(meta):
     f = shrink_factor(meta)
     notes = [TRUE_SIZE_TEXT if f == 1.0 else
              f'Shrink compensation applied on request: scale {f:.3f} on the metal STL only (do not add your own)',
-             AS_CAST_TEXT, SOLDER_TEXT]
+             AS_CAST_TEXT, SOLDER_TEXT, CASTING_TEXT, *WAX_ROUTES]
     dest = str(meta.get('destination') or '').strip().lower()
     if METALS[metal]['karat'] == 21 and not dest:   # the order has no destination field yet: the factory must ask
         notes.append('WARNING: 21k (875) is not a legal grade in the EU, the UK or India; confirm the destination')
@@ -197,6 +231,8 @@ def spec_notes(meta):
         notes.append(f"WARNING: {warn} ({meta['destination']}); choose 22k (916) or 18k (750)")
     if metal == 'gold_18k_white_pd':
         notes.append('Pd white pours ~1250-1370 °C (about 300 °C hotter than yellow 18k)')
+    if meta.get('mould_note'):
+        notes.append(meta['mould_note'])
     return notes
 
 
@@ -205,6 +241,17 @@ def wall_line(report):
     p1 = f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"
     spot = report.get('thinnest_spot_mm')
     return p1 if spot is None else f'{spot:.2f} mm at the thinnest graded spot; {p1}'
+
+
+def mould_note(mesh):
+    """The sheet's line for a piece a two-part mould cannot give up in one pull (bench.split.mould: the skin with metal
+    both above and below it along the best of three axes), else None. A note: rubber gives, so nothing is refused."""
+    from bench import split  # imports much of the engine
+    m = split.mould(mesh)
+    if m['shaded'] <= split.SHADED_TOLD:
+        return None
+    return (f"RUBBER MOULD: {m['shaded']:.0%} of the skin is shaded from two mould halves pulled along {m['axis']}, the "
+            'best of three: the mould maker must cut round it or core it, or use a directly printed wax')
 
 
 def printer_check(meta, report):
@@ -250,19 +297,69 @@ def pinch_edges(mesh):
     # a face the weld collapses is not written (snap_weld): its folded edge is no place where two sheets meet
     f = _without_collapsed(inv.reshape(-1)[np.asarray(mesh.faces)])
     e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
-    u, c = np.unique(e, axis=0, return_counts=True)
-    rep = np.zeros(int(inv.max()) + 1, int)  # a vertex per welded index, for the edge's end points
+    n = int(inv.max()) + 1
+    key, c = np.unique(e[:, 0].astype(np.int64) * n + e[:, 1], return_counts=True)  # one number per edge: 5 x faster
+    rep = np.zeros(n, int)  # a vertex per welded index, for the edge's end points
     rep[inv.reshape(-1)] = np.arange(len(v))
-    return np.asarray(mesh.vertices)[rep[u[c > 2]]]
+    return np.asarray(mesh.vertices)[rep[np.c_[key // n, key % n][c > 2]]]
 
 
 def _pinch_clusters(bad, gap=0.5):
-    """Pinch edges grouped by midpoints closer than gap mm: one crevice is one cluster."""
-    from scipy.sparse.csgraph import connected_components
+    """Pinch edges grouped by midpoints closer than gap mm: one crevice is one cluster. No list of near pairs is held
+    (8,000 edges within a millimetre are 30 million pairs): the midpoints are filed in cells so small that two in one
+    cell are near each other, and two cells are joined by the first near pair found between them."""
     from scipy.spatial import cKDTree
-    t = cKDTree(bad.mean(axis=1))
-    _, lab = connected_components(t.sparse_distance_matrix(t, gap), directed=False)
-    return [bad[lab == k] for k in range(lab.max() + 1)]
+    mids = bad.mean(axis=1)
+    side = gap / 1.7321                                      # a cell's diagonal is under gap
+    cells, of = np.unique(np.floor(mids / side).astype(np.int64), axis=0, return_inverse=True)
+    of = of.reshape(-1)
+    held = np.split(np.argsort(of, kind='stable'), np.cumsum(np.bincount(of))[:-1])
+    number = {tuple(c): i for i, c in enumerate(cells.tolist())}
+    root = list(range(len(cells)))
+
+    def top(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    reach = range(-2, 3)                                     # gap is under two cells
+    offsets = [(x, y, z) for x in reach for y in reach for z in reach if (x, y, z) > (0, 0, 0)]
+    trees: dict = {}
+    for i, (x, y, z) in enumerate(cells.tolist()):
+        for dx, dy, dz in offsets:
+            j = number.get((x + dx, y + dy, z + dz))
+            if j is None or top(i) == top(j):
+                continue
+            if j not in trees:
+                trees[j] = cKDTree(mids[held[j]])
+            near = trees[j].query(mids[held[i]], distance_upper_bound=gap * (1 + 1e-9))[0]
+            if (near <= gap).any():
+                root[top(j)] = top(i)
+    group = np.array([top(i) for i in range(len(cells))])[of]
+    _, first = np.unique(group, return_index=True)           # clusters in the order of their first edge
+    return [bad[group == group[i]] for i in np.sort(first)]
+
+
+PINCH_MOST = 2000   # bare edges; the stored pieces that close have 226 at most (the owl brooch), the gate's CB14 135
+
+
+class PinchedError(RuntimeError):
+    """A build whose metal touches itself along more edges than the export closes."""
+
+
+def _refuse_pinched(bad, named):
+    """Say where the metal only touches itself. named: (part, low corner, high corner) of the parts that have names."""
+    places = []
+    for c in sorted(_pinch_clusters(bad), key=len, reverse=True)[:5]:
+        at = c.reshape(-1, 3).mean(0)
+        parts = [n for n, low, high in named
+                 if np.all(at >= np.asarray(low, float) - 0.1) and np.all(at <= np.asarray(high, float) + 0.1)]
+        where = [round(float(v), 2) + 0.0 for v in at]
+        places.append(f"{len(c)} edges round {where}" + (f" ({' and '.join(parts)})" if parts else ''))
+    raise PinchedError(f'export: {len(bad)} bare edges where the metal only touches itself (the export closes at most '
+                       f'{PINCH_MOST}): {"; ".join(places)}. Let the surfaces that touch there sink 0.05 mm into each '
+                       'other.')
 
 
 BORE_BAND_MM = 0.3  # a pinch this close to the finger hole's wall is on the wall
@@ -292,7 +389,7 @@ def _on_bore(pts, hole):
     return np.linalg.norm(q - np.outer(q @ a, a), axis=1) <= float(hole['id_mm']) / 2 + BORE_BAND_MM
 
 
-def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
+def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None, placed=None):
     """The delivered STL must read back as one closed solid (verify.check_watertight). The first round gives every
     pinch edge a Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d. A crevice where sheets touch at many
     points exposes the next pinch under each rod, and more rods can go on doing so: the gate's CB14 still had 10
@@ -302,6 +399,7 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
     meets the bore on a bare edge) is opened instead: the rod or ball is cut out of the metal, a groove ≤ 0.5 mm in
     the wall, so nothing is added inside the hole (added metal there put CB08 0.87 mm under the ordered ID); metal
     added anywhere else is clipped to stay outside the hole (a ball on a side face can reach over the bore's rim).
+    placed: a list that is given each rod and ball, {'a', 'b', 'r', 'cut'} (a ball: a = b), for bench.stray_rods.
     Returns (mesh, rods + balls)."""
     rods = 0
     hole_cyl = _bore_cylinder(bore)
@@ -317,7 +415,10 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
             o = (pts.min(0) + pts.max(0)) / 2
             r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
             if k >= rod_rounds and r <= SEAL_BALL_MAX_R:
-                (cut_out if _on_bore(o[None], bore)[0] else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                cut = bool(_on_bore(o[None], bore)[0])
+                (cut_out if cut else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                if placed is not None:
+                    placed.append({'a': o.tolist(), 'b': o.tolist(), 'r': r, 'cut': cut})
                 continue
             for (a, b), cut in zip(c, _on_bore(c.mean(axis=1), bore)):
                 d = b - a
@@ -329,6 +430,9 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
                 x /= np.linalg.norm(x)
                 R = np.c_[x, np.cross(z, x), z]
                 (cut_out if cut else fill).append(rod.transform(np.c_[R, a]))
+                if placed is not None:
+                    placed.append({'a': np.asarray(a, float).tolist(), 'b': np.asarray(b, float).tolist(), 'r': w,
+                                   'cut': bool(cut)})
         rods += len(fill) + len(cut_out)
         man = _manifold(mesh)
         if fill:
@@ -338,7 +442,7 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
     if rods:  # zero-volume shells left by the booleans are debris, not metal (the mermaid kept a 28-face one)
-        parts = mesh.split(only_watertight=False)
+        parts = shells.split(mesh)
         keep = [p for p in parts if abs(p.volume) > 1e-3]
         if 0 < len(keep) < len(parts):
             mesh = trimesh.util.concatenate(keep)
@@ -359,7 +463,7 @@ def metal_report(mesh, meta=None):
             'extents_mm': [round(float(e), 2) for e in mesh.extents],
             'min_wall_mm': round(float(wall if wall is not None else min_wall_estimate(mesh) or 0), 2),
             'min_wall_source': 'checks: 1 % of the surface is thinner' if wall is not None else
-                               'estimated: 1st pct of opposing-wall rays',
+                               'estimated: 1st pct of opposing-wall rays, blind to a neck between two parts',
             'thinnest_spot_mm': meta.get('thinnest_spot_mm')}
 
 
@@ -367,14 +471,24 @@ def metal_report(mesh, meta=None):
 
 def _outline(shape, L, W, n=64):
     """The girdle outline, about n points, counter-clockwise, length along x."""
+    if isinstance(shape, tuple):  # a stone's own outline, read off a photo: its points, brought to its size
+        q = np.asarray(shape, float)
+        return _sides((q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W], n)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     if shape in ('round', 'oval', 'cabochon'):
         return np.c_[L / 2 * c, W / 2 * s]
-    if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
+    if shape in ('marquise', 'pear', 'heart', 'wedge'):  # the curve their seats are cut to (a second formula here left a 2:1
         # pear 8 % in its own bezel); point at +x
         import seats
         return seats.stone_outline(shape, L, W, n)
+    if shape in ('hexagon', 'kite', 'trapezoid'):
+        return _sides(cut_corners(shape, L, W), n)
+    if shape == 'halfmoon':  # half an ellipse on its flat side, the flat towards -y
+        u = np.linspace(0, np.pi, n // 2, endpoint=False)
+        flat = np.linspace(-L / 2, L / 2, n // 2, endpoint=False)
+        return np.vstack([np.c_[L / 2 * np.cos(u), W * np.sin(u) - W / 2],
+                          np.c_[flat, np.full(n // 2, -W / 2)]])
     if shape == 'cushion':
         e = 2 / 4
         return np.c_[L / 2 * np.sign(c) * np.abs(c) ** e, W / 2 * np.sign(s) * np.abs(s) ** e]
@@ -409,16 +523,67 @@ def _frame(stone):
     return x, np.cross(d, x), d
 
 
+# what a flat-backed stone's `extra` may say of its form; it travels with the stone into the manifest and back.
+# outline: another cut's girdle ('pear', 'cushion', 'wedge' ..) in place of the oval. table: an old flat diamond (polki, a
+# table cut) in place of the dome: a flat top this share of the stone's size, slanting sides round it.
+# An old stone cut by hand has no named cut: outline is then its own points ((x, y), ..), counter-clockwise, length along x.
+# facets, in place of the table: its slanting faces as ((towards which side in degrees from x, how steep in degrees, how high it
+# passes over the stone's middle in mm), ..), under a flat top at dome_mm
+FLAT_BACK = ('dome_mm', 'outline', 'table', 'facets')
+# the keys of a stone's `extra` that go into the manifest with it. open_bezel: the photo shows a half or bar bezel
+CARRIED = (*FLAT_BACK, 'open_bezel')
+EDGE_MM = 0.1  # what the gold closes on: a faceted stone's upright edge is nowhere lower
+
+
+def flat_outline(stone):
+    """The outline a flat-backed stone names, or its own points as a tuple (a file gives them back as lists)."""
+    shape = stone.extra.get('outline', 'oval')
+    return shape if isinstance(shape, str) else tuple((float(x), float(y)) for x, y in shape)
+
+
+def outline_name(shape) -> str:
+    return shape if isinstance(shape, str) else 'own outline'
+
+
+def _faceted(outline: np.ndarray, top: float, facets) -> trimesh.Trimesh:
+    solid = manifold3d.Manifold.extrude(manifold3d.CrossSection([outline.tolist()]), top)
+    for deg, steep, high in facets:
+        a, b = math.radians(deg), math.radians(steep)
+        if not 0 <= steep <= 60 or (high - math.tan(b) * (outline @ (math.cos(a), math.sin(a)))).min() < EDGE_MM:
+            raise ValueError(f'facet {deg:g}, {steep:g}, {high:g}: at most 60 degrees, and {EDGE_MM} mm of edge must stand under it')
+        up = np.array([math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)])
+        solid = solid.trim_by_plane(tuple(-up), -high * up[2])
+    mesh = solid.to_mesh()
+    return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=True)
+
+
+def girdle_outline(stone, n=64):
+    """The placed stone's own girdle outline, length along x: a flat-backed stone may carry another cut's."""
+    return _outline(flat_outline(stone) if stone.shape == 'cabochon' else stone.shape, *stone.dims, n)
+
+
 def cabochon_mesh(stone, n=64, rings=8):
-    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or the
-    extra['dome_mm'] a photo shows."""
+    """A flat-backed stone: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or what its
+    `extra` says (FLAT_BACK)."""
     L, W = stone.dims
-    o = _outline('oval', L, W, n)
+    o = girdle_outline(stone, n)
+    n = len(o)
     h = stone.extra.get('dome_mm', CABOCHON_DOME * W)
+    if facets := stone.extra.get('facets'):
+        m = _faceted(o, h, facets)
+        x, y, d = _frame(stone)
+        m.vertices = np.asarray(stone.position, float) + m.vertices @ np.stack([x, y, d])
+        return m
     lv = [np.c_[o, np.zeros(n)]]
-    for k in range(1, rings):
-        t = k / rings
-        lv.append(np.c_[o * math.sqrt(1 - t * t), np.full(n, h * t)])
+    if table := stone.extra.get('table'):
+        if not 0.2 <= table <= 0.95:
+            raise ValueError(f'a flat stone\'s table is 0.2 to 0.95 of its size, not {table}')
+        rings, edge = 3, min(0.12, 0.3 * h)              # an upright edge the gold closes on, then the slant to the table
+        lv += [np.c_[o, np.full(n, edge)], np.c_[o * table, np.full(n, h)]]
+    else:
+        for k in range(1, rings):
+            t = k / rings
+            lv.append(np.c_[o * math.sqrt(1 - t * t), np.full(n, h * t)])
     v = np.vstack(lv + [[(0, 0, h)], [(0, 0, 0)]])
     top, bot = len(v) - 2, len(v) - 1
     i = np.arange(n)
@@ -486,8 +651,12 @@ def stone_table(stones):
     """Stones grouped by (shape, size, setting): rows of dicts with count and carat estimates."""
     rows = {}
     for s in stones:
-        k = (s.shape, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
-        r = rows.setdefault(k, {'shape': s.shape, 'size_mm': s.size_label, 'setting': s.setting,
+        cut = s.shape
+        flat = bool(s.extra.get('table') or s.extra.get('facets'))
+        if s.shape == 'cabochon' and (flat or 'outline' in s.extra):       # said as the stone is bought
+            cut = f"{'flat' if flat else 'cabochon'} {outline_name(flat_outline(s))}"
+        k = (cut, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
+        r = rows.setdefault(k, {'shape': s.shape, 'cut': cut, 'size_mm': s.size_label, 'setting': s.setting,
                                 'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3),
                                 'set_in_wax': 'yes' if s.extra.get('cast_in_place') else 'no'})
         r['count'] += 1
@@ -585,7 +754,8 @@ def _areas(v, f):
 def flip_needles(mesh, passes=12):
     """Zero-area needles (three distinct collinear corners) removed by flipping their long edge: needle (b, c, a)
     with b on c-a and its neighbour (a, c, d) become (b, c, d) and (b, d, a), the same surface without a face of no
-    area. A flip that would make a degenerate face or an edge already in the mesh is skipped. Returns (mesh, flips)."""
+    area. A flip that would make an edge already in the mesh is skipped, and one that would make a degenerate face too,
+    unless the neighbour is a needle itself and the edge gets shorter. Returns (mesh, flips)."""
     v = np.asarray(mesh.vertices, float)
     f = np.asarray(mesh.faces).copy()
     n = len(v)
@@ -621,7 +791,9 @@ def flip_needles(mesh, passes=12):
             if np.searchsorted(und, lo * n + hi) < len(und) and und[np.searchsorted(und, lo * n + hi)] == lo * n + hi:
                 continue  # b-d is already an edge: the flip would make it non-manifold
             new = np.array([[b, c, d], [b, d, a]])
-            if (_areas(v, new) < DEGENERATE_MM2).any():
+            if (_areas(v, new) < DEGENERATE_MM2).any() and not (  # two needles back to back: flip their shared edge to
+                    _areas(v, t2[None])[0] < DEGENERATE_MM2        # a shorter one, and each gets a real face beside it
+                    and np.linalg.norm(v[b] - v[d]) < L[k]):
                 continue
             f[i], f[nb] = new
             busy.update((i, nb))
@@ -673,11 +845,12 @@ def stl_ok(topo: dict, rules: dict = STL_INTEGRITY) -> list:
     return why
 
 
-def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
+def clean_for_stl(mesh, bore=None, rounds=4, bodies=1, named=()):
     """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
-    and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
-    rep = {'rounds': 0, 'flips': 0, 'rods': 0}
+    and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods.
+    PinchedError where more than PINCH_MOST edges are bare: named: _refuse_pinched's."""
+    rep = {'rounds': 0, 'flips': 0, 'rods': 0, 'placed': []}
     out, built = mesh, abs(float(mesh.volume))
     for _ in range(rounds):
         rep['rounds'] += 1
@@ -688,11 +861,15 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
         if not stl_ok(rep['topology'], STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or \
                 _manifold(mesh).status() != manifold3d.Error.NoError:
             break
-        sealed, rods = seal_pinches(mesh, bore=bore)
+        if len(bare := pinch_edges(mesh)) > PINCH_MOST:
+            _refuse_pinched(bare, named)
+        here = []
+        sealed, rods = seal_pinches(mesh, bore=bore, placed=here)
         if not len(sealed.faces):
             break
         mesh = sealed
         rep['rods'] += rods
+        rep['placed'] += here
     rep['volume_change_mm3'] = round(abs(float(out.volume)) - built, 4)
     if abs(rep['volume_change_mm3']) > SEAL_MAX_REL * built:
         raise RuntimeError(f"export: closing the STL's pinches changed the metal from {built:.2f} by "
@@ -967,7 +1144,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     rows = stone_table(stones)
     stones_t = [['Shape', 'Size mm', 'Count', 'Setting', 'Material', 'Set in wax', 'Est. ct each',
                  'Est. ct total']] + [
-        [r['shape'], r['size_mm'], r['count'], r['setting'], r['material'], r['set_in_wax'], f"{r['ct_each']:.3f}",
+        [r['cut'], r['size_mm'], r['count'], r['setting'], r['material'], r['set_in_wax'], f"{r['ct_each']:.3f}",
          f"{r['ct_total']:.3f}"] for r in rows] + (
         [['Total', '', sum(r['count'] for r in rows), '', '', '', '', f"{sum(r['ct_total'] for r in rows):.3f}"]]
         if rows else [['(no stones)', '', '', '', '', '', '', '']])
@@ -984,7 +1161,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
              Paragraph('<b>Estimated metal weight per karat</b> (ordered metal in bold, g to 0.01)', st['Normal']),
              Spacer(1, 1.5 * MM), table(weights, [24] + [26] * len(ws)),
              Spacer(1, 4 * MM), Paragraph('<b>Stones to buy and set</b>', st['Normal']), Spacer(1, 1.5 * MM),
-             table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
+             table(stones_t, [25, 20, 14, 23, 30, 18, 25, 25]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
     if crops:
         w_crop = 57
@@ -1042,15 +1219,18 @@ def inlay_lines(meta):
             "(3DM layer Inlays)" for r in meta.get('inlays') or ()]
 
 
-def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=()):
-    """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}."""
+def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=(), late=None,
+            named=()):
+    """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}.
+    late(stl_path, placed) -> lines: what can only be measured on the written STL (placed: the rods and balls the
+    cleaning laid); added to the warnings before the spec sheet.
+    named: the parts that have names, for clean_for_stl's refusal."""
     meta = dict(meta or {})
     if inlays:
         meta['inlays'] = inlay_table(inlays)
     stones = list(stones)
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
-    report = metal_report(metal_mesh, meta)
     extra = printers.extra_formats(meta)
     if meta.get('printer') is not None:
         printers.profile(meta['printer'])  # unknown names raise before anything is written
@@ -1061,7 +1241,9 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
     # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
     # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
-    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1))
+    given = metal_mesh
+    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1),
+                                        named=named)
     if cleaning['rods']:
         meta['pinch_rods'] = cleaning['rods']
     report = metal_report(metal_mesh, meta)
@@ -1070,7 +1252,10 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
         cast.apply_scale(f)
     stl = job_dir / stl_name(meta, stem)
-    detail = detail_metrics.measure(cast, spots=CROP_SPOTS)
+    detail = detail_metrics.measure(cast, spots=CROP_SPOTS,
+                                    stones=[replace(s, position=tuple(f * np.asarray(s.position, float)),
+                                                    size_mm=tuple(f * x for x in s.size_mm)) for s in stones] if f != 1.0
+                                    else stones)
     parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces, full production detail: no reduced copy); '
              f'{stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
     if extra:
@@ -1080,9 +1265,15 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # the crops are of the cast STL, at true size when no shrink is asked (the spots were measured on it)
     crops = detail_crops(cast, detail['finest'], job_dir / 'previews', rgb=preview_rgb(meta))
     out = {'stl': export_stl(cast, stl),
-           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays),
-           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
-           'previews': previews, 'detail_crops': crops}
+           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays)}
+    if late is not None:
+        for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
+            mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
+        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'], cleaning.get('placed', []))]
+    if note := mould_note(metal_mesh):
+        meta['mould_note'] = note
+    out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
+            'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL
         out[x] = (printers.export_step if x == 'step' else printers.export_iges)(cast, stl.with_suffix('.' + x))
     mb = Path(out['stl']).stat().st_size / 2**20
@@ -1105,7 +1296,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
                                       'cast_in_place': bool(s.extra.get('cast_in_place')),
-                                      **({'dome_mm': s.extra['dome_mm']} if 'dome_mm' in s.extra else {})} for s in stones],
+                                      **{k: s.extra[k] for k in CARRIED if k in s.extra}} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])

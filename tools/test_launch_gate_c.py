@@ -16,6 +16,8 @@ import launch_gate_c as C  # noqa: E402
 import gate_rules as GR  # noqa: E402
 
 import ab_judge as A  # noqa: E402
+import render as R  # noqa: E402
+import render_schedule as RS  # noqa: E402
 
 
 def test_plan():
@@ -101,7 +103,18 @@ def ring(scale=1.0, noise=0.0, seed=0):
     return m
 
 
+def small_renders():
+    """What is checked below is the sheets, the order and the report, never the picture, so both sides are drawn small
+    through the product's own JOB_RENDER_PRESET (a full customer set takes over half an hour a piece)."""
+    assert os.environ.get('JOB_RENDER_PRESET') is None
+    assert (RS.HERO_PRESET, RS.VIEW_PRESET) == ('final', 'catalogue')   # what a customer gets stays full size
+    assert R.PRESETS['final']['size'] == 4000 and R.PRESETS['catalogue']['size'] == 3000
+    R.PRESETS['test'] = R.PRESETS['preview'] | {'size': 320, 'samples': 4}
+    os.environ['JOB_RENDER_PRESET'] = 'test'
+
+
 def test_run_compare_report(tmp, _):
+    small_renders()
     # recorded judgments of the real runs must not leak into this synthetic pair
     C.JUDGMENTS = C.RENDER_JUDGMENTS = C.AB_JUDGMENTS = tmp / 'no_judgments.json'
     src = tmp / 'in' / 'rg154'
@@ -147,7 +160,7 @@ def test_run_compare_report(tmp, _):
     for status in ('escalated', 'declined', 'render_pending', None):
         assert C.pair_outcome(good | {'job': r['job'] | {'status': status}}) == 'not_delivered', status
         assert C.pair_outcome({'job': r['job'] | {'status': status}}) == 'not_delivered', status   # a holdout
-    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': 3601}}) == 'over_time'
+    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': GR.LIMIT_SECONDS + 1}}) == 'over_time'
     assert C.pair_outcome({'job': r['job']}) == 'engine_only'
     nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
     assert nr['outcome'] == 'not_runnable', nr

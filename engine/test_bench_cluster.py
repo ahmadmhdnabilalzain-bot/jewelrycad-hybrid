@@ -43,6 +43,17 @@ def test_refuses_readings_that_are_no_flower() -> None:
             raise AssertionError('a misread flower was accepted')
 
 
+def test_a_flat_flower_of_eight_off_any_finger_is_fitted() -> None:
+    cam = _view()
+    centre, pitch = np.array([3.0, 2.0, 0.5]), 2.0
+    a = np.radians(20 + 45.0 * np.arange(8))
+    ring = centre + pitch * np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+    px = cam.project(np.vstack([centre, ring]))[0]
+    fit = cluster.fit_flower(cam, px[0], px[1:], height_guess=0.0, pitch_guess=2.0, ring=False)
+    assert fit.places().shape == (9, 3) and fit.rms_px < 1.0, fit
+    assert np.linalg.norm(cam.project(fit.places()[0])[0] - px[0]) < 1.0 and abs(fit.pitch - 2.0) < .15, fit
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

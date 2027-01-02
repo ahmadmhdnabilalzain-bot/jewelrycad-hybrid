@@ -14,6 +14,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).parent))
 import contract as C  # noqa: E402
 import design_spec as DS  # noqa: E402
+import handed_over as H  # noqa: E402
 import job as J  # noqa: E402
 import pieces  # noqa: E402
 import retry as R  # noqa: E402
@@ -36,6 +37,8 @@ ORDERS = {
     'ring': (reading('rg154'), {'kind': 'ring', 'system': 'US', 'value': '7', 'inner_diameter_mm': 17.32}, {'id_mm': 17.32}),
     'bracelet': (reading('glbr0020'), {'kind': 'length', 'value': 18, 'unit': 'cm', 'length_mm': 180.0}, {'length_mm': 180.0}),
     'bangle': (reading('glbr0020', type='bracelet.cuff'), {'kind': 'length', 'value': 8, 'unit': 'in'}, {'length_mm': 203.2}),
+    'anklet': (reading('glbr0020', type='bracelet.anklet'), {'kind': 'length', 'value': 25, 'unit': 'cm', 'length_mm': 250.0},
+               {'length_mm': 250.0}),
     'necklace': (reading('gpd0006', category='necklace'), {'kind': 'length', 'value': 45, 'unit': 'cm', 'length_mm': 450.0},
                  {'length_mm': 450.0}),
     'pendant': (reading('gpd0006'), {'kind': 'none'}, None),
@@ -80,17 +83,18 @@ def test_analyze_names_every_piece():
     G = C._module('photo_gate')
     kept, G.check_many = G.check_many, lambda photos, **kw: NS(ok=True)
     live, photo = C.live_reader, TMP / 'nobody_has_seen_this.png'
+    work = lambda: Path(tempfile.mkdtemp(dir=TMP))  # one design each: a design's reading is bought once
     T.Image.new('RGB', (64, 64), 'white').save(photo)
     try:
         for name, (spec, size, _) in ORDERS.items():
             C.live_reader = lambda spec=spec: Reader(spec)
             Reader.notes.clear()
-            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None), work())['result']
             assert (r['piece_type'], r['needs_size']) == (name, size['kind'] != 'none'), (name, r['piece_type'])
             assert Reader.notes == [f'the piece is {pieces.PIECES[name].reading}'], Reader.notes
             assert pieces.PIECES[name].noun in r['summary'] and r['weights']['18k']['recommended']['g'] > 0, r['summary']
             # "not sure": the engine says what it is, without being told
-            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None))['result']
+            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None), work())['result']
             assert r['piece_type'] == name, r['piece_type']
     finally:
         G.check_many, C.live_reader = kept, live
@@ -131,6 +135,23 @@ def test_build_gets_the_size_of_every_piece():
                           guard=guard, vision=object())
         assert r['status'] == 'finalizing' and asked['size'] == want and asked['cad_only'] is True, (name, asked)
         assert asked['understand_provider'].read().piece.category == pieces.PIECES[name].category
+
+
+def test_build_asks_for_the_size_it_was_not_given():
+    """An order that reaches the build naming a piece worn to a size, and no size: asked, never built at a default."""
+    photo, _ = T.setup(TMP)
+    for name, what in (('ring', 'ring size'), ('bracelet', 'length'), ('bangle', 'length'), ('necklace', 'length')):
+        built = []
+        try:
+            C.stage_build(photo, {'piece_type': name, 'spec': ORDERS[name][0], 'size': {'kind': 'none'}, 'karat': '18k'},
+                          NS(step=lambda *a: None, watch=lambda *a: None, poll=lambda: None),
+                          Path(tempfile.mkdtemp(dir=TMP)), guard=lambda *a, **kw: built.append(a) or
+                          {'status': 'escalated', 'attempts': [{}]}, vision=object())
+        except H.NotDeliverable as e:
+            assert f'what {what}?' in str(e), (name, str(e))
+        else:
+            raise AssertionError(f'{name}: built with no {what}')
+        assert not built, name
 
 
 @contextlib.contextmanager
@@ -192,6 +213,62 @@ def test_every_piece_is_repaired_for_casting():
     finally:
         J.non_ring_geometry = kept
     assert asked == [None] * 5, asked
+
+
+def test_every_word_of_the_vocabulary_has_a_builder():
+    """The two lists side by side: what a reading may say, and what something takes. An entry nobody takes was how
+    anklet, cufflinks and tie_bar stood in the vocabulary with no category (30 December)."""
+    from bench import reading as BR, start, vocabulary as BV
+    builders, v = J.module('cad.categories').BUILDERS, DS.vocabulary()
+    for kind in v['piece_type']:
+        category = DS.piece_category(kind)
+        piece = pieces.of_spec(NS(piece=NS(category=category, type=kind)))
+        assert category in builders, f'{kind}: no CAD builder for {category}'
+        assert (piece.name == 'anklet') == ('anklet' in kind), (kind, piece.name)
+        worked = H.order_of({'piece_type': piece.name, 'karat': '18k'}, None)['kind']
+        family = kind.split('.')[0]                                   # what the jeweller agent reads it as
+        assert family in BR.ORDER_FAMILIES[worked], f'{kind}: the bench refuses a {family} reading for a {worked} order'
+    for name in pieces.PIECES:
+        worked = H.order_of({'piece_type': name, 'karat': '18k'}, None)['kind']
+        assert worked in H.RENDER_KIND and worked in start.ASSUMED_MM and worked in BR.ORDER_FAMILIES, (name, worked)
+    for family in BV.families():
+        assert any(family in taken for taken in BR.ORDER_FAMILIES.values()), f'{family}: no order takes it'
+    assert all(order in H.RENDER_KIND for order in BR.ORDER_FAMILIES)
+
+
+def test_an_anklet_is_one_thing_whichever_word_names_it():
+    spec = U.parse_spec(reading('glbr0020', type='anklet.chain'))
+    assert spec.piece.type == 'bracelet.anklet' and pieces.of_spec(spec).name == 'anklet'
+    assert H.order_of({'piece_type': 'anklet', 'karat': '18k'}, {'length_mm': 250.0}) == {
+        'karat': '18k', 'stone': 'cz', 'kind': 'bracelet', 'length_mm': 250.0}
+
+
+def test_what_the_older_path_cannot_build_goes_to_the_bench():
+    """Cufflinks and tie bars: the reader can name them, so it is never forced to call them something with a builder
+    (cufflinks as earrings would get ear posts), and the reading stops there, naming the bench path."""
+    v = DS.vocabulary()
+    offered = DS.json_schema()['properties']['piece']['properties']['type']['enum']
+    for kind in ('cufflinks.swivel', 'cufflinks.toggle', 'cufflinks.chain', 'cufflinks.fixed', 'tie_bar.clip'):
+        assert kind in v['bench_kind'] and kind not in v['piece_type'] and kind in offered, kind
+        for category in DS.CATEGORIES:
+            try:
+                U.parse_spec(reading('earring122', category=category, type=kind))
+            except DS.BenchKind as e:
+                assert 'bench path' in str(e) and kind in str(e), e
+            else:
+                raise AssertionError(f'{kind} was accepted as a {category}')
+    asked = []
+
+    def answer(**request):
+        asked.append(request)
+        block = NS(type='text', text=json.dumps(reading('earring122', type='cufflinks.swivel')))
+        return NS(stop_reason='end_turn', content=[block])
+    try:
+        U.model_answer.ask(answer, {}, lambda text: U.parse_spec(json.loads(text)), 'vision reader')
+    except DS.BenchKind:
+        assert len(asked) == 1, 'asked again: a second answer could name a kind that gets built'
+    else:
+        raise AssertionError('accepted')
 
 
 if __name__ == '__main__':

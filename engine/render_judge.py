@@ -24,6 +24,7 @@ with a re-run of `analysis/render_judge/calibrate.py`.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Protocol, Sequence
 
@@ -32,6 +33,7 @@ from PIL import Image
 from scipy import ndimage
 
 import judge as J
+import model_answer
 
 CATALOGUE, ACCEPTABLE, REJECT = "CATALOGUE", "ACCEPTABLE", "REJECT"
 VERDICTS = (CATALOGUE, ACCEPTABLE, REJECT)
@@ -206,12 +208,14 @@ def catalogue_precheck(img) -> PreCheck:
     return PreCheck(not fails, fails, vals)
 
 
-def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True) -> PreCheck:
+def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True,
+               faults=()) -> PreCheck:
     """Founder, 2026-10-21: an empty seat renders as a gap. Seats found on the mesh vs stones placed in them: any
     empty seat in the with-stones option is not catalogue. The metal-only option shows its seats empty by design."""
     vals = {"seats_found": seats_found, "stones_placed": stones_placed, "empty_seats": empty_seats}
-    if with_stones and empty_seats > 0:
-        return PreCheck(False, [f"{empty_seats} of {seats_found} seats have no stone"], vals)
+    said = [f"{empty_seats} of {seats_found} seats have no stone"] if empty_seats > 0 else []
+    if with_stones and (said or faults):
+        return PreCheck(False, said + list(faults), vals)
     return PreCheck(True, [], vals)
 
 
@@ -359,7 +363,7 @@ class AnthropicRenderProvider:
     """Production provider: Claude through the Anthropic API with RENDER_RUBRIC and a JSON-schema output. Needs
     ANTHROPIC_API_KEY at launch (ledger #35); `anthropic` is imported lazily."""
 
-    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+    def __init__(self, model: str = "claude-opus-5-6", effort: str = "high", client=None):
         self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
         self._client = client
 
@@ -379,11 +383,16 @@ class AnthropicRenderProvider:
         if self._client is None:
             import anthropic
             self._client = anthropic.Anthropic()
-        resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
-        if resp.stop_reason == "refusal":
-            raise RuntimeError("render judge refused")
-        text = next(b.text for b in resp.content if b.type == "text")
-        return parse_render_judgment(json.loads(text), self.name)
+
+        def create(**request):
+            resp = self._client.messages.create(**request)
+            if usage := os.environ.get('JOB_PICTURE_USAGE'):               # engine/job_cost.py: paid for, whatever it says
+                with open(usage, 'a', encoding='utf-8') as f:
+                    f.write(json.dumps(resp.usage.model_dump()) + '\n')
+            return resp
+
+        return model_answer.ask(create, self.build_request(image, metal, has_stones),
+                                lambda text: parse_render_judgment(json.loads(text), self.name), "render judge")[0]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -476,6 +485,26 @@ def outline_visible(rgb: np.ndarray, mask: np.ndarray) -> float:
     return float((np.abs(a - b).max(-1) > OUTLINE_STEP).mean())
 
 
+DARK_FLAT_V = 0.55  # polished metal under this value reads olive or brown, not as its metal (the metals' hue holds)
+DARK_FLAT_SLOPE = 0.002  # value per pixel at DARK_FLAT_PX: under it the tone is one even face, not a reflection's edge
+DARK_FLAT_PX = 512  # the long side it is measured at, so a picture's size does not change what is "even"
+
+
+def dark_flat(val: np.ndarray, metal: np.ndarray) -> float:
+    """Share of the metal that is dark AND one even tone: a flat polished face that mirrors a gap in the studio's light.
+    A dark reflection on a curved surface runs into light and does not count."""
+    scale = DARK_FLAT_PX / max(val.shape)
+    size = (round(val.shape[1] * scale), round(val.shape[0] * scale))
+    if scale < 1:
+        val = np.asarray(Image.fromarray(val.astype(np.float32), "F").resize(size, Image.BOX))
+        metal = np.asarray(Image.fromarray(metal.astype(np.float32), "F").resize(size, Image.BOX)) > 0.5
+    if not metal.any():
+        return 0.0
+    slope = np.hypot(*np.gradient(ndimage.gaussian_filter(val.astype(float), 1.0)))
+    even = ndimage.binary_opening((val < DARK_FLAT_V) & (slope < DARK_FLAT_SLOPE) & metal, iterations=2)
+    return float(even.sum() / metal.sum())
+
+
 def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, metal: np.ndarray | None = None) -> dict:
     """What makes a render read as a Matrix Gold / V-Ray catalogue shot, as numbers:
     - fill_side: the piece's box over the frame on its tighter side (the piece fills 70-80 %);
@@ -484,6 +513,7 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, met
       not khaki or lemon (yellow and rose only);
     - metal_contrast: V range p5-p95 on the metal; dark_share / bright_share: metal at V < 0.35 / > 0.9 (the
       dark and white bands of polished metal in a softbox studio);
+    - dark_flat: metal that is dark and one even tone (`dark_flat`);
     - shadow: how much the contact shadow darkens the background just under the piece (0 = none);
     - noise: the object's high-frequency residual (grain);
     - outline: the share of the piece's outline the picture shows.
@@ -526,6 +556,7 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, met
         out["metal_contrast"] = round(float(p95 - p5), 4)
         out["dark_share"] = round(float((v < 0.35).mean()), 4)
         out["bright_share"] = round(float((v > 0.9).mean()), 4)
+        out["dark_flat"] = round(dark_flat(val, metal), 4)
     out["noise"] = round(object_noise(rgb, m), 4)
     return out
 
@@ -554,9 +585,12 @@ MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do
 # test_render_check.py; the catalogue look (MATRIX_RANGES) stays an advisory until its reference calibration (#340).
 MATRIX_BLOCKING = {"fill_side", "bg_level"}
 MATRIX_LIMITS = {
-    "dark_share": (0.0, 0.70),  # black or unlit metal
+    "dark_share": (0.0, 0.40),  # black or unlit metal (correct pictures measured: 0.37 at most)
     "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
     "noise": (0.0, 0.02),  # grain
+    # a dark, even face: 0.07 to 0.18 on the pictures that showed it (gold read as olive-brown), 0.023 at most on good
+    # ones (analysis/RENDER_CHECK.md)
+    "dark_flat": (0.0, 0.045),
     "outline": (0.60, 1.0),  # the piece is not in the picture
 }
 # degrees; disjoint, so one gold never passes as the other: the reddest yellow (22k) reads 37.0, the yellowest rose
@@ -564,6 +598,58 @@ MATRIX_LIMITS = {
 MATRIX_HUE = {"yellow": (34.0, 50.0), "rose": (8.0, 34.0)}
 MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
 WHITE_SAT_MAX = 0.12  # rhodium white: any more colour is another metal
+# Each stone group of a view, on its own pixels, against the look it was ordered with (RJ-08). Floors are set well
+# under every library stone and real piece measured (analysis/RENDER_CHECK.md) and above a black, grey or pink one.
+STONE_MIN_PX = 30  # fewer pixels say nothing about a colour
+STONE_HUE_TOL = 30.0  # degrees from the library colour
+STONE_MIN_SAT = 0.04  # a coloured stone that reads grey
+STONE_NEUTRAL_MAX_SAT = 0.25  # a white, grey or black stone that reads coloured (pink)
+STONE_MIN_V = 0.15  # painted black
+STONE_CLEAR_MIN_V = 0.45  # a colourless transparent stone that reads grey
+STONE_MIN_SPREAD = 0.07  # V p95-p5: no facet and no highlight, one flat paint
+STONE_CLEAR_MIN_SPREAD = 0.10  # a colourless cut stone is never that even
+STONE_BLACK_V = 0.1
+STONE_BLACK_MAX = 0.10  # colourless transparent: share of the group's pixels that are black
+STONE_BLACK_ONE_MAX = 0.25  # the same of one stone (or one touching group): the medians do not see it
+
+
+def stone_failures(rgb: np.ndarray, mask: np.ndarray, look: dict) -> list[str]:
+    """rgb (0-1) inside `mask` against `look` (bench.finish.material of the stone). Judged per stone group: one grey or
+    wrongly coloured stone among many of its kind does not move the medians; a black clear one is counted by itself."""
+    if mask.sum() < STONE_MIN_PX:
+        return []
+    hue, sat, val = (x[mask] for x in _hsv(rgb))
+    linear = np.array(look["Base Color"][:3])
+    srgb = np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - 0.055)
+    want_hue, want_sat, want_v = (float(x[0, 0]) for x in _hsv(srgb[None, None]))
+    clear, dark = "Transmission Weight" in look, want_v < 0.2
+    coloured = want_sat >= 0.075 and not dark
+    s, v = float(np.median(sat)), float(np.median(val))
+    spread = float(np.percentile(val, 95) - np.percentile(val, 5))
+    fails = []
+    if coloured:
+        angle = np.deg2rad(hue)
+        off = (np.rad2deg(np.arctan2(np.sin(angle).mean(), np.cos(angle).mean())) - want_hue + 180) % 360 - 180
+        if s < STONE_MIN_SAT:
+            fails.append(f"grey: saturation {s:.2f} < {STONE_MIN_SAT}")
+        elif abs(off) > STONE_HUE_TOL:
+            fails.append(f"hue {off:+.0f} degrees from its colour")
+    elif s > STONE_NEUTRAL_MAX_SAT:
+        fails.append(f"coloured: saturation {s:.2f} > {STONE_NEUTRAL_MAX_SAT}")
+    floor = STONE_CLEAR_MIN_V if clear and not coloured else STONE_MIN_V
+    if not dark and v < floor:
+        fails.append(f"black or unlit: value {v:.2f} < {floor}")
+    least = STONE_CLEAR_MIN_SPREAD if clear and not coloured and not dark else STONE_MIN_SPREAD
+    if (clear or dark) and spread < least:
+        fails.append(f"flat: value spread {spread:.2f} < {least}")
+    if clear and not coloured and not dark:
+        black = rgb.max(-1) < STONE_BLACK_V
+        groups, n = ndimage.label(mask)
+        one = max((float(black[groups == i].mean()) for i in range(1, n + 1) if (groups == i).sum() > STONE_MIN_PX),
+                  default=0.0)
+        if black[mask].mean() > STONE_BLACK_MAX or one > STONE_BLACK_ONE_MAX:
+            fails.append(f"black in part: {float(black[mask].mean()):.2f} of all, {one:.2f} of one")
+    return fails
 
 
 def _blocking(metrics: dict, colour: str) -> list[str]:

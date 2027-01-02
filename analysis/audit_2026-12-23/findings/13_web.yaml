@@ -1,0 +1,203 @@
+slice: 13_web
+files_read: 74
+not_read: []
+missing: |
+  1. No path from the jeweller agent to the app: no adapter, no report shape, no switch.
+  2. No end state for "cannot be made" or "not finished": the customer only ever sees "finalizing".
+  3. The second weight, its files, the machines, the stone plan and FACTORY.md are never shown or downloadable.
+  4. No way to order a kind outside six (brooch, anklet, cufflinks, hair piece).
+  5. No email when a better photo is needed or the job cannot be delivered.
+  6. No browser test of a non-ring piece, a failed or slow job, or the full flow on a phone.
+  7. Terms, privacy, deletion and retention are not written.
+findings:
+  - id: WB-01
+    severity: P1
+    state: TRACED
+    title: The app can only take the old pipeline's result, so a piece the jeweller agent delivered would never be offered for sale.
+    where: web/lib/engineReports.ts:217
+    evidence: >-
+      whyNotForSale needs checks.castable and checks.renders_deliverable true, 6 or more entries in renders, and stl, 3dm, pdf;
+      else finishBuild finalizes. engine/contract.py:841 builds through retry.guarded_job; neither it nor engine.yml names
+      jeweller. jeweller/handover.py:216-231 returns sheet, pictures, measured and files (plus lightweight) under
+      <out>/handover/try_N, not that shape.
+    effect: The target (an agent alone, one photo, one hour) cannot reach a customer. Wired naively, every delivery is "finalizing".
+    fix: >-
+      A jeweller build stage in contract.py that maps result.json to the report (status, pictures, both versions' files) and
+      calls progress.step once so the 240 s heartbeat runs (contract.py:293); the app's rule for "enough pictures" follows
+      what the agent draws. Test: a recorded result.json of a delivered ring and pendant ends in status review.
+    minutes_saved: 0
+    effort: L
+  - id: WB-02
+    severity: P1
+    state: TRACED
+    title: A job that cannot be delivered has no end for the customer; every such case reads as "finalizing, ready in about 4 hours".
+    where: web/lib/engineReports.ts:128
+    evidence: >-
+      askForPhoto turns any needs_attention without photo:true into finalize (ETA default 240 min); "failed" on a build also
+      finalizes (:98). Jeweller statuses cannot_be_made, not_finished and standard_only (workshop.py:280, loop.py:158-160)
+      have no counterpart. Waiting.tsx:55 says "very soon" once the ETA passed, until jobs.ts:26 allows a retry a day later.
+    effect: The customer waits for files that may never exist. Only an alert to the operator stands behind the promise.
+    fix: >-
+      A terminal status "cannot be made" carrying the agent's `needed` text, and a decision for not_finished and
+      standard_only. Test: a cannot_be_made report shows that text and no ETA.
+    lead_decision: >-
+      Not this fix: FOUNDER_INSTRUCTIONS.md row 50 allows only a poor photo as a reason to decline and never shows a customer a
+      failure. cannot_be_made is taken as finalizing, with an urgent alert and the reason for us only; a person or a fresh
+      session takes the piece over, and the page says honestly when the expected time has passed.
+    minutes_saved: 0
+    effort: M
+  - id: WB-03
+    severity: P1
+    state: CONFIRMED
+    title: The pages and downloads carry one weight and three files, so the second version, the machines and the stone plan never reach the customer.
+    where: web/components/flow/Review.tsx:86
+    evidence: >-
+      Phone run through review and files for all six kinds: review lists one weight ("About 2.7-4.3 g of 18k gold") and
+      "passed our casting checks"; downloads are STL, 3DM, PDF. types.ts BuildResult has one deliverables set;
+      weight_version is chosen before the build. No field for lightweight, lightweight_reason, machines, stone plan,
+      side-by-side sheet or FACTORY.md.
+    effect: The customer cannot compare the two weights of the finished piece, and the factory does not get what the agent wrote for it.
+    fix: >-
+      deliverables and weights per version, the reason when there is no lighter one, FACTORY.md and the photo-beside-piece
+      sheet as downloads or review picture. Test: a two-version report shows two weights and both file sets after payment.
+    minutes_saved: 0
+    effort: M
+  - id: WB-04
+    severity: P1
+    state: TRACED
+    title: A brooch, anklet, cufflink or other kind cannot be ordered; the customer has to call it one of six kinds.
+    where: web/lib/types.ts:4
+    evidence: >-
+      PIECE_TYPES = ring, bracelet, bangle, necklace, pendant, earrings, auto. api/jobs/route.ts:22 refuses anything else;
+      engineReports.ts:186 drops an unknown reading and the page asks "What is it?" with the same list (Choices.tsx:171).
+      jeweller --kind (jeweller/__main__.py:19) has five kinds and bangle as a flag.
+    effect: >-
+      "Any jewelry" is not offered. A forced label gives the agent a wrong order, and it refuses hand-over when the build disagrees with it.
+    fix: >-
+      An "other" kind with a longest-side size, through app and jeweller order. Test: a brooch order reaches the engine as "other".
+    minutes_saved: 0
+    effort: M
+  - id: WB-05
+    severity: P2
+    state: TRACED
+    title: Customers who left an address hear nothing when a better photo is needed or the design is held back.
+    where: web/lib/engineReports.ts:81
+    evidence: >-
+      grep "sendMail(" gives only "started" (choices route), "ready" (engineReports.ts:81, status review) and "paid".
+      Nothing for needs_attention, failed or finalizing; the build may take an hour and the customer was told we would write.
+    effect: A customer who closed the page waits for a mail that never comes.
+    fix: Mail on needs_attention at build and on the terminal state of WB-02. Test in pages.spec beside the WEB-23 one.
+    minutes_saved: 0
+    effort: S
+  - id: WB-06
+    severity: P2
+    state: TRACED
+    title: After "we need a better photo" the upload button starts a new design, losing size and choices.
+    where: web/components/flow/Waiting.tsx:102
+    evidence: >-
+      "Upload a clearer photo" is a Link to "/"; the other button (:103) re-runs the same photo, which was just refused.
+    effect: The customer re-enters everything and uses another of the day's designs.
+    fix: Replace the photo on the same job and re-run its stage. Test that size and choices survive.
+    minutes_saved: 0
+    effort: M
+  - id: WB-07
+    severity: P2
+    state: TRACED
+    title: The app sells a reading step, variations and five change rounds that the jeweller agent has no way to perform.
+    where: web/lib/types.ts:63
+    evidence: >-
+      The flow is analyze (stone options, weights) then variations then build then changes on previous_build. jeweller takes
+      a photo, an order and --wish (jeweller/__main__.py:15-35) and runs once, up to 60 minutes and 25 dollars.
+    effect: Kept as is, a change round is a new hour from nothing and may come back as a different piece.
+    fix: >-
+      Decide per step: keep the old reading only for the choices page, drop variations, and for a change give the agent the
+      earlier build.py and the request. Test: a change report keeps the earlier design when nothing could be done.
+    minutes_saved: 0
+    effort: L
+  - id: WB-08
+    severity: P2
+    state: CONFIRMED
+    title: The browser tests cannot fail on a broken non-ring page, a broken picture, a slow or failed build page on a phone.
+    where: web/playwright.config.ts:40
+    evidence: >-
+      The phone project matches only mobile.spec.ts, one test (home page width). lib/mock.ts:37,60 draws a ring for every
+      kind (a pendant run shows a ring) and lib/mockEngine.ts never reports finalizing or needs_attention. In the engine
+      project the run log shows 20 browser requests to store.private.blob.vercel-storage.com refused; tests still passed
+      (76/76), so no test there needs a picture to load.
+    effect: Green tests say nothing about what most customers see.
+    fix: >-
+      Run flow.spec for each kind under the phone project, route blob picture requests to the fake and assert naturalWidth>0.
+      (By hand on Pixel 7 all six kinds passed upload to download with no sideways overflow.)
+    minutes_saved: 0
+    effort: S
+  - id: WB-09
+    severity: P2
+    state: CONFIRMED
+    title: Terms and privacy are empty while the site takes payment and stores photos and email addresses, with no deletion or retention rule.
+    where: web/app/terms/page.tsx:11
+    evidence: >-
+      Both pages read "This page is being prepared and will be published before launch." (ledger #20/#21 defer them).
+      No route deletes an order or its files.
+    effect: Not sellable to the public; no answer to a refund or delete request.
+    fix: Founder's legal text and a written retention and refund rule before launch; a delete action for an order.
+    minutes_saved: 0
+    effort: M
+  - id: WB-10
+    severity: P3
+    state: CONFIRMED
+    title: Casting reports for pendants, earrings, bracelets and necklaces offer "Wrong ring size" and "Shank".
+    where: web/lib/copy.ts:52
+    evidence: Phone run printed the same categories and parts for all six kinds.
+    effect: Confusing wording, and reports that are hard to sort.
+    fix: Label "Wrong size", offer shank for rings only. Test on a pendant order.
+    minutes_saved: 0
+    effort: S
+  - id: WB-11
+    severity: P3
+    state: CONFIRMED
+    title: The home page invites four kinds and leaves out pendant and bangle, which the form below offers.
+    where: web/app/page.tsx:9
+    evidence: '"Upload a photo of a ring, bracelet, necklace or earrings you love." above six kind buttons (phone screenshot).'
+    effect: A pendant owner may think the site is not for them.
+    fix: Name the kinds from PIECE_TYPES, or say "a piece of jewelry".
+    minutes_saved: 0
+    effort: S
+earlier:
+  WEB-01: [fixed, "web/lib/store.ts:40 updateJob; web/tests/engine/atomic.spec.ts:7,25,40,70 pass"]
+  WEB-02: [fixed, "web/lib/payments.ts:38; web/tests/engine/payment.spec.ts:8-106 pass"]
+  WEB-05: [fixed, "web/lib/engineReports.ts:128 finalize; contract.spec.ts:79-111 pass (but see WB-02)"]
+  WEB-07: [fixed, "web/lib/limits.ts:34,44; web/tests/engine/limits.spec.ts:9-51 pass"]
+  WEB-08: [fixed, "web/tests/engine/atomic.spec.ts:50,59 pass"]
+  WEB-09: [fixed, "web/lib/engineReports.ts:217; web/tests/engine/contract.spec.ts:57 passes"]
+  WEB-11: [fixed, "web/tests/engine/contract.spec.ts:203 passes"]
+  WEB-12: [fixed, "web/lib/health.ts:17; web/tests/engine/setup.spec.ts:21,42 pass"]
+  WEB-14: [unknown, "text withheld in packages/H.md and no test names it, so it cannot be judged from the code"]
+  WEB-15: [unknown, "as WEB-14"]
+  WEB-16: [fixed, "web/components/client.ts:36; web/tests/flow.spec.ts:126 passes"]
+  WEB-17: [unknown, "as WEB-14"]
+  WEB-18: [fixed, "web/tests/engine/payment.spec.ts:87; pages.spec.ts:64 pass"]
+  WEB-20: [fixed, "web/components/DesignFlow.tsx:56; web/tests/flow.spec.ts:157 passes"]
+  WEB-21: [unknown, "as WEB-14"]
+  WEB-22: [fixed, "engine/contract.py:730 previews; web/tests/engine/pages.spec.ts:77 passes"]
+  WEB-23: [fixed, "web/lib/mail.ts:18; web/tests/engine/pages.spec.ts:91 passes (but see WB-05)"]
+  WEB-24: [fixed, "web/components/SizeInput.tsx:69; web/tests/flow.spec.ts:114 passes"]
+  WEB-25: [fixed, "web/components/DesignFlow.tsx:76; web/tests/flow.spec.ts:168,180 pass"]
+  WEB-26: [fixed, "web/tests/engine/contract.spec.ts:193; pages.spec.ts:109 pass"]
+  WEB-27: [unknown, "as WEB-14"]
+  WEB-28: [unknown, "as WEB-14"]
+status:                     # 2026-12-23 closing round; hashes are on claude/audit-13-web
+  WB-01: [fixed, 5fa1d1cf, "web/tests/engine/agent.spec.ts, engine/test_agent_shapes.py"]
+  WB-02: [fixed, 41ba737a, "web/tests/engine/contract.spec.ts, pages.spec.ts"]
+  WB-03: [fixed, 81a4d715, "web/tests/engine/contract.spec.ts, phone.spec.ts"]
+  WB-04: [open, "anklet done (1d3f578a, web/tests/engine/anklet.spec.ts); brooch, cufflinks, tie_bar wait for their rows in engine/pieces.py", 45]
+  WB-05: [fixed, 1f8b3e37, "web/tests/engine/pages.spec.ts"]
+  WB-06: [fixed, 62a9b208, "web/tests/engine/pages.spec.ts"]
+  WB-07: [fixed, 5fa1d1cf, "web/tests/engine/agent.spec.ts; the engine records each change since eea6d46 (slice 01)"]
+  WB-08: [fixed, 868c80a9, "web/tests/engine/phone.spec.ts, pages.spec.ts, web/tests/mobile.spec.ts"]
+  WB-09: [founder decides]  # drafts with the open questions: 6c3b9993, web/tests/engine/drafts.spec.ts; Google wording cdaea5bc + a8df1980 not to be published yet
+  WB-10: [fixed, 744e341b, "web/tests/engine/phone.spec.ts, web/tests/flow.spec.ts"]
+  WB-11: [fixed, 6a2dfa8a, "web/tests/flow.spec.ts"]
+  WB-12: [fixed, 5e2ce753, "web/tests/engine/savedwork.spec.ts"]  # found later: a stopped or lost run restarts and keeps its paid work
+  WB-13: [fixed, e0e8a107, "web/tests/engine/looks.spec.ts"]      # found later: page spacing and the comparison caption
+  WB-14: [founder decides]  # sent to the lead by message
+  WB-15: [open, "sent to the lead by message", 120]

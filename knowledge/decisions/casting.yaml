@@ -1,0 +1,998 @@
+# Casting and finishing: one answer per place of knowledge/coverage/map_casting_finishing.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top). Table rows are named by their id.
+decisions:
+
+  cast_alloy_choice:
+    question: "Which alloy facts matter when I choose karat and colour for a casting?"
+    when: "choosing 14k, 18k, 21k, 22k, white, rose, silver or platinum; hardness and density"
+    for: [karat.21, karat.22, every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Density g/cm3: 14ky 13.1, 18ky 15.1-15.6, 22k 17.8-18.0, 18k nickel white 14.8, palladium white 16.0, silver 925 10.3-10.4, Pt950 20.7-21.5. As-cast HV: 18ky 149, 14k nickel white 172, silver 52-60. Nickel white is hard and can crack; 22k is soft (HV 60 annealed or cast): give it more metal"
+    grade: B
+    basis: "maker sheets (Legor, Cooksongold, Stuller, Umicore) and Santa Fe 2004 rows of alloys.csv and gold_production/alloys_gold.csv; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_pour_and_flask:
+    question: "What pouring and flask temperature for 18k yellow gold, and how is it worked out for any alloy?"
+    when: "casting temperature, pouring temperature, how hot the metal, flask temperature, thin or heavy section"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Pour by alloy, not karat: your sheet's liquidus plus 40 to 150 C, more when thin; no sheet, ask. 18k yellows differ: Legor (liquidus 870) 930-1000, thin under 0.5 mm 970-1000; Cooksongold KK (905) 970-1055; HCB (960) 1000-1100. Flask: KK 600-650; Legor 460-720 by section."
+    grade: B
+    basis: "Legor C182N1 and Cooksongold 18ct KK sheets opened; HCB read as a search excerpt; the 40 to 150 is what the three give, our reading (alloys.csv alloy.au18y*); no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_pour_rose_22k_21k:
+    question: "What pouring temperature for rose gold, 22k and 21k?"
+    when: "18k rose or red, 22k, 21k casting temperature, how hot the metal"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Your alloy's sheet decides. Cooksongold 18k rose melts 885-915, pours 985-1065; 22k (DS) melts 965-980, pours 1030-1100. No 21k sheet was found: ask your alloy maker, and cast a small test tree before the order."
+    grade: B
+    basis: "Cooksongold 18ct RP and 22ct DS sheets (alloys.csv alloy.au18r*, au22y*); no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_pour_14k_white:
+    question: "What pouring and flask temperature for 14k and white gold?"
+    when: "14k yellow, nickel white, palladium white casting temperature"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "One maker each. Cooksongold 14k yellow pours 930-1020, flask 600-650. Legor 14k nickel white 990-1050. Cooksongold 18k palladium white 1250-1370; another melts at 1180-1235, so do not carry it over. Legor white flask 660-720 thin, 460-600 thick."
+    grade: B
+    basis: "Cooksongold 14ct AY, 18ct NF and MW, Legor WG142C and WG master alloy (alloys.csv, casting_rules.csv cast.flask.wg*); no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_pour_silver_platinum:
+    question: "What pouring and flask temperature for silver and platinum?"
+    when: "sterling 925 and platinum casting temperature"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Sterling (Legor 925 alloy): pour 950-1020, flask 560-600 thin, 480-520 thick. Platinum flask (Rio Grande): 704-860 heavy mountings, 1010 light findings. Take your own alloy's sheet over these."
+    grade: B
+    basis: "Legor AG115MA sheet and Rio Grande platinum figures (alloys.csv alloy.ag925*, alloy.pt.flask); no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_shrink_scale:
+    question: "Do I scale the model up for shrinkage?"
+    when: "shrinkage allowance, scale factor, rubber mould copies"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "The file ships at 1.000 and the caster scales; say so. If the caster asks for a scaled file: direct printed pattern 1.02 (1.015-1.02; Morris and Watson give 1.01 for gold and silver), unconfirmed (one says 3 %): order sheet asks the caster's. Through a rubber mould 5 to 7 percent in all, some to 10; one factor once. Calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
+    short: "The file ships at 1.000, caster scales. Direct 1.02 (1.015-1.02; one 1.01), unconfirmed (one 3 %): ask. Rubber 5-7 percent, to 10; once. Calibrate 10 mm gauge, measure. Production ring sizes up 0.25-0.5."
+    grade: B
+    basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; agreed with shrinkage_by_route; our default is casting_and_finishing (masters.yaml); no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_section_changes:
+    question: "How do I change thickness from heavy to thin without porosity?"
+    when: "heavy head on a thin shank, boss, thick-thin-thick, hot spot"
+    for: [every]
+    page: 'knowledge/expert/bench_setting/rules_casting_design.csv'
+    answer: "Change gradually (taper over a length 3 times the step, fillet 0.3 mm or more), no thick-thin-thick, no thin neck feeding a mass (pad it), keep walls even; hollow a mass over 4 mm; round sharp edges. Metal shrinks 5 to 6 percent in volume as it freezes, so every mass needs its own feed"
+    short: "Change gradually: taper 3 x step, fillet 0.3 or more; no thick-thin-thick, no thin neck feeding a mass (pad it); hollow masses over 4; round sharp edges. Metal shrinks 5-6 percent freezing: feed every mass."
+    grade: B
+    basis: "CD-018 to CD-024 and cast.solid rows (Legor, Santa Fe, Ganoksin); the 3 times taper is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_radius_edges:
+    question: "What fillet or radius on inside corners and edges of a casting?"
+    when: "sharp edges, inside corners, comfort edge"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Inside corners and section joints 0.3 mm radius or more; skin edges 0.2 to 0.5; a design that wants a crisp edge keeps 0.1 to 0.15, which polishing rounds. Ask the caster for his floor"
+    grade: B
+    basis: "cast.edge.fillet (precious metal casting) and CD-050, CD-051 polish removal; the crisp figure is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_sprue_size:
+    question: "How thick and where is the sprue, at what angle and length?"
+    when: "sizing a feeder or gate"
+    for: [every]
+    page: 'knowledge/expert/bench_setting/rules_casting_design.csv'
+    answer: "Into the heaviest section, cross-section 70 to 150 percent of that section's (110 usual; platinum at least 100), 45 to 60 degrees to the piece and 45 to the trunk, 12.7 mm long or more, no necked choke; wax wire 2.5 to 3 mm (B&S 6 to 10). Heavy part: two gates or one reservoir ball twice the sprue diameter"
+    grade: B
+    basis: "CD-001 to CD-014 and cast.sprue rows; Legor, Ganoksin, Formlabs; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_tree_button:
+    question: How is a tree built and how much metal is melted?
+    when: tree, trunk, button weight, how much gold to weigh
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: "Trunk thicker than the feeders, button about the pattern weight, thick parts low on the tree; melt = model volume x density x 2.0 to 2.2; old metal at most 50 percent. Leave 7 mm from wax to flask wall in platinum; ask the caster"
+    grade: B
+    basis: cast.sprue.button_weight, cast.tree.pt, cast.por.scrap_max and densities (knowledge/reference/metal_densities.csv); the 2.0 to 2.2 factor is that ratio plus sprues; no code holds it
+    agrees: []
+    supersedes: []
+
+  cast_print_setup:
+    question: Layer height, tilt and supports for a castable resin print?
+    when: 'printing the pattern: orientation, layer, supports, resin'
+    for: [every]
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: "Layer 25 to 50 um, tilt 30 to 45 degrees, supports 0.1 to 0.35 mm on unseen faces, never on a seat or claw; shell sections over 4 mm with drain holes. Use 25 um for pave and fine detail; about 45 hides steps on curves; light parts may stand upright, signets angled; supports are not sprues"
+    short: "Layer 25-50 um (25 pave, fine detail), tilt 30-45 degrees (about 45 hides steps), supports 0.1-0.35 on unseen faces, never seat or claw. Shell over 4 mm, drain holes. Supports are not sprues."
+    grade: B
+    basis: Formlabs rows resin.orient, resin.supports, resin.cw.max_section; no code holds it
+    agrees: []
+    supersedes: []
+
+  cast_burnout:
+    question: How is a wax or resin pattern burnt out?
+    when: burnout schedule, wax or castable resin, ash, cracked mould
+    for:
+    - every
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: 'Wax burns out in steps, about 150 C, 370 C, 730 C, then cools to casting temperature; bigger
+      flasks hold longer. The investment maker''s chart wins; ask the caster. Resin needs its maker''s schedule
+      (Formlabs Castable Wax 40: 150, 300, 732 C).'
+    grade: C
+    basis: one jeweller's wax ramp 300, 700, 1350 F (instructables.com and other pages, search excerpts,
+      no investment maker's sheet opened); Formlabs schedules in resin_printing.csv for resin
+    agrees: []
+    supersedes: []
+
+  cast_burnout_resin_castable_wax_40:
+    question: "What is the burnout schedule for a Formlabs Castable Wax 40 resin pattern?"
+    when: "castable resin instead of wax, resin ash, cracked mould"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/resin_printing.csv'
+    answer: "Dry at 55 C, hold 180 min at 150 and at 300, ramp 4 C/min to 732 C and hold 180 min. Use investment made for resin (boric acid 1 percent helps); thick parts crack the mould, so shell them. Ask the caster which schedule he runs."
+    grade: B
+    basis: "Formlabs schedules in resin_printing.csv; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_stones_in_place:
+    question: "Can stones be cast in place, and what does the model need?"
+    when: "stone in wax, cast-in-place pave or channel, which stones survive burnout"
+    for: [stones]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Only diamond, ruby, sapphire, garnet and synthetics, never emerald, opal or amethyst; burnout at most 630 C, flask 480-530; girdles must not touch; holes over and under each stone so investment holds it; cool in the flask 60 to 120 min, no quench. Ask the caster: many refuse"
+    grade: B
+    basis: "cast.sip rows and CD-067 to CD-072; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_quench_wait:
+    question: "How long after pouring is the flask quenched?"
+    when: "quenching a casting, cracks in white gold"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Wait until the button stops glowing: about 10 min spin cast, 15 to 20 min vacuum, at least 10 for white gold (some 18k white cracks in water; ask the alloy maker); stones cast in place are not quenched. The alloy sheet wins; ask the caster"
+    grade: C
+    basis: "Ganoksin Orchid casters' posts and a supplier note; no code holds it"
+    agrees: []
+    supersedes: []
+
+  cast_porosity:
+    question: "Why does a casting come out porous or incomplete, and what do I change in the model?"
+    when: "porosity, pits, short pour, misrun"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Pits under the surface at a thick spot: shrinkage, add or widen the feed there, or hollow. Round bubbles all over: gas, the caster's melt. Missing thin parts: wall under 0.5 to 0.8 or feed through a thin neck, thicken or add a gate. Ask the caster for a photo; repair by laser"
+    grade: B
+    basis: "cast.por rows and CD-015, CD-021; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_cleanup_sequence:
+    question: "In what order are castings cleaned, sanded and polished, with what grits?"
+    when: "cutting the sprue, filing, sanding, tumbling, polishing compounds"
+    for: [every]
+    page: 'agent/skills/assembly.md'
+    answer: "Cut the sprue close, file its stub to the form, pickle, tumble, sand 220 then 400 (to 600 on flat high shine), tripoli, then rouge (Zam for silver; platinum tripoli, Zam, green rouge), a wheel per compound, clean between; a tumbler does not take out file marks. Total loss about 0.1 to 0.2 mm"
+    short: "Cut sprue, file stub, pickle, tumble, sand 220 then 400 (600 flat high shine), tripoli, rouge (silver Zam; platinum tripoli, Zam, green), wheel per compound. Tumbling does not remove file marks. Loss about 0.1-0.2."
+    grade: B
+    basis: "Gary Dawson, Perfect Finishing Tools and Techniques (Ganoksin) and Orchid thread 190; cast.finish rows (0.2 removal); no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_solder_karat:
+    question: "Which solder and what temperature for 14k, 18k, 21k and 22k gold?"
+    when: "soldering findings and joints on karat gold; hallmark-legal solder"
+    for: [karat.21, karat.22, every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Cadmium-free, same colour and karat: 14k easy 685-728 C, medium 757-774, hard 795-807; 18k easy 726-750, medium 765-781, hard 797-804; 21k 751-897 by grade; 22k 865-880. Solder liquidus stays 20 C or more under the gold's solidus. Ask the supplier's figures"
+    grade: B
+    basis: "Chris Corti (World Gold Council), Carat Gold Solders, on Ganoksin; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_solder_order:
+    question: "In what order are several joints soldered, and when is laser used?"
+    when: "several solder joints, repairs, stones already in, step soldering"
+    for: [every]
+    page: 'agent/skills/assembly.md'
+    answer: "Hardest first: hard for structure (shank, gallery), medium for joints and settings, easy last (bail, post, jump rings). Protect or laser near stones and finished joints; no torch on emerald, opal, pearl or tanzanite; springs after all heat. Ask the setter"
+    grade: B
+    basis: "step soldering (Corti) and stone_takes_no_heat_or_bath; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_gold_plating:
+    question: "How thick is gold or rhodium plating, and what goes under it?"
+    when: "gold plate, vermeil, two-tone, rhodium on white gold or silver"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/regulations.csv'
+    answer: "Gold: 0.5 to 5 um on jewellery (flash under 0.175 um may only be called washed in the US), strike 0.1 um first. Rhodium: about 0.5 um, up to 2 to 3; thicker cracks; low-karat white gets a nickel barrier (nickel-free: palladium). Plating follows polish and setting; it wears first on edges, so say so"
+    grade: B
+    basis: "Chris Corti, Electroplating Jewellery, on Ganoksin; reg.us.electroplate; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_anneal_quench:
+    question: "How is a gold part annealed and quenched?"
+    when: "bending claws or bands after casting, annealing, cracks after heat"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "8k to 18k red and yellow: quench in water from the anneal so it stays soft; nickel white gold can crack on quenching: let it lose colour first, or use alcohol; slow cooling hardens some karat golds. Ask the alloy maker"
+    grade: B
+    basis: "Cracks in Jewelry Manufacturing on Ganoksin; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_surface_texture:
+    question: "Which surface finishes can be asked for and where do they go?"
+    when: "matte, satin, brushed, sandblast, hammered, oxidised"
+    for: [every]
+    page: 'agent/skills/colour_and_finish.md'
+    answer: "High polish on faces that catch light and skin sides; matte or satin (sand 400 to 600, or bead blast) on grounds; hammered texture 0.1 to 0.3 deep made in the model; blackening in recesses of silver only. Model texture deeper than 0.1 to 0.2 or polishing takes it away. Ask the customer and measure a sample"
+    short: "Polish light-catching and skin faces; matte/satin grounds (400-600 sand or bead blast); hammered 0.1-0.3 deep modelled; blackening only in silver recesses. Texture deeper than 0.1-0.2 or polishing removes it. Ask, measure a sample."
+    grade: C
+    basis: "bench practice; the depth follows polish removal; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_quality_check:
+    question: "What is checked before a finished piece leaves?"
+    when: "quality control, final inspection, delivery"
+    for: [every]
+    page: 'agent/skills/assembly.md'
+    answer: "Loupe 10x: no pits, cracks or sharp burrs; every stone tight under a probe; moving parts swing 5 to 10 times freely and clasps click and hold a 1 to 2 kg pull; weight against the estimate (within 5 to 10 percent); size; stamp; clean; ask the workshop for its list"
+    grade: C
+    basis: "bench practice; pull and tolerance figures are judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_caster_order:
+    question: "What goes to the caster and with what notes?"
+    when: "handing over the file: format, units, karat, quantity"
+    for: [every]
+    page: 'knowledge/expert/gold_production/factory_file_requirements.csv'
+    answer: "One watertight STL (or STEP) per part in millimetres, true size; karat and colour, quantity, ring size, which faces are polished, stones and sizes, parts bought separately, no sprues or supports unless asked, the expected weight. Ask the caster for his 3 to 4 limits: wall, claw, hole, max size"
+    short: "One watertight STL/STEP per part, mm, true size; karat, colour, quantity, ring size, polished faces, stones, bought parts, no sprues or supports unless asked, expected weight. Ask caster's 3-4 limits: wall, claw, hole, max size."
+    grade: B
+    basis: "factory_file_requirements.csv (ffr.spec.generic_fields and bureau pages); no code holds it"
+    agrees: []
+    supersedes: []
+
+  fin_matte_order:
+    question: Is a matte finish made before or after the parts are joined?
+    when: a piece carries matte or satin beside mirror polish
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Where the wheel or blaster cannot reach after joining, finish the part before joining; otherwise all joining and setting first, mirror polish next, matte last with the mirror faces masked. Protect stones from blasting; ask the setter
+    grade: C
+    basis: finish_plan.md (pre-polish, matte where no tool reaches) and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  cast_two_weights:
+    question: Are the two weights of one design cast and sprued the same way?
+    when: a standard and a lightweight file are both sent to casting
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: 'No: each weight is its own file and its own tree place; the light one has a thinner or hollow back, so move the sprue to its thickest part, keep every wall at the karat floor and check the walls again; ask the caster'
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+# Searched 31 December with nobody to ask (pool A): grade C, the spec sheet shows the assumption.
+
+  pattern_to_metal_weight:
+    question: How many grams of gold or platinum does one gram of wax or resin pattern need?
+    when: ordering metal for a cast, or checking a weight from a printed or waxed pattern
+    for:
+    - every
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Metal = pattern grams x metal density / pattern density. Per gram of wax (0.95 to 1.0): 14k 13.1-13.8, 18k
+      15.6-16.4 (plan 16.5), 22k 17.7-18.6, Pt950 21.5-22.6. Per gram of castable resin (1.08 to 1.18): 14k 11.1-12.1,
+      18k 13.2-14.4 (plan 14.5), 22k 15.0-16.4, Pt950 18.2-19.9. Add sprues and button on top. 21k: nothing published.
+      Weigh one pattern and its casting, or ask the caster'
+    short: "Metal = pattern g x metal/pattern density. Per g wax (0.95-1.0): 14k 13.1-13.8, 18k 15.6-16.4 (plan 16.5), 22k 17.7-18.6, Pt950 21.5-22.6; resin (1.08-1.18): 11.1-12.1, 13.2-14.4 (14.5), 15.0-16.4, 18.2-19.9. 21k: nothing published; ask."
+    grade: C
+    basis: our calculation from densities on Ganoksin conversion threads (27807, 2435, opened) and resin data sheets read
+      as search summaries; the heavier end is planned because running short ruins a cast; no code holds it
+    agrees: []
+    supersedes: []
+
+  shrinkage_by_route:
+    question: How much does a piece shrink from the model to the casting, and who scales the file?
+    when: sizes that must come out true, a mould route, a caster asks for a scaled file
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'The file ships at 1.000 and the caster scales; say so, one side only, never both. Printed wax or resin cast directly: about 1.5-2 %
+      (wax-jet wax 0.5-0.7 plus metal 1-1.5; plan 2, unconfirmed, one says 3: ask the caster). Through a rubber mould: vulcanised about 5-7 % master to casting
+      (some up to 10), RTV about 1-3 %, rubber makers claim 0-2.3 for the rubber alone. Ask the caster for one total factor,
+      or cast a test ring and measure'
+    short: "The file ships at 1.000, caster scales; never both. Direct 1.5-2 % (wax-jet 0.5-0.7 + metal 1-1.5; 2 unconfirmed, one 3). Vulcanised 5-7 % (to 10), RTV 1-3 %; rubber alone 0-2.3. Ask total."
+    grade: C
+    basis: Shapeways gold page, Ganoksin articles (natural or silicone rubber, avoiding meltdown) and Orchid threads 12500,
+      48368, 33207, opened 31 December; maker figures as search summaries; figures disagree; no code holds it
+    agrees: []
+    supersedes: []
+
+  casting_file_format:
+    question: Which file do casting houses want, and in what state?
+    when: the file is handed to a caster or print service
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'A watertight STL in millimetres (3DM beside it), one closed merged body for each part to cast, one part in
+      each file, no interlocked or enclosed loose parts unless agreed; overlap joined elements 0.1 to 0.15 mm. No published
+      unit rule: write mm on the sheet and ask the caster'
+    short: "Watertight STL in mm (3DM too), one closed body per part, one part per file, no interlocked or enclosed loose parts unless agreed; overlap joins 0.1-0.15. No published unit rule: write mm, ask caster."
+    grade: C
+    basis: Cooksongold and Kaprielian guides read as search summaries, Shapeways page opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  separate_part_gap:
+    question: How much gap is drawn where parts cast apart are joined?
+    when: a head, bail, post or pin that joins another part after casting
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Posts and pin stems are wrought findings (cast ones are soft). A head or bail is split off only where
+      polishing or metal feed needs it, or the caster asks. Draw 0.1 mm clearance on the mating faces (0.08 to 0.13 is
+      a good solder joint) with stock on polished faces; ask the caster
+    short: "Posts, pin stems: wrought (cast are soft). Split head or bail only for polishing, feed or caster's request. Draw 0.1 mating clearance (0.08-0.13 solders well), stock on polished faces; ask caster."
+    grade: C
+    basis: Orchid 36451 (James Binnion on solder gaps) and 35588, Ganoksin articles, opened; no published CAD gap for cast
+      parts exists, the 0.1 is our judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  wax_printed_minimums:
+    question: What are the thinnest features of a wax-jet printed pattern?
+    when: the pattern is printed in wax (3D Systems MJP, Flashforge WaxJet, Solidscape)
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'No wax-jet maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported
+      wire 0.8, claw 0.5 or more, gap 0.3, a long through hole about 1.0 (0.3 x 3 mm fails). One caster accepts from
+      0.40 (flat areas 0.50, gaps 0.20); resin mesh prints
+      at 0.3 but is fragile. Under the safe set, cast a test coupon or ask the caster. Support bath at the maker
+      temperature (VisiJet M2 35 C; it softens from 40)'
+    short: 'No maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3,
+      long through hole about 1.0 (0.3 x 3 fails). One caster: from 0.40, flat 0.50, gap 0.20; resin mesh 0.3, fragile. Below: test coupon. Support bath VisiJet M2 35 C (softens 40).'
+    grade: C
+    basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold
+      floors as search summaries; layer height is not a minimum feature; no code holds it; https://morrisandwatson.com/casting/cad-design-guidelines
+      and https://formlabs.com/white-papers/introduction-to-casting-for-3d-printed-jewelry-patterns opened
+    agrees: []
+    supersedes: []
+
+  wax_injected_minimums:
+    question: What are the thinnest features of wax injected into a rubber mould?
+    when: copies are made through a rubber mould from a master
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Safe: walls 1.0 mm (0.8 only on small areas with a short flow path), wires not under 0.6-0.8, every thin
+      element joined to a feed path. Skilled shops have injected about 0.6 with some failures. Nothing is published
+      for claws: give extra vents, or ask the caster to print thin pieces instead. A caster that moulds pieces for
+      copies asks 0.9 mm at least'
+    grade: C
+    basis: Ganoksin article on avoiding meltdown and Orchid 38469, 34994, 21166, opened; our judgement; no code holds
+      it; https://morrisandwatson.com/casting/cad-design-guidelines opened
+    agrees: []
+    supersedes: []
+    short: 'Safe: walls 1.0 (0.8 small, short flow), wires not under 0.6-0.8, thin parts fed; about 0.6 injected with
+      some failures. Claws: nothing published; vents, or ask caster to print. Moulding caster: 0.9 least.'
+
+  mould_undercuts:
+    question: Which shapes cannot come out of a rubber mould, and what is done then?
+    when: a master has a hollow, a basket, an interlock or a narrow-mouthed cavity and will be moulded
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Enclosed voids, interlocked links, and insides wider than their opening (baskets, hollow heads) need a rubber
+      core, a soluble wax core or a mould of 3 to 4 parts. The plain ways: split into two parts and solder, open the underside
+      wider, or print every piece instead of moulding. Say on the sheet which it is, and ask the caster'
+    grade: C
+    basis: Ganoksin The Art of Mold Cutting and Orchid 13347, 9707, opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  polishing_allowance:
+    question: How much metal does finishing take off, and what does that mean for thin parts?
+    when: a face is filed, sanded or polished; a thin wall, claw or edge as finished
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: "Designer gauges are final: add no stock to walls, claws or filigree. Finishing takes about 0.1 mm, up to 0.2, from the faces it touches; optional +0.1 on plain broad polished faces only, never on wire or filigree. A wall drawn 0.8 and buffed both sides can finish 0.6 to 0.7, so mind the floor. Seats, bores and fit sizes are drawn true and said so; ask the caster"
+    short: "Gauges final: no added stock. Finishing takes about 0.1, up to 0.2; optional +0.1 only on broad plain polished faces, never wire or filigree. Wall 0.8 buffed both sides may finish 0.6-0.7. Seats, bores true; ask caster."
+    grade: C
+    basis: "vs.finishing (measured designer files: final gauges) decides over the general advice to add 0.1-0.2 (Orchid 42291, opened; i.materialise, search summary); no code holds it"
+    agrees: []
+    supersedes: []
+
+  platinum_casting:
+    question: Which platinum alloy is cast, and how thick are platinum walls and claws?
+    when: the order is platinum
+    for:
+    - every
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Name the alloy on the sheet: Pt950 cobalt casts best, Pt900 iridium casts, Pt950 ruthenium fills harder, Pt950
+      iridium is not advised. Wall 0.8 mm (one service publishes it), claw 0.7-0.8 as cast; shrinkage about 2 %; ask the
+      caster'
+    grade: C
+    basis: Ganoksin platinum alloys article and Shapeways platinum page, opened; claw figure is our judgement; no code
+      holds it
+    agrees: []
+    supersedes: []
+
+  tension_set_thickness:
+    question: How thick is the shank of a tension set ring, and in which metal?
+    when: a stone is held by the spring of the band alone
+    for:
+    - stones
+    page: agent/skills/settings_rare.md
+    answer: Draw 2.5 to 4.0 mm at the ends (published examples; no standard), more for a bigger stone; 2.2 is under every
+      example found. Only a hardenable 14k or 18k gold or heat-treatable platinum, wrought or hardened, never silver or
+      plain cast metal. Ask the setter and the alloy supplier, or ask the caster
+    grade: C
+    basis: Orchid threads 12064, 4604, 39813 opened and an encyclopedia summary; our judgement for the floor; no code holds
+      it
+    agrees: []
+    supersedes: []
+
+  photo_scale_and_stone_shape:
+    question: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+    when: sizing a ring or its stones from a picture
+    for:
+    - every
+    page: knowledge/expert/design_vocabulary/design_craft.yaml
+    answer: 'Scale, in order of trust: the ordered size; the finger hole (bore = 11.63 + 0.8128 x US size) measured against
+      the stones; a bought part (ear post 0.8 to 1 mm, chain); calibrated stone steps; a hand. Stone size = stone pixels
+      / bore pixels x bore mm, corrected for tilt. Shape from the outline: round; square cornered (princess); clipped corners
+      with step facets (emerald); pointed ends (marquise), one point (pear). With no anchor say it is assumed (US 7 ring,
+      6.5 centre) and ask; measure'
+    short: "Scale: ordered size; bore (11.63 + 0.8128 x US size); bought part (ear post 0.8-1); stone steps; hand. Stone = stone px/bore px x bore mm. No anchor: assume US 7, 6.5 centre, say so, ask."
+    grade: C
+    basis: design_craft scale_from_one_photo and plain geometry (a calculation); the default sizes are our judgement
+    agrees: []
+    supersedes: []
+
+  file_checks_before_sending:
+    question: What must the file pass before it goes to print or casting?
+    when: before hand-over of any piece
+    for:
+    - every
+    page: agent/CHECKLIST.md
+    answer: One closed solid per casting (no open edge, sliver, hidden hollow); millimetres at true size; 3DM holds the
+      same metal and stones; no supplier finding or pearl in the gold; walls, wire and claws at or over their floors (shank 1.0, claw
+      0.5 to 0.53, openings 0.4); every hollow drains; every stone held, culet free, none touching; weight quoted is the
+      file's. Run sign_off and measure what it flags
+    grade: C
+    basis: the casting standard (agent/CHECKLIST.md), our own checks
+    agrees: []
+    supersedes: []
+
+  links_per_tree:
+    question: How many repeated links go on one casting tree and how are they kept alike?
+    when: casting a run of bracelet or necklace links
+    for: [bracelet, necklace, chain]
+    page: knowledge/decisions/casting.yaml
+    answer: One master, one mould, all links cast in one flask; the tree size goes by metal weight and flask; sprue every link at the same point; cast 2 or 3 spares; ask the caster for the tree size
+    grade: C
+    basis: our judgement; cast_tree_button gives the tree and button; ask the caster
+    agrees: []
+    supersedes: []
+
+  rhodium_white_gold:
+    question: Does white gold need rhodium plating, and what is the customer told?
+    when: white gold finish, a yellowish white gold, rhodium on 14k or 18k white
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: 'By whiteness grade: a yellow-tinted white gold needs rhodium, a good palladium white need not, the middle grade is optional. Rhodium wears, sooner on rings and edges, and is redone at intervals; say so, and name the alloy. No rhodium bath with a stone that stands no bath'
+    grade: B
+    basis: Ganoksin, working white gold (whiteness index grades, opened); no code holds it
+    agrees: []
+    supersedes: []
+
+  casting_fins:
+    question: Why does a casting come out with fins or flashing, and what is changed?
+    when: thin fins of metal on a casting, investment cracks
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Fins and webbing are metal in cracks of the investment. Causes: wrong water to powder proportion, burnout heated too fast, a flask cooled below the cristobalite point and reheated, put in the oven too soon, or knocked. Ask the caster to check these; in the model avoid knife edges and thin webs standing alone'
+    grade: B
+    basis: Ganoksin, R. D. Austin, casting investment materials and applications, opened; the model advice is our judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  lace_ring_sprues:
+    question: How many sprues does a lacy or filigree ring need and where?
+    when: spruing a thin open framework ring or pendant
+    for: [openwork, filigree]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'One sprue will not feed a lace: several thin feeds at the heavier points round the piece (one caster used 19 on a palladium framework), never one bundle into the centre while the thin rails stay far. Uniform section helps more than sprues. The caster places them; ask'
+    grade: B
+    basis: Ganoksin, overcoming lightweight casting challenges (Teresa Frye) and sprue system design, opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  render_to_piece_tolerance:
+    question: What difference between the approved render and the finished piece is the customer told about?
+    when: managing expectations from render to cast piece
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Sizes within about 0.1 to 0.3 mm (casting_size_tolerance), edges softer than on screen, finest lines shallower after polish, colour of metal and stones differ from a render, weight within 5 to 10 percent; write it on the order; ask the caster
+    grade: C
+    basis: casting_size_tolerance and polishing_allowance; our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  old_gold_reused:
+    question: Can the customer old gold be melted into the new casting?
+    when: customer supplies old jewellery to be recast
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Better to trade it in for alloy of known grade: mixed old gold carries solder and unknown alloys that porosity and crack. If the caster accepts it, at most 50 percent of the charge, the rest new casting grain, same karat and colour, tested first; ask the caster'
+    grade: C
+    basis: the 50 percent is cast_tree_button (old metal share); the rest is our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  two_tone_masking:
+    question: How is a two tone piece kept two tone when it is rhodium plated?
+    when: white and yellow parts on one piece and plating
+    for: [every]
+    page: agent/skills/assembly.md#Two-tone joints
+    answer: Cast the colours apart or give the border a step or groove 0.2 to 0.4 mm so the plater can mask; plate the white part before joining where possible; a flush seam shows a ragged edge; say both on the sheet
+    grade: B
+    basis: agent/skills/assembly.md two-tone joints (trade practice, grade C there for the number); no code holds it
+    agrees: []
+    supersedes: []
+
+  mens_finish_scratch:
+    question: Which finish hides scratches and fingerprints on a man piece?
+    when: choosing a finish for hard daily wear
+    for: [ring.signet.mens, every]
+    page: agent/skills/colour_and_finish.md
+    answer: Brushed or satin and hammered hide wear better than mirror polish; matte ground with polished edges reads sharp; matte comes back shiny where rubbed and can be redone; ask the customer and show samples
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  satin_next_to_polish:
+    question: How is a brushed or satin area kept separate from a polished edge?
+    when: two finishes side by side on one face
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Model a step or groove 0.2 to 0.3 between them so each tool reaches its own; polish the whole piece first, mask the polished edge, then brush or blast; ask the polisher; measure it on the model
+    grade: C
+    basis: light_and_stone.md (step 0.2 is the least that reads) and our judgement; ask the polisher
+    agrees: []
+    supersedes: []
+
+  blackened_recess_wear:
+    question: Can a blackened or oxidised recess survive daily wear, and on gold?
+    when: dark ground in recesses, antique look on silver or gold
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: 'Silver: chemical darkening lasts in recesses 0.3 to 0.5 deep or more and wears off high points; gold does not oxidise: use black rhodium or ruthenium in the recess only (it wears); ask the plater and measure a sample'
+    grade: C
+    basis: trade practice and our judgement; ask the plater
+    agrees: []
+    supersedes: []
+
+  antique_look_yellow_gold:
+    question: How is yellow gold made to look antique?
+    when: an old or vintage finish on a new gold piece
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: Matte or bloomed surface, soft rounded edges, no mirror faces; a lower colour alloy (a warmer yellow) not a plate; darkening only in deep recesses with black rhodium; ask the customer and show a sample
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  laser_or_solder:
+    question: When is a joint laser welded rather than soldered?
+    when: joining near stones, pearls, springs, hinges or platinum
+    for: [every]
+    page: agent/skills/assembly.md#Solder and laser joints
+    answer: Laser where heat must not reach (stones, pearls, springs, enamel, plated parts), for spot repairs and fine tacks; solder where the joint is broad, hidden or carries load. Laser reaches only what it sees and wants faces touching; solder gap 0.1 or less
+    grade: B
+    basis: Stuller solder-versus-laser article cited in agent/skills/assembly.md; no code holds it
+    agrees: []
+    supersedes: []
+
+  porous_spot_repair:
+    question: How is a porous spot or a broken place repaired after casting?
+    when: pits or a crack found in a casting or a worn piece
+    for: [every]
+    page: agent/skills/wear_repair.md
+    answer: 'Small pits: laser fill with wire of the same alloy and refinish; a porous claw or thin neck: cut out and replace or recast, not filled over; a large spongy section: recast. Ask the jeweller and test'
+    grade: C
+    basis: our judgement; ask the jeweller
+    agrees: []
+    supersedes: []
+
+  hollow_halves_joined:
+    question: How are two halves of a hollow piece aligned and joined?
+    when: joining cast hollow shells, a bead or bangle in two halves
+    for: [every]
+    page: agent/skills/assembly.md#Large hollow pieces
+    answer: A lip or sleeve on one half entering the other locates them and backs the seam; join with hard solder or laser with the vent open; faces touching; close the vent last. Never heat a sealed void
+    grade: B
+    basis: agent/skills/assembly.md (lip, vent; lip length is judgement); no code holds it
+    agrees: []
+    supersedes: []
+
+  flat_thin_plate_warping:
+    question: How is a very thin flat plate cast without warping?
+    when: a large flat thin disc, plate or panel
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: Thickness 0.8 to 1.0 for plates over 15 mm, a rib or slight dome or a rim round the edge; sprue at the middle of an edge and support while printing; flatness is then dressed at the bench; ask the caster
+    grade: C
+    basis: our judgement; cast_section_changes; ask the caster
+    agrees: []
+    supersedes: []
+
+  hollow_cast_core:
+    question: Can a hollow piece be cast in one pour around a core?
+    when: casting a closed or hollow form in one go
+    for: [every]
+    page: agent/skills/assembly.md#Large hollow pieces
+    answer: 'Not a closed hollow: investment cannot be removed. An open shell with openings 2 mm or more casts fine; over that cast two parts or two holes for washing out; walls 0.8 to 1.0 or more; ask the caster; measure it on the model'
+    grade: C
+    basis: hollow_or_solid and casting practice; our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  sharp_points_blunted:
+    question: How much is a sharp point blunted so it casts and does not prick?
+    when: spikes, thorns, star tips, beaks worn on the body
+    for: [every]
+    page: agent/skills/wearing.md
+    answer: End with a ball or a flat of 0.3 to 0.5 across and a radius on any edge that touches skin; a spike tip thinner than 0.5 will not fill or will bend; ask the caster and measure
+    grade: C
+    basis: cast_radius_edges and ear_tip_floor; our judgement, measure
+    agrees: []
+    supersedes: []
+
+  karat_density_and_weight_factor:
+    question: What density is 9k, 10k, 14k, 18k, 21k, 22k and 24k gold, and what weight or fine gold factor converts
+      an 18k weight?
+    when: density, specific gravity, grams by karat, convert 18k weight to 9ct 14k 21k 22k, fine gold content, pure
+      gold grams, metal price, how much cheaper in metal is 9k than 18k for the same design
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Yellow g/cm3: 9k 11.2, 10k 11.4, 14k 13.0, 18k 15.5, 21k 17.0, 22k 17.8, 24k 19.32. 18k rose 15.3. Same model, weight
+      x18k: 0.72, 0.74, 0.84, 1, 1.10, 1.15, 1.25; fine gold x18k: 0.36, 0.41, 0.65, 1, 1.28, 1.40, 1.66. Yellow spans
+      11.2 to 19.32. Alloy changes it: measure.'
+    grade: C
+    basis: https://cooksongold.com/downloads/files/bullion/9ctDF_properties_sheet.pdf opened (9k 11.2); https://patents.google.com/patent/US11970762
+      opened (conventional 21k 17.006); 10k-18k, 22k, 24k from knowledge/reference/metal_densities.csv (not reopened);
+      factors are our arithmetic
+    agrees: []
+    supersedes: []
+
+  alloy_down_from_fine_gold:
+    question: How much alloy do I add to 24k fine gold to make 22k, 21k, 18k, 14k, 10k or 9k by weight?
+    when: alloying, melt own gold, master alloy, add copper and silver, make 18k from 24k, lower the karat
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/metal_choice.md
+    answer: 'Grams of alloy per 1 g fine, 0.09 to 1.66: 22k 0.09, 21k 0.14, 18k 0.33, 14k 0.71, 10k 1.40, 9k 1.66.
+      18k yellow is Au 75, Ag 12.5, Cu 12.5; rose Ag 6.25, Cu 18.75. Stay rich, assay; ask the caster for master alloy.'
+    grade: C
+    basis: https://joyeros.app/en/tools/gold-alloy-chart opened (ratios, compositions); 21k and 9k are arithmetic
+      (999/fineness - 1)
+    agrees: []
+    supersedes: []
+
+  green_and_other_gold_colours:
+    question: How is green gold made, and can blue, purple or other coloured gold be used in jewellery?
+    when: green gold, electrum, pale gold, purple gold, blue gold, coloured gold, tricolour, cadmium
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/colour_and_finish.md
+    answer: 'Green is gold with more silver, less copper: green-yellow at 14-29 percent silver, pale above that. Never
+      cadmium greens (toxic). Purple (Au-Al, about 79 percent gold) and blue (Au-In, Au-Ga) are brittle: use only
+      as inlays, not cast structure. Ask the caster which green is stocked.'
+    grade: C
+    basis: https://en.wikipedia.org/wiki/Colored_gold opened
+    agrees: []
+    supersedes: []
+
+  gold_age_hardening:
+    question: What temperature and time age hardens gold to make it springy or harder?
+    when: age hardening, heat treat, harden 14k 18k, spring gold, clip, tension, clasp tongue soft after soldering,
+      oven
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/findings.md
+    answer: '14k yellow (585, Ag 205, Cu 210): 360 C for 60 min after anneal. 18k rose (750, Ag 45, Cu 205): 280 C,
+      60 min, 325 HV. 18k palladium white AA225: 325 C, about 30 min. Solder first; reheating loses it. Alloys differ:
+      ask the caster for the datasheet.'
+    short: '14k yellow (585, Ag 205, Cu 210): 360 C 60 min after anneal. 18k rose (750, Ag 45, Cu 205): 280 C, 60
+      min, 325 HV. 18k Pd white AA225: 325 C, about 30 min. Solder first; reheating loses it. Alloys differ: ask the
+      caster for the datasheet.'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/age-hardening-metals/8130/2 opened (A. Revere, World Gold Council data);
+      https://cooksongold.com/downloads/files/bullion/18ctAA225_properties_sheet.pdf opened; https://orchid.ganoksin.com/t/heat-treated-alloys/45428/3
+      opened (solder first)
+    agrees: []
+    supersedes: []
+
+  wax_or_resin_pattern:
+    question: Should the pattern be printed in wax or in castable resin?
+    when: wax printer, castable resin, SLA DLP, burnout, ash, which pattern for filigree, caster wax schedule
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: Wax-jet patterns are 100 percent wax and fit a normal schedule; resin must burn out, Formlabs at 732 C
+      or more with suited investment. Its Castable Wax (20 percent wax) suits fine detail, True Cast walls 0.5-5 mm.
+      Before printing, ask the caster.
+    grade: C
+    basis: https://culetstudio.com/blog/cad-production/castable-resin-vs-wax opened (commercial blog quoting maker
+      pages)
+    agrees: []
+    supersedes: []
+
+  vacuum_or_centrifugal_thin_work:
+    question: Vacuum or centrifugal casting for thin, fine or filigree work?
+    when: spin casting, centrifuge, vacuum casting, thin walls not filling, lace, small flask, tree
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    - filigree
+    - openwork
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Centrifugal pushes much harder: fills thin parts more completely at lower flask heat, finer grain, but
+      breaks weak investment more. Suits one or two rings; vacuum suits big trees and is safer. Either works for a
+      skilled house: ask the caster.'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/casting-equipment/11379/7 opened (P. Rowe, forum)
+    agrees: []
+    supersedes: []
+
+  wax_injection_temperature_pressure:
+    question: What temperature and pressure is jewellery wax injected into a rubber mould?
+    when: wax injector, wax pot, injection pressure psi, short fill, flashing, bubbles in wax
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Pressure 2-10 psi, as low as fills. Temperature by wax: one all-purpose flake wax is 66-71 C; use the
+      lowest that fills and change one degree at a time. Stir, measure in the wax itself; follow the wax maker, or
+      ask the caster.'
+    grade: B
+    basis: https://freemanwax.com/datasheets/Injection/injectionoperating.pdf and https://jetsinc.com/waxes-and-wax-working/injection-wax/jewelry-injection-wax-ruby-red-freeman-flakes-1-lb-lost-wax-casting-freeman-wax
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  rubber_mould_from_master:
+    question: How is a rubber mould made from a master for repeat copies?
+    when: vulcanised rubber mold, master model, sprue on master, copies, pairs, production, frame
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Polished, rhodium-plated metal master with a 3 mm sprue, about 8 mm rubber each side. Castaldo natural
+      rubber: 152 C, 7.5 min per 3.2 mm layer, at least 30, at most 75 min; poor fill: 143 C, double time. Master
+      about 10 percent heavy for finishing: ask the caster.'
+    short: 'Polished rhodium-plated master, 3 mm sprue, about 8 mm rubber each side. Castaldo natural: 152 C, 7.5
+      min per 3.2 mm layer, at least 30, at most 75 min; poor fill: 143 C, double time. Master about 10 percent heavy:
+      ask the caster.'
+    grade: B
+    basis: https://castaldo.com/wp-content/uploads/2022/01/Natural-Rubber-Gold-Label-Instructions-Datasheet-2022-SECURE.pdf
+      and https://ganoksin.com/article/creating-rubber-mold opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  unsupported_thin_wire_span:
+    question: How thin and how long can an unsupported wire be in a gold casting?
+    when: unsupported span, free standing wire, cantilever, thin wire breaks or bends, prong-like sprig, filigree
+      tie
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    - filigree
+    - openwork
+    page: agent/skills/openwork.md
+    answer: 'Shapeways gold: wire held at two sides at least 0.8, held at one side 1.0, walls 0.8. No maximum span
+      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster. Twisted telkari work copied in a mould loses crisp twist and spring; strands under 0.8 may not fill.'
+    grade: C
+    basis: https://www.shapeways.com/materials/gold opened (diameters); 6 bar widths is our rule from openwork_max_opening
+    agrees: []
+    supersedes: []
+
+  photo_tilt_ellipse_correction:
+    question: 'The photo is taken at an angle and a round stone or ring looks like an ellipse: how do I correct tilt
+      and perspective when measuring?'
+    when: measuring a tilted photo, a circle seen as an oval or ellipse, foreshortened width or height
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#2. Camera of a flat piece
+    answer: 'The ellipse''s long axis is the true diameter; tilt = arccos(short / long) (0.87 short/long is 30 degrees,
+      which shortens 13 % down the tip). Divide only lengths across the long axis by the ratio. Better: fit flat_camera
+      with the file''s EXIF focal length and check a second known length; error over 3 %, get a better photo'
+    short: 'Long axis = true diameter; tilt = arccos(short/long) (0.87 = 30 degrees, 13 % short). Divide only lengths
+      across the long axis. Better: flat_camera with EXIF focal length, check second known length; over 3 % error,
+      better photo.'
+    grade: B
+    basis: agent/skills/measuring.md sections 2 and 4 (30 degrees costs 13 %, 3 % limit); arccos is plain geometry
+      for a distant lens, a calculation; a stone that may really be oval is not a circle, ask; no code holds it
+    agrees: []
+    supersedes: []
+
+  photo_blurred_low_resolution:
+    question: 'The photo is blurred, small or low resolution: what can still be read and what do I ask for?'
+    when: blurry, pixelated, tiny, screenshot or compressed picture; stones or wires too soft to count or measure
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#7. How sure a size is from one front photo
+    answer: Read only outline and proportions; under 15 px a stone, the stone check says nothing, so do not count
+      or size from it. Never enlarge and invent detail. Ask for the original file, a sharp close photo, a side view
+      and one known size. If none comes, mark each element seen, inferred or guessed
+    short: Read outline and proportions only; under 15 px a stone the check says nothing, so do not count or size.
+      Never enlarge or invent detail. Ask original file, sharp close photo, side view, one known size. Else mark seen,
+      inferred or guessed.
+    grade: C
+    basis: agent/skills/stones.md (under 15 px a stone the comparison says nothing; renders only), measuring.md section
+      7, design_craft.yaml reading_a_photo_honestly; ask the customer
+    agrees: []
+    supersedes: []
+
+  workshop_casting_loss:
+    question: What casting loss percentage is added to the gold in a quote or metal issue?
+    when: metal loss, wastage, casting and polishing loss, how much extra gold to charge or issue
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Ask the workshop for its own measured figure. Published ones differ and count differently: 3 to 8 % of
+      finished weight for casting plus finishing in 14k/18k (one factory page), 5 to 12 % of gross metal (one software
+      vendor). Sprue and button are not loss if they come back; state the basis on the quote'
+    short: 'Ask the workshop''s measured figure. Published differ: 3-8 % of finished weight, casting+finishing 14k/18k
+      (factory page); 5-12 % of gross (software vendor). Returned sprue/button not loss; state basis.'
+    grade: C
+    basis: 'https://tonglin-jewelry.com/guides/gold-weight-loss-manufacturing-guide.html and https://startforge.app/blog/how-to-quote-custom-jewelry-commission,
+      both opened; casting_rules.csv cast.finish.loss_polish 1.5-3 % (excerpt only); 21k/22k: nothing read; ask the
+      caster'
+    agrees: []
+    supersedes: []
+
+  job_sheet_photo_assumptions:
+    question: On the job sheet to the caster and setter, how are sizes and parts taken from a photo marked?
+    when: writing the work order for a piece modelled from a picture with no measured sizes
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/design_vocabulary/design_craft.yaml
+    answer: Beside the usual caster and setter lines, mark each size and hidden part as ordered, measured, inferred
+      (from what) or guessed, name the reference that set the scale, and list what the customer still has to confirm.
+      Do not send to casting while a guess changes fit, stone size or construction
+    short: Mark sizes and hidden parts ordered, measured, inferred (from what) or guessed; name scale reference; list
+      customer confirmations. Do not cast while a guess changes fit, stone size or construction.
+    grade: C
+    basis: design_craft.yaml reading_a_photo_honestly and scale_from_one_photo; what goes to the caster and setter
+      is in fin_caster_order and setter_spec_sheet; our judgement, ask the customer
+    agrees: []
+    supersedes: []
+
+  tapered_edge_thinnest:
+    question: What is the thinnest tapered edge or point that fills in cast gold?
+    when: knife edge, feather edge, petal or leaf tip, sharp point drawn to nothing
+    for:
+    - filigree
+    - openwork
+    page: agent/skills/machines.md
+    answer: 'Do not draw to a sharp edge: a caster asks every edge and point to be rounded to a radius of at least
+      0.125 mm, component thickness at least 0.40 mm and broad or flat areas 0.50 mm. Sharp edges break investment
+      into the casting. Ask your caster'
+    grade: B
+    basis: https://morrisandwatson.com/casting/cad-design-guidelines opened; one caster; no code holds it
+    agrees: []
+    supersedes: []
+    short: 'No sharp edges: round edges and points to radius 0.125 or more; thickness 0.40 or more, broad flats 0.50.
+      Sharp edges break investment. Ask caster.'
+
+  gold_stiffness_18k:
+    question: What is the stiffness (Young's modulus, E) of cast 18k gold?
+    when: Young's modulus, elastic modulus, GPa, spring, sag or deflection calculation
+    for:
+    - necklace
+    - anklet
+    page: knowledge/reference/metal_densities.csv
+    answer: 'About 75 to 95 GPa by alloy: database figures put cast yellow 18k near the bottom and some white and
+      rose grades at the top. None is a measurement of your alloy: low end for sag or deflection, high end for a strain
+      limit, or ask the caster'
+    grade: C
+    basis: https://fabdigit.com/materials/precious-metal-18k read as search excerpt; no measured cast figure found;
+      engine/joints/box_clasp.py uses 85
+    agrees: []
+    supersedes: []
+    short: 'About 75-95 GPa by alloy; cast yellow near the low end, some white/rose higher. None measured on your
+      alloy: low end for sag, high end for a strain limit; ask caster.'

@@ -1,11 +1,10 @@
 """The CI test plan: every test file of the repository, once, split into shards of about equal time.
 
-    uv run python tools/ci_shards.py plan --shards 20            # what each shard runs
-    uv run python tools/ci_shards.py run --shard 3/20            # run shard 3 (1-20); exit 1 when any file failed
-    uv run python tools/ci_shards.py needs-blender --shard 3/20  # prints yes when it holds a test that renders
+    uv run python tools/ci_shards.py plan --shards 24            # what each shard runs
+    uv run python tools/ci_shards.py run --shard 3/24            # run shard 3 (1-24); exit 1 when any file failed
 
-A new test file needs no entry anywhere: it is found by its place and name, and counts as DEFAULT_SECONDS until
-analysis/ci/timings.json has its time.
+A new test file is found by its place and name. Its measured seconds go into analysis/ci/timings.json:
+tools/test_ci_shards.py refuses a file without them, so a slow one cannot slip in as DEFAULT_SECONDS.
 """
 from __future__ import annotations
 
@@ -18,15 +17,21 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench')
+FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench', 'engine/bench/part_library', 'agent/pieces/*')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
-BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_lens.py')     # need Blender: the first skips its render without
+# engine/bench and agent/pieces tests import the engine's flat modules, so every test finds `engine` on its path
+ENV = os.environ | {'PYTHONPATH': os.pathsep.join(filter(None, [str(ROOT / 'engine'), os.environ.get('PYTHONPATH')]))}
+# these need Blender (test_render skips its render without)
+BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_blender.py', 'engine/bench/test_lens.py',
+                 'engine/bench/test_judge_cases.py', 'engine/test_jeweller_handover.py', 'tools/test_head_to_head_sheets.py',
+                 'engine/bench/test_live.py', 'engine/test_handed_over.py', 'engine/test_handed_over_folder.py',
+                 'engine/test_render_library.py', 'engine/test_render_inlays.py', 'tools/test_round_trip_record.py')
 
 
 def all_tests() -> list[str]:
-    return sorted(str(p.relative_to(ROOT)) for d in FOLDERS for p in (ROOT / d).glob('test_*.py'))
+    return sorted(str(p.relative_to(ROOT)) for d in FOLDERS for p in ROOT.glob(f'{d}/test_*.py'))
 
 
 def plan(files: list[str], seconds: dict[str, float], shards: int) -> list[list[str]]:
@@ -40,9 +45,10 @@ def plan(files: list[str], seconds: dict[str, float], shards: int) -> list[list[
 
 
 def command(test: str) -> tuple[list[str], Path]:
-    """Each file runs from its own folder. -P for engine/cad: its types.py must not hide the standard library's."""
+    """Each file runs from its own folder. -P in engine/cad and engine/bench: that folder must not hide a module of the
+    same name (cad/types.py the standard library's, bench/finish.py engine/finish.py)."""
     path = ROOT / test
-    flags = ['-P'] if path.parent == ROOT / 'engine' / 'cad' else []
+    flags = ['-P'] if any(path.is_relative_to(ROOT / 'engine' / d) for d in ('cad', 'bench')) else []
     return [sys.executable, *flags, path.name], path.parent
 
 
@@ -54,7 +60,7 @@ def run(tests: list[str]) -> list[tuple[str, str, float]]:
         print(f'::group::{test}', flush=True)
         t0 = time.monotonic()
         try:
-            code = subprocess.run(cmd, cwd=cwd, timeout=FILE_LIMIT_SECONDS).returncode
+            code = subprocess.run(cmd, cwd=cwd, env=ENV, timeout=FILE_LIMIT_SECONDS).returncode
             state = 'ok' if code == 0 else 'FAIL'
         except subprocess.TimeoutExpired:
             state = 'TIMEOUT'
@@ -71,9 +77,9 @@ def table(rows) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('plan', 'run', 'needs-blender'))
+    ap.add_argument('cmd', choices=('plan', 'run'))
     ap.add_argument('--shard', help='i/n, i from 1')
-    ap.add_argument('--shards', type=int, default=20)
+    ap.add_argument('--shards', type=int, default=24)
     a = ap.parse_args(argv)
     seconds = json.loads(TIMINGS.read_text())['seconds']
     if a.cmd == 'plan':
@@ -84,9 +90,6 @@ def main(argv=None) -> int:
     if not 1 <= i <= n:
         raise SystemExit(f'--shard {a.shard}: the first number must be 1 to {n}')
     tests = plan(all_tests(), seconds, n)[i - 1]
-    if a.cmd == 'needs-blender':
-        print('yes' if set(tests) & set(BLENDER_TESTS) else 'no')
-        return 0
     rows = run(tests)
     print(table(rows))
     if summary := os.environ.get('GITHUB_STEP_SUMMARY'):

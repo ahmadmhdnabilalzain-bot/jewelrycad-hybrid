@@ -43,7 +43,7 @@ def metal_of(part):
 
 def test_culet_buried():
     """STONES-02: metal in the lower pavilion alone (a post under the culet: about 1 % of the stone) fails the stone."""
-    claw = H.claw_head("round", 6.5, 6.5)
+    claw = H.claw_head("round", 6.5, 6.5, karat=18)
     s = claw.stones[0]
     metal = metal_of(claw)
     assert Q.stone_checks(metal, [s])["pass"]
@@ -82,12 +82,89 @@ def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
     return StonePlacement(s.shape, s.size_mm, tuple(p), s.direction, s.setting, s.x_axis, s.material, s.part)
 
 
+def without_claws(part, keep):
+    """A claw head with every claw over the girdle cut away except those `keep` picks (by the claw's (x, y))."""
+    s = part.stones[0]
+    L, W = part.meta["size"]
+    metal = metal_of(part)
+    for c in H.claw_layout(part.meta["shape"], L, W, part.meta["claws"], karat=18):
+        if not keep(*c.xy):
+            metal -= m3d.Manifold.cylinder(6.0, 1.0, 1.0, 48).translate([*c.xy, s.position[2]])
+    return Q.stone_checks(metal, [s])
+
+
+def test_retention_is_counted_round_the_stone():
+    """CC-01: metal over the girdle on one side only holds nothing, however well the basket cradles the stone."""
+    six = H.claw_head("round", 6.0, 6.0, 6, karat=18)
+    assert Q.stone_checks(metal_of(six), six.stones)["pass"]
+    one = without_claws(six, lambda x, y: y > 2.5)  # one claw of six (90 deg)
+    assert any("not retained" in p for p in one["problems"]), one["problems"]
+    four = H.claw_head("round", 6.0, 6.0, 4, karat=18)
+    pair = without_claws(four, lambda x, y: y > 0)  # two neighbouring claws of four
+    assert any("not retained" in p for p in pair["problems"]), pair["problems"]
+    # two claws facing each other do hold: the points of a marquise, the point and cleft of a heart (V claws)
+    marquise = H.claw_head("marquise", 8.0, 4.0, 4, karat=18)
+    tips = without_claws(marquise, lambda x, y: abs(y) < 0.5)
+    assert tips["pass"], tips["problems"]
+    # a heart's point and cleft alone leave the stone free to rock about the line between them: no setter does that
+    heart = H.claw_head("heart", 7.0, 7.0, 6, karat=18)
+    ends = without_claws(heart, lambda x, y: abs(y) < 0.5)
+    assert any("not retained" in p for p in ends["problems"]), ends["problems"]
+    three = without_claws(heart, lambda x, y: (x > 3 and abs(y) < 0.5) or (x < -3 and abs(y) > 2.5))  # point and lobes
+    assert three["pass"], three["problems"]
+
+
+def test_an_open_side_near_half_a_turn_is_refused():
+    """Contacts all within a half turn let the stone tip out of the open side, so the bare arc stays under 180 with
+    margin: 150 (quality.STONE). Claws 1, 2 and 4 of six leave about 165."""
+    six = H.claw_head("round", 6.0, 6.0, 6, karat=18)
+    xy = [c.xy for c in H.claw_layout("round", *six.meta["size"], six.meta["claws"], karat=18)]
+    xy.sort(key=lambda p: np.arctan2(p[1], p[0]))
+    kept = [tuple(xy[i]) for i in (0, 1, 3)]
+    rep = without_claws(six, lambda x, y: (x, y) in kept)
+    assert 150 < rep["rows"][0]["hold_gap_deg"] < 180, rep["rows"][0]["hold_gap_deg"]
+    assert any("not retained" in p for p in rep["problems"]), rep["problems"]
+
+
+def _arc_of(shape, L, W, at):
+    """bare_arc_deg for a stone flat at the origin, held by a small patch of metal over each point of `at`."""
+    import export
+    st = export.Stone(shape, (L, W), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+    body = export.gem_mesh(st)
+    x, y, d = Q.export_frame(st)
+    patch = [(i, j) for i in (-0.05, 0.0, 0.05) for j in (-0.05, 0.0, 0.05)]
+    pts = np.array([(u + i) * x + (v + j) * y + 0.6 * Q.GIRDLE * W * d for u, v in at for i, j in patch])
+    return Q.bare_arc_deg(body, st, pts)
+
+
+def test_a_long_stone_is_judged_by_its_outline_not_by_angles():
+    """An angle seen from the centre is right for a round stone, not a long one: a 4:1 baguette with a claw on each
+    corner has over 150 deg open along each long side and is held."""
+    u, v = 3.7, 0.8  # just inside the corners of an 8 x 2
+    limit = Q.STONE["hold_gap_deg"]
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, v), (-u, -v), (u, -v)]) <= limit
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, v)]) > limit, "two corners on one side"
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, -v)]) > limit, "two opposite corners: it rocks about them"
+    ends = [(s * u, k * v) for s in (1, -1) for k in (-1, -0.5, 0, 0.5, 1)]
+    assert _arc_of("baguette", 8.0, 2.0, ends) <= limit, "both ends in bars"
+
+
+def test_beads_on_one_side_hold_nothing():
+    """CC-01 in pave: a stone whose beads all stand to one side of it is not held."""
+    pv = H.pave_field(3.0, 4.0, 1.0, karat=18)
+    s = pv.stones[0]
+    x, y, z = s.position
+    cut = m3d.Manifold.cube([0.9, 1.8, 2.0]).translate([x, y - 0.9, z])  # the beads on its +x side
+    rep = Q.stone_checks(metal_of(pv) - cut, [s])
+    assert any("not retained" in p for p in rep["problems"]), rep["problems"]
+
+
 def good():
     out = {}
-    for name, part in (("claw", H.claw_head("round", 5.0, 5.0)), ("bezel", H.bezel_head("oval", 7.0, 5.0)),
-                       ("pave", H.pave_field(3.0, 4.0, 1.0)),
+    for name, part in (("claw", H.claw_head("round", 5.0, 5.0, karat=18)), ("bezel", H.bezel_head("oval", 7.0, 5.0, karat=18)),
+                       ("pave", H.pave_field(3.0, 4.0, 1.0, karat=18)),
                        # corner claws over a square cut (H6's princess): its outline is a square, not an ellipse
-                       ("princess", H.claw_head("princess", 6.0, 6.0))):
+                       ("princess", H.claw_head("princess", 6.0, 6.0, karat=18))):
         rep = Q.stone_checks(metal_of(part), part.stones)
         assert rep["pass"], (name, rep["problems"][:3])
         for r in rep["rows"]:
@@ -98,7 +175,7 @@ def good():
 
 
 def defects():
-    claw = H.claw_head("round", 5.0, 5.0)
+    claw = H.claw_head("round", 5.0, 5.0, karat=18)
     s = claw.stones[0]
     # no seat cut: the head without its cutters, stone body filled by a solid block
     plug = m3d.Manifold.cylinder(1.6, 2.4, 2.4, 96).translate([0, 0, -1.4])
@@ -108,7 +185,7 @@ def defects():
     rep = Q.stone_checks(metal_of(claw), [moved(s, dz=8.0)])
     assert any("floating" in p for p in rep["problems"]), rep["problems"]
     # bezel with its lip milled off at the girdle: nothing over the crown
-    bez = H.bezel_head("round", 5.0, 5.0)
+    bez = H.bezel_head("round", 5.0, 5.0, karat=18)
     b = bez.stones[0]
     cut = m3d.Manifold.cube([20, 20, 10]).translate([-10, -10, b.position[2] + 0.5 * Q.GIRDLE * 5.0])
     rep = Q.stone_checks(metal_of(bez) - cut, [b])
@@ -120,7 +197,7 @@ def defects():
     rep = Q.stone_checks(wall, [st])
     assert any("not cradled" in p for p in rep["problems"]), rep["problems"]
     # clash: two pavé stones on top of each other
-    pv = H.pave_field(3.0, 4.0, 1.0)
+    pv = H.pave_field(3.0, 4.0, 1.0, karat=18)
     rep = Q.stone_checks(metal_of(pv), list(pv.stones) + [moved(pv.stones[0], dx=0.3)])
     assert any("overlap" in p for p in rep["problems"]), rep["problems"]
     return "5 planted defects caught"
@@ -204,7 +281,7 @@ def new_checks():
     assert Q.provenance_check(clean, sketch)["share"] == 0.0
     assert Q.provenance_check(clean, None)["graded"] is False
     # missing seats: a claw head's one stone where the intent asks for three
-    claw = H.claw_head("round", 5.0, 5.0)
+    claw = H.claw_head("round", 5.0, 5.0, karat=18)
     rep = Q.stone_checks(metal_of(claw), claw.stones, expected=3)
     assert not rep["pass"] and rep["problems"][0].startswith("missing seats: 1 of"), rep["problems"]
     assert Q.stone_checks(metal_of(claw), claw.stones, expected=1)["pass"]
@@ -232,7 +309,7 @@ def seeded():
     """G3 + G4: every seeded defect escalates, by its own check, at its place, with its number."""
     import trimesh
     out = {}
-    claw = H.claw_head("round", 5.0, 5.0)
+    claw = H.claw_head("round", 5.0, 5.0, karat=18)
     s = claw.stones[0]
     metal = metal_of(claw)
     mesh = seats.manifold_to_trimesh(metal)
@@ -280,7 +357,7 @@ def delivery():
     """G5: the gate's reject, run the way the job runs a step, never delivers (engine/verify.py's delivery gate)."""
     import job as J
     import verify as V
-    claw = H.claw_head("round", 5.0, 5.0)
+    claw = H.claw_head("round", 5.0, 5.0, karat=18)
     metal = metal_of(claw)
     mesh = seats.manifold_to_trimesh(metal)
     steps = J.Steps()
@@ -301,6 +378,10 @@ def main():
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
     test_culet_buried()
     test_metal_inside_many_stones()
+    test_retention_is_counted_round_the_stone()
+    test_an_open_side_near_half_a_turn_is_refused()
+    test_a_long_stone_is_judged_by_its_outline_not_by_angles()
+    test_beads_on_one_side_hold_nothing()
     g = good()
     d = defects()
     e = gate_checks()

@@ -33,10 +33,10 @@ CAGE_MAX = 1.6             # no cage edge longer than this x the cage edge (_eve
 FLAT_DEG = 8.0             # two cage faces this close to one plane may swap their diagonal
 
 
-def edges_for(area_mm2: float, max_faces: int = MAX_FACES) -> tuple[float, float]:
+def edges_for(area_mm2: float, max_faces: int = MAX_FACES, finest_mm: float = 0.0) -> tuple[float, float]:
     """(cage edge, delivered edge): sculpt's defaults, coarser only when the face budget asks for it."""
     budget_edge = math.sqrt(area_mm2 / (math.sqrt(3) / 4 * max_faces))
-    final = max(S.FINAL_EDGE_MM, budget_edge)
+    final = max(S.FINAL_EDGE_MM, budget_edge, finest_mm)
     return max(S.CAGE_MM, final * CAGE_PER_EDGE), final
 
 
@@ -55,7 +55,7 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
     man = _manifold_of(mesh)
     if man.status().name != "NoError" or man.is_empty():
         raise FreeformError(step, part, f"the surface is not a solid: {man.status().name}")
-    pinches, solid = 0, man
+    pinches, solid, bad = 0, man, None
     # Where two sheets only touch (a seat cutter grazing the surface) no small collapse parts them, and a large one
     # coarsens the whole body past the detail gate (rg168: 2 µm took 562k faces to 136k). The contact is filled with
     # a bead of PLUG_MM there instead, and everything else stays as fitted.

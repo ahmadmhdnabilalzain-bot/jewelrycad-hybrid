@@ -6,13 +6,16 @@ import itertools
 import manifold3d as m3d
 import numpy as np
 
+import findings as F
 import joints as J
 import seats as S
 from cad import quality as Q
+from joints.check import SOLDER_GAP
 
 from .model import BraceletError, Design, Piece
 
-MIN_GAP = 0.1  # smallest clearance between separate bodies (below it they cast as one; track K K5)
+MIN_GAP = F.MIN_CLEARANCE  # between separately cast bodies: closer they fuse (chains.yaml cast_link_clearance, grade A)
+FIT_GAP = 0.1  # between parts of different casting files, fitted at the bench (a clasp arm in its box): our judgement
 SIZE_TOL = 0.5  # measured closed size against the order
 OVERLAP_MM3 = 1e-4
 SPECK_MM3 = 0.05
@@ -35,9 +38,16 @@ def body_failures(piece: Piece) -> list[str]:
     return out
 
 
+def gap_under(a, b, limit: float) -> float:
+    """The gap between two solids when it is under `limit`, else `limit`. The search goes no farther than the limit:
+    looking 1 mm for a 0.1 mm rule made manifold compare most of one link's triangles with the next one's."""
+    return a.min_gap(b, limit)
+
+
 def clearance_failures(piece: Piece) -> list[str]:
     out = []
     cast = {n for n, _ in piece.parts}
+    file = {n: i for i, names in enumerate(piece.castings) for n in names}  # undeclared parts are all one file
     for (na, a), (nb, b) in itertools.combinations([*piece.parts, *piece.hardware], 2):
         if not _near(a, b, MIN_GAP):
             continue
@@ -45,10 +55,15 @@ def clearance_failures(piece: Piece) -> list[str]:
         if v > OVERLAP_MM3:
             out.append(f"clearance: {na} and {nb} overlap by {v:.4f} mm3")
         elif na in cast and nb in cast:
-            gap = a.min_gap(b, 1.0)
-            if gap < MIN_GAP - 0.005:
-                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {MIN_GAP} mm")
+            least = FIT_GAP if file.get(na) != file.get(nb) else MIN_GAP
+            gap = gap_under(a, b, least)
+            if gap < least - 0.005:
+                apart = " (cast apart and fitted at the bench? then declare it: Piece.castings)" if least > FIT_GAP and gap >= FIT_GAP else ""
+                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm{apart}")
     return out
+
+
+END_PLAY = 0.05  # a rivet head or nut this near the pin is on it
 
 
 def _holder(piece: Piece, a: str, b: str, hardware: set) -> list[str]:
@@ -65,14 +80,35 @@ def link_failures(piece: Piece) -> list[str]:
     out, seen = [], {}
     solids = dict((*piece.parts, *piece.hardware))
     hardware = {n for n, _ in piece.hardware}
+    own = hardware | {names[0] for names in piece.castings if len(names) == 1}  # cast alone, it goes on after as a nut does
+    ends, fixed = {}, set()  # a pin kept by loose ends: they travel with it, so it is they that must stop it
+    for p in piece.pins:
+        for n in p.ends:
+            if n not in own or n not in solids or n == p.name or p.name not in solids:
+                out.append(f"holds: {p.name}: said to be kept by {n}, which is no body of its own, bought, or cast in a file of its own")
+            elif solids[n].min_gap(solids[p.name], 0.1) > END_PLAY and (solids[n] ^ solids[p.name]).volume() <= 0:
+                out.append(f"holds: {p.name}: {n} is not on the pin, so it keeps nothing")
+            else:
+                ends.setdefault(p.name, []).append(n)
+                fixed |= {(p.name, n), (n, p.name)}
     for a, b in piece.links:
         if a not in solids or b not in solids:
             out.append(f"holds: {a} / {b}: no such part")
             continue
-        holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware)])
-        key = shape_key(holder, solids[b])  # repeated identical links are searched once
+        if (a, b) in fixed:
+            continue
+        if (a, b) in piece.soldered:  # solder holds them, where it can bridge what is between
+            gap = solids[a].min_gap(solids[b], 1.0)
+            if gap > SOLDER_GAP:
+                out.append(f"holds: {b} is soldered to {a} and they are {gap:.3f} mm apart, solder cannot bridge more "
+                           f"than {SOLDER_GAP}")
+            continue
+        kept = ends.get(b, [])
+        holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware) if n not in kept])
+        moving = J.base.union([solids[n] for n in (b, *kept)]) if kept else solids[b]
+        key = shape_key(holder, moving)  # repeated identical links are searched once
         if key not in seen:
-            seen[key] = J.escape_offset(holder, solids[b], tilts=False)
+            seen[key] = J.escape_offset(holder, moving, tilts=False)
         if seen[key] is not None:
             out.append(f"holds: {b} comes away from {a}: free at offset {seen[key]} mm")
     return out

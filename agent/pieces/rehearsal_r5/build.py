@@ -21,6 +21,7 @@ import body
 import chains
 import clasp
 import final_check
+import joints as J
 import seats
 from bench import camera, checklist
 from bench.piece import Piece
@@ -47,12 +48,24 @@ def castings(version: str) -> tuple[list, list, list, list]:
     return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
 
 
-def build(photo: Path, version: str = 'standard') -> Piece:
+def hinges(parts: list, hardware: list) -> list:
+    """Each arm swings out on its own pin, 15 degrees, with everything at its other end clear of it."""
+    x, y = body.hinge_at(body.Line())[:2]
+    out = []
+    for side, sign in (('right', 1), ('left', -1)):
+        moves = (f'arm_{side}', *(n for n, _ in parts if n.startswith('clasp') and side in n))
+        stays = ('arc', f'pin_{side}', *moves)
+        out.append(model.Hinge(J.Motion('rotate', (0, 0, sign), 0.0, 15.0, (float(sign * x), float(y), 0.0)), moves,
+                               removed=tuple(n for n, _ in (*parts, *hardware) if n not in stays)))
+    return out
+
+
+def build(photo: Path, light: bool = False) -> Piece:
     image = Image.open(photo)
-    parts, hardware, links, stones = castings(version)
+    parts, hardware, links, stones = castings('light' if light else 'standard')
     lock = clasp.build_clasp()
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
-                           hardware=hardware, links=links)
+                           hardware=hardware, links=links, hinges=hinges(parts, hardware))
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(m) for _, m in parts])
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), bangle=True, design='rehearsal_r5',
                             stone='cz')
@@ -71,7 +84,9 @@ def build(photo: Path, version: str = 'standard') -> Piece:
 
 def main(photo: str, out: str, version: str, pictures: bool) -> None:
     start = time.time()
-    piece = build(Path(photo), version)
+    if version not in body.WALLS:
+        raise SystemExit(f'{version!r}: give one of {list(body.WALLS)}')
+    piece = build(Path(photo), light=version == 'light')
     print(f'built in {time.time() - start:.0f} s, {len(piece.metal.faces)} faces')
     folder = Path(out) / version
     report = checklist.sign_off(piece.metal, piece.stones, piece.order, folder, piece.photo_stones,

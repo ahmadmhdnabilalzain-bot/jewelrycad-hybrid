@@ -10,13 +10,12 @@ from cad.intent import DesignIntent, Element, StoneIntent
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 from . import build as build_design
-from . import read, verify
+from . import ends, read, verify
 from .model import BEADED_BOX, Design, Gem, Order, Piece
 from .reading import DOUBLE_STRAND
 
 ELEMENT = "bracelet"
 # findings bought and fitted at the bench: claimed because they are on the bench list (Piece.bought), not cast
-BOUGHT_CLASPS = {"clasp.box": "box clasp", "clasp.spring_ring": "spring ring clasp", "clasp.lobster": "lobster clasp"}
 FITTED = ("jump_ring", "safety_catch", "finding.safety_catch")
 TUBE_STATIONS = "chain_station"  # the chain is bought, stations and all
 # the reading's techniques each surface answers
@@ -67,7 +66,7 @@ def _covers(spec, d: Design, piece: Piece) -> list[str]:
     """The reading's asks (cad.coverage keys) this build answers. Anything else stays missing and cad.plan refuses
     the design by name."""
     findings = {f.type for f in spec.findings}
-    covers = [f"finding:{f}" for f in findings if f in BOUGHT_CLASPS or f in FITTED]
+    covers = [f"finding:{f}" for f in findings if f in ends.CLASPS or f in FITTED]
     if any("chain" in b["item"] for b in piece.bought):  # a bought chain answers the chain and its stations
         covers += [f"finding:{f}" for f in findings if f.startswith("chain.") or f == TUBE_STATIONS]
     words = SURFACE_TECHNIQUES.get(d.surface, ())
@@ -91,8 +90,7 @@ def design_of(params: dict) -> Design:
 
 
 def bought_list(d: Design, piece: Piece) -> list[dict]:
-    """The bench list: the builder's bought findings, with the clasp the reading shows."""
-    read_clasp = next((BOUGHT_CLASPS[f] for f in sorted(d.findings) if f in BOUGHT_CLASPS), None)
+    """The bench list: the builder's bought findings, with what the reading adds to them."""
     out = []
     for item in piece.bought:
         if item["item"] == "cable chain":
@@ -100,10 +98,9 @@ def bought_list(d: Design, piece: Piece) -> list[dict]:
                 item = item | {"item": "cable chain with tube stations"}
             if DOUBLE_STRAND in d.unbuilt:
                 item = item | {"qty": 2 * item.get("qty", 1), "spec": item["spec"] + "; two strands each side"}
-        if read_clasp and item["item"] == "lobster clasp" and read_clasp != "lobster clasp":
-            item = item | {"item": read_clasp, "spec": "bought, soldered to the end rings"}
         out.append(item)
-    if d.findings & {"safety_catch", "finding.safety_catch"}:
+    built = any(item["item"].startswith("safety catch") for item in piece.bought)
+    if d.findings & {"safety_catch", "finding.safety_catch"} and not built:
         out.append({"item": "safety catch", "spec": "figure-eight, soldered beside the clasp", "karat": d.karat,
                     "qty": 1})
     return out

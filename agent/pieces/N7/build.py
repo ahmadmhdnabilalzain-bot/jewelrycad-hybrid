@@ -23,7 +23,7 @@ import export
 import seats
 from bench import checklist, look
 from bench.camera import Camera
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from cad.bracelets import bangle, bangle_hinge, model, seat, sizing
 from cad.bracelets.bangle_curves import Curve, manifold, one_body, oval_curve, stations, sweep
 from cad.bracelets.bangle_surfaces import Band
@@ -172,16 +172,21 @@ def castings(cam: Camera) -> tuple[bangle_hinge.Halves, list[export.Stone], tupl
 
 
 def build(photo: Path) -> Piece:
+    own_photo(photo, '846x846:000000000000000000000000049a0883'
+                   '08cf03600000000000000000000000000000000000000000000000001100c21ce7300490000000000000000000000000')
     cam = photo_camera()
     halves, stones, inner = castings(cam)
     parts = [('bangle_top', halves.top), ('bangle_bottom', halves.bottom)]
     linked = model.Piece('bangle_hinged', parts, bangle.inner_axis([m for _, m in parts], inner), inner[0], stones,
                          hardware=[('hinge_pin', halves.pin)],
-                         links=[('bangle_top', 'bangle_bottom'), ('bangle_top', 'hinge_pin')], bought=halves.bought)
+                         links=[('bangle_top', 'bangle_bottom'), ('bangle_top', 'hinge_pin')], bought=halves.bought,
+                         hinges=[model.Hinge(halves.motion, ('bangle_top',),
+                                             pressed=(('bangle_top', halves.top_pressed),))])
     order = checklist.Order('bracelet', f'{KARAT}k', 'yellow', bodies=2, design='N7', bangle=True, length_mm=INSIDE)
     return Piece(seats.manifold_to_trimesh(linked.metal()), stones, order, cam,
                  [ReadStones('accent', 'round', 4, STONE)],
-                 (('hinge pin', seats.manifold_to_trimesh(halves.pin)),), linked)
+                 (('hinge pin', seats.manifold_to_trimesh(halves.pin)),), linked,
+                 castings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in parts))
 
 
 def main(photo: str, out: str) -> int:

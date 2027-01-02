@@ -14,6 +14,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import clay as C
 from bench import hollow as H
+import final_check
 
 STEP, BORE, OUTER, TALL, WALL = 0.12, 16.0, 26.0, 6.0, 1.0
 
@@ -38,6 +39,13 @@ def test_shell_is_drained_and_keeps_its_skin():
     assert len(rep['vents']) >= 2
     air = ndimage.label(clay.field >= 0)[0]
     assert len(set(np.unique(air)) - {0}) == 1, 'every cavity opens to the outside air'
+
+
+def test_a_shell_as_the_tool_drills_it_by_default_passes_the_drain_check():
+    """cast.hollow.escape: two holes of 2.0 mm. The tool drilled 1.6 and its own check noted it."""
+    clay, rep = H.shell(band(), wall=WALL, bore_mm=BORE)
+    got = final_check.check_drain(clay.mesh())
+    assert len(rep['vents']) >= 2 and got.status == 'pass', (got.status, got.reason)
 
 
 def test_a_carved_clay_whose_field_lies_still_keeps_its_wall():

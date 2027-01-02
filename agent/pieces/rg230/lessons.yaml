@@ -1,0 +1,37 @@
+- what: a small scroll lying on the shoulder was read as a leaf, and two rounds of building gave it a spine and points
+  seen: the order said "ridged star"; enlarged five times the photo shows a round wire end between two strands
+  cause: a scroll seen nearly along its own plane is squeezed to a tenth of its height, and its strands read as leaf edges
+  cure: >-
+    enlarge the doubtful form, find a wire's round end, follow the strand back from it, then solve each point's place on
+    the finger from its pixel for several heights and keep the height at which the strands clear each other
+  proof: outer line in that corner within 0.05 mm of the photo's (median); before, the form was a different one
+  element: motif.scroll
+  piece: rg230
+- what: the camera was 5 degrees off though the overlap read 0.98
+  seen: the band's outline missed by 8 px (0.08 mm) rms, and every wire traced through that camera lay wrong
+  cause: a thin ring's overlap is mostly its own area; it hardly falls when the ring leans
+  cure: refit on the distance between the two outlines of the plain band, not on the overlap
+  proof: 8.1 px rms before, 0.9 px after
+  element: shank.plain
+  piece: rg230
+- what: the band's crisp edge reflected as a saw line
+  seen: a wavy edge at 100 % zoom though the surface lay within a micron
+  cause: a cubic grid crosses the band's edge at a changing slant
+  cure: the grid laid along the band (angle, width, height), its two zones welded; rows a little closer at the edge rounds
+  proof: straight highlight along the edge; the detail gate passes at a step of 0.028 mm
+  element: shank.plain
+  piece: rg230
+- what: a comb and a cross line in the polish on every curl end
+  seen: stripes 0.03 mm apart and a broken highlight where the wire swells into its ball
+  cause: the bench reads a wire every 0.025 mm and takes the nearest reading's width, stairs of 5 to 10 microns; and it splits a curl in stretches, one ending in the swelling
+  cure: give the wire its own points 0.003 mm apart (class Stroke), let no stretch end in the swelling, and swell with a curve that has no break in its bend
+  proof: roughness along the curl end 9.6 microns before, 0.7 after; the highlight runs through
+  element: motif.scroll
+  piece: rg230
+- what: five of ten printers refused the ring
+  seen: a V cut 0.05 mm wide in the collet, under the lip
+  cause: our own rounding of the lip began 0.03 mm below the girdle and cut a second step beside the seat
+  cure: begin the lip's round at the girdle, on the seat's own radius
+  proof: ten of ten printers say yes
+  element: head.bezel
+  piece: rg230

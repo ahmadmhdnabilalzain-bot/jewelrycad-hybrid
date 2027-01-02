@@ -21,10 +21,11 @@ import numpy as np  # noqa: E402
 import bench_exam  # noqa: E402
 import export  # noqa: E402
 import final_check  # noqa: E402
+import proof_run  # noqa: E402
 import proof_score_piece  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
-from bench import judging, machines, stone_plan, versions  # noqa: E402
+from bench import judging, machines, split, stone_plan, versions  # noqa: E402
 
 VERSIONS = ('standard', 'lightweight')
 SAME_VOLUME = 0.005          # share: the STL is the built metal cleaned for export, never more than this apart
@@ -42,6 +43,8 @@ class Refused(Exception):
 
 
 def one_file(folder: Path, pattern: str) -> Path:
+    if (whole := split.whole_file(folder, pattern)) is not None:
+        return whole
     found = sorted(folder.glob(pattern))
     if len(found) != 1:
         raise Refused(f'{folder.name}/: {len(found)} files match {pattern}, one is needed')
@@ -96,7 +99,7 @@ def same_metal(built, delivered) -> None:
 def held_to_order(piece, order: dict):
     """The piece's order with the run's kind, karat and size: the customer's order, not the builder's. The colour of the gold
     stays the build's: it is read on the photo, as an order (tools/proof_run.py) names none."""
-    kind = bench_exam.ORDER_KIND.get(order['kind'])
+    kind = bench_exam.ORDER_KIND[order['kind']] if order['kind'] in proof_run.KINDS else None   # the proof's own six
     if kind is None:
         raise Refused(f"a {order['kind']} is not one of the proof's kinds")
     if piece.order.kind != kind or piece.order.bangle != (order['kind'] == 'bangle'):
@@ -115,9 +118,9 @@ def outside_share(light, standard) -> float:
 
 
 def lighter_than(light, standard) -> None:
-    saved = 1 - abs(light.volume) / abs(standard.volume)
-    if not saved >= versions.MIN_SAVING:
-        raise Refused(f'saves {100 * saved:.1f} % of the gold: it is not a lighter version')
+    saved = abs(standard.volume) - abs(light.volume)
+    if not saved >= versions.LEAST_SAVED_MM3:                  # little is still offered (founder, row 122)
+        raise Refused(f'saves {100 * saved / abs(standard.volume):.1f} % of the gold: it is not a lighter version')
     extent = float(np.abs(np.ptp(light.bounds, 0) - np.ptp(standard.bounds, 0)).max())
     if not (extent <= SAME_EXTENT_MM and outside_share(light, standard) <= OUTSIDE):
         raise Refused('is not the same piece with metal taken out')
@@ -187,7 +190,11 @@ def check(spec: dict) -> dict:
                 raise Refused('no standard/ folder with the STL')
             reason = str(record.get('lightweight_reason') or '').strip()
             result['lightweight_reason'] = reason
-            if not reason:
+            grams = result.get('standard', {}).get('grams')
+            heavy = bench_exam.missing_weight(grams, None) if grams is not None else None
+            if heavy:
+                result['problems'].append(heavy)
+            elif not reason:
                 result['problems'].append('no lightweight version and no reason why none is safe')
             elif (standard_metal is not None and result['standard']['castable']
                   and lighter_exists(piece, standard_metal, out / 'signed' / 'recheck', spec['photo'])):

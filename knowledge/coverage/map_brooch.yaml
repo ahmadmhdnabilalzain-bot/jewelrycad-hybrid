@@ -1,0 +1,52 @@
+# Brooch: pins, joints, catches, plates; rows are in knowledge/decisions/.
+kind: brooch
+for: [brooch]
+asked: 'brooch|buckle|belt\b|scarf ring|hat (?:pin|ornament)'
+places:
+- decision: pin, joint and catch
+  axes: [pin]
+  rows: [brooch_first, brooch_pin_parts, brooch_pin_place, brooch_pin_fit]
+  state: weak
+- decision: weight and what is refused
+  axes: [grams]
+  rows: [brooch_weight_measured, brooch_refuse]
+  state: weak
+- decision: pad under joint and catch
+  axes: [finding]
+  rows: [brooch_joint_plate]
+  state: weak
+- decision: length and point
+  axes: [pin]
+  rows: [brooch_pin_point]
+  state: weak
+- decision: weight on cloth
+  axes: [fabric]
+  rows: [brooch_weight_on_fabric]
+  state: weak
+- decision: parts of a layered brooch
+  axes: [layers]
+  rows: [brooch_split_into_parts]
+  state: weak
+- decision: finish of the back
+  axes: [back]
+  rows: [brooch_back_finish]
+  state: weak
+- decision: which catch
+  axes: [weight, value]
+  rows: [brooch_catch_choice]
+  state: weak
+- decision: free standing parts
+  axes: [shape]
+  rows: [brooch_free_standing_parts]
+  state: weak
+- decision: cloth it is worn on
+  axes: [cloth]
+  rows: [brooch_worn_on_hat_or_scarf]
+  state: weak
+- decision: safety chain loop
+  axes: [value]
+  rows: [brooch_safety_chain]
+  state: weak
+- {decision: order of assembly, axes: [detail], rows: [brooch_back_assembly_order], state: weak}
+- {decision: belt buckle and waist clasp, axes: [strap], rows: [belt_buckle_build, gulf_belt, tr_bridal_belt], state: weak, only: [brooch]}
+- {decision: trembler spring, axes: [shared row], rows: [trembler_spring], state: weak, only: [brooch]}

@@ -239,23 +239,29 @@ def _read(left: np.ndarray, right: np.ndarray) -> Sections:
     return Sections(np.linalg.norm(q - p, axis=1), surface, depth, angle, lips)
 
 
+def walls(m: Mesh, seeds: Seeds) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Each section's directions right and up (n, 3), and its left and right wall as `_walk` gives them."""
+    P, half, axis = seeds[:3]
+    up = m.N[half // 3] + m.N[m.across[half] // 3]
+    up -= axis * np.einsum('ij,ij->i', up, axis)[:, None]
+    up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]
+    right = np.cross(up, axis)
+    inward = np.cross(m.N[half // 3], m.V[m.F[half // 3, (half % 3 + 1) % 3]] - m.V[m.F[half // 3, half % 3]])
+    flip = np.einsum('ij,ij->i', inward, right) < 0            # `half` belongs to the face on the left
+    other = m.across[half]
+    return (right, up, _walk(m, P, axis, np.where(flip, half, other), right, up),
+            _walk(m, P, axis, np.where(flip, other, half), right, up))
+
+
 def _sections(m: Mesh, seeds: Seeds) -> Sections:
     parts = []
     for start in range(0, len(seeds.P), CHUNK):
-        P, half, axis = (x[start:start + CHUNK] for x in seeds[:3])
-        up = m.N[half // 3] + m.N[m.across[half] // 3]
-        up -= axis * np.einsum('ij,ij->i', up, axis)[:, None]
-        up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]
-        right = np.cross(up, axis)
-        inward = np.cross(m.N[half // 3], m.V[m.F[half // 3, (half % 3 + 1) % 3]] - m.V[m.F[half // 3, half % 3]])
-        flip = np.einsum('ij,ij->i', inward, right) < 0            # `half` belongs to the face on the left
-        other = m.across[half]
-        parts.append(_read(_walk(m, P, axis, np.where(flip, half, other), right, up),
-                           _walk(m, P, axis, np.where(flip, other, half), right, up)))
+        parts.append(_read(*walls(m, Seeds(*(x[start:start + CHUNK] for x in seeds)))[2:]))
     return Sections(*(np.concatenate(column) for column in zip(*parts)))
 
 
-def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, min_area: float) -> list[dict]:
+def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, min_area: float,
+            short: list | None = None) -> list[dict]:
     """The chosen sections as cuts, narrowest first: neighbours of like width together, read by their median, if their
     walls cover min_area (what a patch must cover everywhere else in this check)."""
     here = np.flatnonzero(chosen)
@@ -269,6 +275,9 @@ def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, 
     walls = 2 * np.hypot(s.surface / 2, s.depth)[here] * length[here]
     area = np.bincount(label, weights=walls, minlength=count)
     out = [_told(P, s, here[label == n]) for n in np.flatnonzero(area >= min_area)]
+    if short is not None:               # half the area or more: one small change elsewhere brings it over or drops it
+        near = (area < min_area) & (area >= min_area / 2)
+        short += sorted((_told(P, s, here[label == n]) for n in np.flatnonzero(near)), key=lambda cut: cut['mm'])
     return sorted(out, key=lambda cut: cut['mm'])
 
 
@@ -279,9 +288,10 @@ def _told(P: np.ndarray, s: Sections, rows: np.ndarray) -> dict:
             'surface_mm': round(float(s.surface[k]), 3), 'depth_mm': round(float(s.depth[k]), 3)}
 
 
-def find(metal, min_area: float = castability.MIN_PATCH_AREA) -> tuple[list[dict], list[dict]]:
+def find(metal, min_area: float = castability.MIN_PATCH_AREA, short: list | None = None) -> tuple[list[dict], list[dict]]:
     """metal: the written piece (trimesh, mm). Returns the V cuts open between 60 and 120 degrees, and the other narrow
-    marks with two lips (wider open, or with a round or flat floor), which nothing here can judge."""
+    marks with two lips (wider open, or with a round or flat floor), which nothing here can judge.
+    short: a list to fill with the V cuts whose walls cover less than min_area but at least half of it."""
     m = _connected(metal)
     seeds = _seeds(m)
     if not len(seeds.P):
@@ -291,4 +301,4 @@ def find(metal, min_area: float = castability.MIN_PATCH_AREA) -> tuple[list[dict
     vee = s.mm <= V_SHAPE * s.surface
     cut = real & vee & (s.open_deg >= OPEN_DEG[0]) & (s.open_deg <= OPEN_DEG[1])
     other = real & ~cut & (s.open_deg > OPEN_DEG[0])
-    return _joined(seeds.P, seeds.length, s, cut, min_area), _joined(seeds.P, seeds.length, s, other, min_area)
+    return _joined(seeds.P, seeds.length, s, cut, min_area, short), _joined(seeds.P, seeds.length, s, other, min_area)

@@ -1,0 +1,489 @@
+# Findings, lettering, wear and fit. Format: the header of settings.yaml in this folder.
+decisions:
+
+  name_cut_out_floors:
+    question: How thin may a letter stroke and a letter's opening be on a name cut out of sheet?
+    when: a name necklace or cut-out word
+    for: [motif.lettering]
+    page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
+    answer: "Cut out: strokes 0.6-0.8 mm (never under 0.5, the floor for a free design element), openings 0.4-0.5 mm (under 0.4 fills in casting); a letter backed by a plate may be 0.35 wide; Arabic cut-outs from name_plate are refused by readers, so raise the name on a plate"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); our pierced-sheet floors (techniques.yaml openwork.lattice)"
+    agrees:
+      - {at: 'lettering:GAUGES.cut_out.stroke', value: 0.6}
+      - {at: 'lettering:GAUGES.cut_out.eye', value: 0.4}
+    supersedes: []
+
+  raised_and_engraved_letters:
+    question: How wide, how high or deep, and how far apart are raised or engraved letters?
+    when: "a word on a ring, plate, signet or back; names, a verse or a pattern hand cut on the outside of a band, bangle, cuff or disc; will it wear off"
+    for: [motif.lettering, ring.signet, relief.sigil, head.signet_table]
+    page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
+    answer: "Strokes 0.4-0.5 mm (bureau floor 0.35), openings inside a letter 0.25-0.3, between letters 0.35-0.4 (bureau floor 0.3); raised up to 0.45 (never over 0.6), engraved up to 0.5 and no deeper than twice the width, 0.9 mm of metal left under (bureau floor 0.6); round the edges of the letters"
+    grade: B
+    basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); our floors from the engraving technique and casting rows lie inside them"
+    agrees:
+      - {at: 'lettering:GAUGES.raised.stroke', value: 0.4}
+      - {at: 'lettering:GAUGES.raised.depth', value: 0.45}
+      - {at: 'lettering:GAUGES.engraved.depth', value: 0.5}
+      - {at: 'lettering:GAUGES.engraved.web', value: 0.35}
+    supersedes: []
+
+  cufflink_size:
+    question: How big is a cufflink face, and how long is the cufflink from front to back?
+    when: cufflinks (sleeve buttons)
+    for: [cufflinks]
+    page: 'agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)'
+    answer: "Faces 10-19 mm, front to back 16-26 mm over all; ask the shirt cuff's thickness and leave the stem that plus 2 mm clear"
+    grade: A
+    basis: museum pairs with sizes (V&A O378224 to O378228, O322130, O322132); no code holds it
+    agrees: []
+    supersedes: []
+
+  earring_weight:
+    question: How heavy an earring do customers accept, in grams each?
+    when: any earring, above all a large or solid one; too heavy for the earlobe
+    for: [earring]
+    page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
+    answer: "One earring: 1-4 g all day, 5-7 g for a few hours, 8 g or more only briefly; over 7 g hollow or pierce it, and measure the model's volume times the alloy's density"
+    grade: C
+    basis: a jeweller's guide, search result not opened; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  brooch_pin_place:
+    question: Where on the back does a brooch pin go, and which way does the catch open?
+    when: any brooch or lapel pin; where the joint and catch go so the pin points the right way
+    for: [brooch]
+    page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
+    answer: "Joint and catch in the top third of the brooch's height (higher is steadier), catch opening downward; for a right handed wearer the joint on the left seen from behind; a long narrow brooch carries the pin along its length; a very heavy one takes two pins or a vertical one; measure both heights on the model"
+    grade: B
+    basis: "C. Lewton-Brain, 'Pinback Placement Hints' (Ganoksin), opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  hook_and_lever_back:
+    question: What size is a bought ear hook or lever back?
+    when: a drop earring on a hook or lever back
+    for: [earring.drop, earring.chandelier, finding.french_hook, finding.lever_back, finding.kidney_wire]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "French hook about 18-24 mm tall, wire 0.76 mm (20-22 ga), light drops only; lever back about 16-18 mm; bought, not cast: ask which part will be fitted and measure it"
+    grade: C
+    basis: bought-part sizes; measure the part
+    agrees:
+      - {at: 'findings:RULES.hook_wire', value: 0.76}
+      - {at: 'findings:RULES.hook_height', value: 20.0}
+      - {at: 'findings:RULES.lever_height', value: 16.0}
+    supersedes: []
+
+  child_small_parts:
+    question: Which loose part of a child's piece is a choking hazard?
+    when: the wearer is a child
+    for: [child]
+    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
+    answer: "Any part that fits in the 31-32 mm test cylinder (31.7); none may come off for a child under three, and a child's chain breaks away under a pull; measure each part and have the standard checked"
+    grade: C
+    basis: Canada's schedule and ASTM F2923, search results not opened; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  signet_head_size:
+    question: How wide and thick is a man's signet ring head?
+    when: a signet ring is designed
+    for: [ring]
+    page: 'knowledge/expert/design_vocabulary/designer_questions.csv'
+    answer: "About 12 mm wide and about 3 mm thick in the middle where the seal is cut (range 2.5 to 3.5); a seal is cut mirrored and about 1 mm deep when lasered. Better, measure a ring the customer likes, or ask the engraver"
+    grade: C
+    basis: "Ganoksin Orchid signet ring threads (https://orchid.ganoksin.com/); search excerpt, page not opened; ask the engraver for the depth of a hand-cut seal; no code holds it"
+    agrees: []
+    supersedes: [DQ-004]
+
+  cut_down_setting:
+    question: What is a cut down setting?
+    when: stones in a row or field have the metal cut away round them
+    for: [stones]
+    page: 'agent/skills/stones.md'
+    answer: "The metal round the stones is bright cut away so that only small beads or hooks hold them and the sides of the stones stay open. Ask the setter whether they cut it by hand"
+    grade: C
+    basis: "trade glossaries (https://www.langantiques.com/university/); search excerpt, page not opened; no code holds it"
+    agrees: []
+    supersedes: [DQ-020]
+
+  letters_overlap:
+    question: How far must letters overlap or touch so a cut or cast name does not crack at the joints?
+    when: a name pendant, bracelet or monogram joined edge to edge
+    for: [motif.lettering, engraving]
+    page: agent/skills/wearing.md#Children, small letters, small safe sizes
+    answer: Overlap neighbours by at least the stroke width (0.6 to 1.0 mm), never a point or edge touch; a dot or accent gets its own bridge of the stroke width. Measure each joint on the STL; ask the caster
+    grade: C
+    basis: wearing.md (our judgement) and lettering.md section 4; no published overlap found; ask the caster
+    agrees: []
+    supersedes: []
+
+  name_cast_or_cut:
+    question: Is a name pendant cast, or cut from sheet by saw or laser?
+    when: choosing how a name or word pendant is made
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Cut from 0.7 to 1.1 mm sheet for a flat plain script: wrought sheet is tougher and takes a better polish than cast. Cast when the letters have depth, rounded strokes, raised parts or stones, with strokes 1.0 mm or more. This pipeline delivers a cast STL: give the 2D outline too if the maker cuts; ask the maker and measure it on the model'
+    short: "Flat plain script: cut from 0.7-1.1 sheet (wrought is tougher, polishes better). Cast for depth, rounded strokes, raised parts or stones, strokes 1.0+. We deliver cast STL: add 2D outline if cut; ask maker, measure."
+    grade: C
+    basis: 'Orchid thread 45904 (forum, opened): cast metal is more brittle than wrought and polishes worse; sheet thickness from shop listings (wearing.md, UNCONFIRMED); the choice is our judgement'
+    agrees: []
+    supersedes: []
+
+  stones_on_letters:
+    question: Can stones be set along the letters of a name, and how wide must the strokes be?
+    when: diamonds or stones on a name, initial or letter pendant
+    for: [motif.lettering, stones]
+    page: agent/skills/stones.md
+    answer: 'Yes, on broad strokes only: stroke = stone + 1.0 mm (about 2.0 to 2.3 for 1.0 to 1.3 stones) and 0.4 to 0.6 under the culet; pave with beads, never on hairlines or joins; the letter is then 1.2 to 1.6 thick. Ask the setter; measure it on the model'
+    grade: C
+    basis: metal_left_for_the_setter (Ganoksin bench articles) applied to a stroke; the depth is our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  lettering_vertical_and_loops:
+    question: Where do the chain loops go on a vertical name or a single initial, and what keeps it upright?
+    when: a name read downwards, a vertical pendant, one letter on a bail
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: One loop (or a bail) on the top letter, above the centre of mass; if the name leans, move the loop sideways until it hangs level (bench.hanging shows the tilt); two loops at the ends only for a level name. Loop inside 1.5 to 2.0 mm; measure
+    grade: C
+    basis: our judgement from pend_name_letters and pend_hang_level; measure on the STL
+    agrees: []
+    supersedes: []
+
+  dot_of_latin_letter:
+    question: What is done with the dot of an i or j, or an accent, on a cut or cast name?
+    when: i, j, accents and diacritics in a cut-out word
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Bridge it: join the dot to its letter or a neighbour with a neck as wide as the stroke, or turn the dot into a stone or a heart joined the same way; never leave it loose. Measure the neck, 0.6 to 1.0 mm; ask the caster'
+    grade: C
+    basis: our judgement from name_cut_out_floors and lettering.md; ask the caster
+    agrees: []
+    supersedes: []
+
+  handwriting_to_pendant:
+    question: How do a handwriting sample or a signature become a pendant that casts?
+    when: a child or parent handwriting, a signature, a drawing turned into jewellery
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: Ask for a flat, sharp scan at full size; trace the line (bench.rectify), thicken every stroke to 0.8 to 1.2 mm, join loose pieces and keep the hand irregular; 25 to 50 mm long. Show the outline before modelling; ask the customer and measure
+    grade: C
+    basis: our judgement on the name_cut_out_floors floors; ask the customer
+    agrees: []
+    supersedes: []
+
+  two_names_one_pendant:
+    question: How are two or more names put on one pendant without reading as one word?
+    when: couples or family names on one piece
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: Stack them, or put them on two lines or interlocked rings, with a heart or small mark between; space between names wider than the space inside a word (1.5 to 2 letter widths); join by one bridge or a shared frame 0.8 to 1.0 wide; ask the customer the order; measure it on the model
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  inside_inscription_size:
+    question: How tall must an inscription inside a ring be so it stays readable after wear?
+    when: "engraving inside a ring or bracelet, a date or words on the inside face; how tall the lettering must be to stay readable"
+    for: [motif.lettering, ring, engraving]
+    page: agent/skills/lettering.md
+    answer: Letters 1.5 to 2.5 mm high, line 0.2 to 0.3 wide and 0.2 to 0.3 deep, on a flat or gently domed inside at least 0.5 mm wider than the letters; usually engraved or laser marked after casting, never cast. Ask the engraver; measure it on the model
+    grade: C
+    basis: "our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver; an inside ring engraver lists 1.5 to 2.0 mm a character (search excerpt, page not opened)"
+    agrees: []
+    supersedes: []
+
+  text_on_a_worn_ring:
+    question: Should lettering on a ring be raised, engraved or pierced, given that rings are rubbed every day?
+    when: choosing the lettering technique for a ring or a man signet with words
+    for: [motif.lettering, ring, relief.sigil]
+    page: agent/skills/medals.md
+    answer: Engraved (0.4 to 0.5 deep) or raised low inside a raised border lasts longest; high raised letters wear flat first; pierced lettering only on a wide band with a frame each side, strokes 0.8 or more. Say the wear; ask the customer and measure
+    grade: C
+    basis: medals.md (the rim takes the wear, judgement) and raised_and_engraved_letters floors; no published wear data; ask the caster
+    agrees: []
+    supersedes: []
+
+  karat_order_questions:
+    question: What should the customer send with an order besides a photo?
+    when: 'starting an order from a picture: what to ask'
+    for: [every]
+    page: agent/skills/reading_the_card.md
+    answer: Metal and karat and colour, size (finger, wrist, length) measured, budget or target grams, stone kinds and sizes or whether theirs are used, wording spelled out, who wears it and when, a second view or the back if they have it, a date. Ask before modelling
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  delivery_time_custom:
+    question: How long does a custom piece take from model to delivery?
+    when: quoting a lead time to a customer
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: "About 4 to 6 weeks after the design is approved; a simple solitaire with the stone in stock 3 to 4; complex or multi stone work 8 or more. Quote only after the caster and setter give theirs; ask them"
+    grade: C
+    basis: "retail jewellers' own pages on custom rings (Whiteflash and others) (search excerpt, page not opened); not a trade standard"
+    agrees: []
+    supersedes: []
+
+  monogram_order_and_interlace:
+    question: How are the initials of a monogram arranged and interlaced so they read in the right order?
+    when: a Latin monogram or cipher of two or three letters, interlocked or stacked initials
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Three letters: the surname larger in the middle, first name left, middle right; two letters: equal or the first in front. Customs differ, so copy the photo or ask. Interlaced strokes go over and under in turn as one outline, 0.35 to 0.5 gap at crossings or fully joined; measure it on the model'
+    short: "Three letters: surname larger in middle, first name left, middle right; two: equal or first in front. Customs differ: copy photo or ask. Interlace over/under as one outline, 0.35-0.5 gap at crossings or joined; measure."
+    grade: C
+    basis: lettering.md section 6 (an etiquette page it cites, and design_craft monogram_composition); the gap is our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  split_shank_proportions:
+    question: How wide and how far down does a split shank part?
+    when: split shank or double band ring that divides towards the stone
+    for:
+    - shank.split
+    page: knowledge/design_grammar/grammar.yaml
+    answer: 'Gentle curve; widest gap at most 60% of the stone''s girdle diameter. Split starts 8-14 below the head
+      base, arms 1.4 to 1.8. Keep a plain section at the bottom: split nearly to the bottom, resizing over half a
+      size means rebuilding; measure the photo'
+    grade: C
+    basis: https://www.bezambar.com/blog/split-shank-engagement-ring opened; 8-14 and 1.4-1.8 from a holycome.com
+      search excerpt; grammar.yaml gives fork 40-75 degrees
+    agrees: []
+    supersedes: []
+
+  rolling_ring_band_size:
+    question: How big are the loops of a rolling trinity?
+    when: Russian wedding, three interlocked hoops
+    for:
+    - ring.stacking
+    page: agent/skills/other_pieces.md#Stiffness of any large thin piece
+    answer: 'Larger than the finger size: inner diameter about wanted size plus metal section, 1.5-2.5 sizes up: 1.5
+      for 1.5 mm half-round, nearly 2.5 for 8 gauge. Three separate closed rings, assembled interlinked; ask the caster,
+      trial and measure'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/making-rolling-ring/41323 opened; https://orchid.ganoksin.com/t/sizing-triple-russian-wedding-rings/44896
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  puzzle_ring_build:
+    question: Can a puzzle ring be cast, and how is it made?
+    when: puzzle ring or Turkish wedding ring of 4 or more woven bands
+    for:
+    - ring.stacking
+    page: 'agent/skills/assembly.md#Ask before modelling: one casting or parts?'
+    answer: 'Not one fused casting. Bench: bend 4 wires on a jig, assemble the knot, then solder the shanks at the
+      back; fitting the pattern is the hard part. Casters also cast open bands, loop, then solder. Every band resizes;
+      ask the caster for a proven pattern'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/puzzle-ring-fabricating-process/34381 opened; cast-then-looped from https://orchid.ganoksin.com/t/interlocking-rings/7229
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  chevron_band_fit:
+    question: How is a chevron or wishbone band made to fit against another ring?
+    when: chevron, V band, wishbone or contour wedding band beside an engagement ring
+    for:
+    - ring.band.chevron
+    page: agent/skills/measuring.md#1. Camera of a ring
+    answer: The V follows the outline of the other ring's setting, meeting along its length, not at one point, and
+      passing below it. Ask for the ring, or measure top and side photos; same ring size. Soften the point; resizing
+      can change the angle
+    grade: C
+    basis: https://aviediamonds.com/blogs/wedding-bands/chevron-and-v-shaped-wedding-bands opened (seller page); same
+      size from a diamondstudio.com search excerpt
+    agrees: []
+    supersedes: []
+
+  two_finger_ring_bores:
+    question: How is a two-finger or bar ring made comfortable?
+    when: two finger ring, bar ring, double ring or knuckle ring, comfort between the fingers
+    for:
+    - ring.signet
+    page: agent/skills/other_pieces.md#Two-finger (double) ring, knuckle ring
+    answer: Measure each finger with the two side by side. Two separate comfort-fit bores, centres about 18-22 mm
+      apart, inner wall 1.2 or more, bridge only above, edges between fingers rounded. It cannot be resized; measure
+    grade: C
+    basis: agent/skills/other_pieces.md (our judgement) and knowledge/expert/design_vocabulary/design_craft.yaml#comfort_between_fingers;
+      no web page opened
+    agrees: []
+    supersedes: []
+
+  poison_ring_lid:
+    question: How is the box lid of a poison ring or locket ring hinged and shut?
+    when: poison ring, compartment ring, ring with an opening box lid
+    for:
+    - ring.signet
+    - ring.cocktail
+    page: 'agent/skills/other_pieces.md#Objects: box, case, thimble, small vessel'
+    answer: Box and lid cast apart; hinge of 3 or more knuckles on a bought pin, catch opposite, lip so the lid seats
+      flush, gap 0.1 to 0.2; snap or catch is fitted at the bench, not trusted as cast; ask the caster
+    grade: C
+    basis: agent/skills/other_pieces.md box section; nobbier.com and hallmarksociety.com search excerpts only (hinge
+      one side, catch other, flush lid)
+    agrees: []
+    supersedes: []
+
+  toe_ring_open:
+    question: What size is a toe ring, and should it be open?
+    when: toe ring, open ring for a toe
+    for:
+    - anklet
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: 'Take the toe measure in the evening. Sizes run about US 1-7, inside 12.4 to 17.3 mm. Unsure: open band
+      with a small gap, eased closed, seldom bent. Rounded edges, low profile. Ceremonial Indian toe rings reach 45
+      by 32'
+    grade: C
+    basis: https://peelerie.com/blogs/news/solid-gold-toe-ring-facts opened (seller page); https://collections.vam.ac.uk/item/O1345989/
+    agrees: []
+    supersedes: []
+
+  ai_picture_impossible_details:
+    question: Is this an AI-generated jewellery picture, and which details in it cannot be made in gold?
+    when: AI image or render with floating stones, claws that hold nothing, paper-thin metal, parts in mid air, front
+      and side that do not match
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/judgement.md#Settle in this order
+    answer: 'Check each: stone with no claw, bezel or seat; claws not over the girdle; metal under the karat floor;
+      parts joined to nothing; a pattern that dissolves or changes between repeats; stone cuts that do not exist;
+      impossible scale against the finger. Keep the silhouette and what the customer values, redraw the construction,
+      say what changed'
+    short: 'Check: no claw/bezel/seat; claws not over girdle; metal under karat floor; parts joined to nothing; dissolving
+      repeats; cuts that do not exist; impossible scale. Keep silhouette and what customer values, redraw construction,
+      say what changed.'
+    grade: C
+    basis: https://cadjewelleryskills.com/cad-jewellery-skills-how-to/what-to-do-when-ai-jewellery-image-cannot-be-made
+      opened (thin metal, claws not holding, unreal stone shapes, floating metal, proportion); the list of checks
+      is our judgement; ask the customer which parts matter
+    agrees: []
+    supersedes: []
+
+  floating_stone_or_unsupported_part:
+    question: 'A stone or part in the photo floats with nothing holding it: how do I support it in the model?'
+    when: floating stone, hovering diamond, unsupported petal, ball or drop, part joined to nothing, invisible setting
+      look
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/back.md#Decide it in this order
+    answer: 'Nothing floats: every stone gets claws, bezel, bar or channel and every metal part joins the body by
+      a real section at or over the floors. Hide the support behind or under: a peg head, bridge, rail or back plate,
+      out of the front view. Never model a tension hold in soft gold to fake it; render front and side and show the
+      customer'
+    short: 'Nothing floats: every stone claws, bezel, bar or channel; each part joined at or over floors. Hide support
+      behind/under (peg head, bridge, rail, back plate). Never fake tension in soft gold; show customer front and
+      side renders.'
+    grade: C
+    basis: agent/CHECKLIST.md (every stone held), cadjewelleryskills.com article above (supporting structure underneath
+      for a floating look, opened); heads.yaml tension row for why soft gold does not hold by tension; our judgement;
+      ask the setter
+    agrees: []
+    supersedes: []
+
+  karat_colour_from_photo:
+    question: Can the gold karat and colour be read from a photo?
+    when: what karat is this, is it 18k, 21k or 22k, yellow, white or rose, real or plated, from a picture only
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/gold_production/hallmarking.csv
+    answer: 'No for karat: a photo shows surface light, not the metal; a readable stamp is only a claim. Colour seen
+      may be lighting, plating or rhodium, so take it as the wished look, not the alloy (white gold, silver and platinum
+      look alike). Ask karat and colour; to know an old piece''s metal, a jeweller tests it (XRF, acid)'
+    short: 'Karat: no, photo shows surface, not metal; a stamp is only a claim. Seen colour may be light, plating
+      or rhodium: take as wished look, not alloy (white gold, silver, platinum alike). Ask karat and colour; old piece:
+      jeweller tests (XRF, acid).'
+    grade: C
+    basis: https://jewelryidentifier.io/can-an-app-tell-if-jewelry-is-real-gold opened (photo cannot prove purity,
+      stamp is a claim, XRF and acid limits); the white-metal and lighting line is our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  solid_or_hollow_from_photo:
+    question: Can I tell from a photo whether the piece is solid or hollow?
+    when: thick dome, bangle, hoop, bead or chunky chain in a picture; how heavy is it, solid or hollow
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
+    answer: 'Not from the front. Hints only: a seam, vent hole, open back, dent, or a large form sold as light. Ask
+      for a back photo and the weight in grams; weight far under volume x density means hollow or stamped. With no
+      answer choose by the gram budget, state solid or hollow and the grams on the order'
+    short: 'Not from the front; seam, vent, open back, dent are hints. Ask back photo and grams (far under volume
+      x density: hollow or stamped). No answer: choose by gram budget, state solid/hollow and grams.'
+    grade: C
+    basis: our judgement and the gulf_light rows; https://jewelryidentifier.io/can-an-app-tell-if-jewelry-is-real-gold
+      opened (hollow parts distort a density test, so weigh and ask); ask the customer
+    agrees: []
+    supersedes: []
+
+  model_checked_against_photo:
+    question: How do I check that the finished model matches the photo?
+    when: compare render with the picture, overlay, what is missing or wrong before sign-off
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#5. What the build still misses
+    answer: 'Render through the photo''s fitted camera and run edges.compare: red is in the photo not the build, blue
+      in the build not the photo. Zoom on every line; check outline, openings, stone count and place, depth from the
+      side. No red does not prove nothing is missing: also look at the render beside the photo'
+    short: 'Render through fitted camera, edges.compare: red = photo not build, blue = build not photo. Zoom each
+      line; outline, openings, stone count/place, side depth. No red does not prove nothing missing: also view render
+      beside photo.'
+    grade: B
+    basis: agent/skills/measuring.md section 5 and agent/skills/reading_the_card.md (our own judged runs); no code
+      holds the list; no code holds it
+    agrees: []
+    supersedes: []
+
+  sculpt_software_choice:
+    question: "Which software suits sculpting a face or figure, and which suits a band or setting?"
+    when: "modelling program for a head, animal or figure against bands, shanks and settings"
+    for: [every]
+    page: 'knowledge/expert/gold_production/factory_file_requirements.csv'
+    answer: "Sculpt faces, animals and foliage in a sculpting program (ZBrush, or Blender sculpt); build bands, heads and seats in exact CAD (Rhino or Matrix, or this engine's bench tools), where sizes are typed, not pushed by hand. Join them, check one watertight solid and export STL"
+    grade: C
+    basis: "our practice and judgement; job adverts and print services name Rhino, Matrix and ZBrush (factory_file_requirements.csv)"
+    agrees: []
+    supersedes: []
+
+  brand_design_copy:
+    question: "The photo is a famous brand design or logo: may I copy it?"
+    when: "a replica of a luxury house or designer piece, a brand logo, a well known signature design"
+    for: [every]
+    page: 'FOUNDER_INSTRUCTIONS.md'
+    answer: "Do not copy it on the customer's word: a brand design or logo belongs to its owner. Name the house it resembles and ask for its written permission; until seen, offer an original in that style with no signature motif, name or logo. Not legal advice"
+    grade: C
+    basis: "founder ledger #20, #126 (a copy of a protected brand piece only once the written permission has been seen); no statute opened"
+    agrees: []
+    supersedes: []

@@ -161,6 +161,26 @@ def test_flatten_refuses(clay):
     raises('strength', W.flatten, clay, CAM, outline, strength=0)
 
 
+def test_a_part_is_made_deeper_by_mm_and_stays_one_clean_body():
+    clay, toward = head(), CAM.rot[2]
+    apex = on_ball(*toward)
+    got, report = W.deepen(clay, CAM, {'apex': (apex, 1.5)}, reach=8.5, hold=[(4.5, 3.5, -2.0)])
+    new, mid, kept = got.distance([apex + 1.5 * toward, apex + .8 * toward, (4.5, 3.5, -2.0)])
+    assert abs(new) < .1 and mid < 0 and abs(kept) < .02, report
+    assert abs(report['apex']['moved_mm'] - 1.5) < .01 and report['apex']['thick_mm'] > 3, report
+    assert np.linalg.norm(CAM.project(apex + 1.5 * toward)[0] - CAM.project(apex)[0]) < 1.5 * CAM.px_per_mm * .1
+    body = got.mesh()
+    assert body.is_watertight and len(body.split(only_watertight=False)) == 1
+    flat, _ = W.deepen(clay, CAM, {'apex': (apex, -1.2)}, reach=8.5)
+    assert abs(flat.distance([apex - 1.2 * toward])[0]) < .1
+
+
+def test_a_push_that_leaves_too_thin_a_wall_is_refused():
+    clay, face = bumpy(thick=0.5), Camera(np.eye(3), 150.0, 6000.0, 500, 700, 1000, 1400)      # bottom at -0.8
+    top = np.array([0.0, 0.0, -clay.distance([(0.0, 0.0, 0.0)])[0]])
+    raises('thick', W.deepen, clay, face, {'middle': (top, -0.42)}, reach=5.0, hold=[(x, y, -0.8) for x in (-.6, 0, .6) for y in (-.6, 0, .6)])
+
+
 if __name__ == '__main__':
     CLAY = head()
     test_marks_land(CLAY)
@@ -171,4 +191,6 @@ if __name__ == '__main__':
     test_flatten()
     test_flatten_keeps_a_thin_wall()
     test_flatten_refuses(CLAY)
+    test_a_part_is_made_deeper_by_mm_and_stays_one_clean_body()
+    test_a_push_that_leaves_too_thin_a_wall_is_refused()
     print('ok')

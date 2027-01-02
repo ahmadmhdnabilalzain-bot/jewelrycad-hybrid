@@ -185,4 +185,76 @@ for k, graded in ((3, False), (int(0.01 * n), True)):
     assert (st['turn_surface_deg'] == st['turn_wide_deg'] == 20.0) == graded, (k, st)
     assert graded or st['turn_wide_deg'] == 0.0, (k, st)
 
+# PC-10: a ball of flat facets about 3 mm wide, cut into triangles under 0.1 mm, is as faceted as before
+ball = trimesh.creation.icosphere(subdivisions=1, radius=5.0)
+for _ in range(6):
+    ball = ball.subdivide()                     # midpoints stay on the flat facets
+got = D.measure(ball)
+assert got['turn_surface_deg'] > D.PRINTER['turn_deg'], got
+assert any(f.startswith('turn p95') for f in D.printer_ready(got)['fails']), got
+assert len(D.graded_pairs(ball)['turn'][1])
+
+# ... and counting more flat pairs never makes a verdict better: triangles too narrow for the printer, on flat facets wide
+# enough to count since PC-10, turning 0.2 deg, leave the same coarse surface refused (a ring passed on 4.95 that was
+# refused on 5.03)
+def _stats_of(easy):
+    t = np.radians(np.r_[np.full(1000, 1.0), np.full(100, 10.0), np.full(easy, 0.2)])
+    h, wide = np.r_[np.full(1100, 0.3), np.full(easy, 0.05)], np.full(1100 + easy, 0.3)
+    return D._stats(t, t / h, h, np.ones(len(t), bool), wide)
+
+
+assert _stats_of(0)['turn_surface_deg'] == _stats_of(5000)['turn_surface_deg'] == 10.0, (_stats_of(0), _stats_of(5000))
+
+# PC-10: creases of 40 deg or more that run on like a curve cut coarsely are not proven, by name; real edges are
+def _split(m, n):
+    for _ in range(n):
+        m = m.subdivide()
+    return m
+
+
+for name, mesh in (('icosahedron', _split(trimesh.creation.icosphere(subdivisions=0, radius=5), 4)),
+                   ('hex wire', trimesh.creation.cylinder(radius=1.0, height=10, sections=6))):
+    got = D.printer_ready(D.measure(mesh))
+    assert any(f.startswith('faceting not proven') and ' at (' in f for f in got['fails']), (name, got)
+collet = trimesh.boolean.difference([trimesh.creation.box((4, 4, 2)), trimesh.creation.box((3, 3, 3))])
+chamfered = trimesh.convex.convex_hull([(x * a, y * b, z * c) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)
+                                        for a, b, c in ((3, 2.8, .8), (2.8, 3, .8), (2.8, 2.8, 1))])
+stroke = trimesh.convex.convex_hull([(x, y, z) for x in (0, 8) for y, z in (
+    (-.5, 0), (.5, 0), (.5, .3), (-.5, .3), (.3, .5), (-.3, .5))])          # a chamfered letter stroke (met451447)
+for name, mesh in (('princess collet', collet), ('chamfered plate', chamfered), ('chamfered stroke', stroke)):
+    assert D.measure(mesh)['faceting']['n'] == 0, (name, D.measure(mesh)['faceting'])
+# ... and the quality gate's reject names the faceting's own place and count, not the coarsest chord cell
+from cad import quality
+
+ico = _split(trimesh.creation.icosphere(subdivisions=0, radius=5), 4)
+[r] = [r for r in quality.detail_check(ico)['rejects'] if 'faceting not proven' in r['what']]
+found = D.measure(ico)['faceting']
+assert (r['value'], r['bar']) == (found['n'], 0) and np.allclose(r['where'], found['places'][0]['at'], atol=0.05), r
+# A seat's creases are the stone's own cut (the notch a pointed stone presses into its claw: flat planes 0.15 mm
+# wide turning 51, 55 and 51 deg), not a curve cut coarsely: told apart by the stone the builder declares
+import export                                                                            # noqa: E402
+import seats                                                                             # noqa: E402
+from cad.bracelets import seat                                                           # noqa: E402
+
+basket = seat.basket('pear', 6.4, 4.1)
+# (the basket's own seat is cut with the library's smooth cutter and leaves no notch: the claw is pressed here)
+claw = m3d.Manifold.cylinder(3, .5, .5, 64).translate((3.2, 0, -2)) - seat.gem_solid(basket.stone, seat.FIT)
+notched = seats.manifold_to_trimesh(claw.refine_to_length(0.08))
+seen = D.measure(notched)['faceting']
+assert seen['n'] > 0, 'the notch is not there to judge'
+assert D.measure(notched, stones=[basket.stone])['faceting'] == {'n': 0, 'places': []}
+# ... and nothing else is excused. A stone elsewhere, the same stone 0.2 mm off its seat, or another stone: judged
+for wrong in (export.Stone('pear', (6.4, 4.1), (30, 0, 0), (0, 0, 1), 'prong', (1, 0, 0)),
+              export.Stone('pear', (6.4, 4.1), (0, 0, .2), (0, 0, 1), 'prong', (1, 0, 0)),
+              export.Stone('round', (4.0,), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))):
+    assert D.measure(notched, stones=[wrong])['faceting']['n'] == seen['n'], wrong
+# the planted coarse curves stand, with stones declared, inside them as well as beside them
+for name, mesh in (('icosahedron', _split(trimesh.creation.icosphere(subdivisions=0, radius=3), 4)),
+                   ('hex wire', trimesh.creation.cylinder(radius=1.0, height=10, sections=6))):
+    alone = D.measure(mesh)['faceting']
+    for stone in (basket.stone, export.Stone('princess', (4.0, 4.0), (0, 0, 0), (0, 0, 1), 'prong', (1, 0, 0))):
+        assert alone['n'] and D.measure(mesh, stones=[stone])['faceting'] == alone, (name, stone.shape)
+# ... and the gate passes its stones on: the seat's creases are not refused there either
+assert any(f.startswith('faceting') for f in quality.detail_check(notched)['failing'])
+assert not any(f.startswith('faceting') for f in quality.detail_check(notched, stones=[basket.stone])['failing'])
 print('detail_metrics ok')

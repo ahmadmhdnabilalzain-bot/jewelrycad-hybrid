@@ -8,8 +8,7 @@ import { SizeInput, emptySize, sizeMissing, type SizeValue } from "./SizeInput";
 import { sizeKind } from "@/lib/sizes";
 import type { PieceType } from "@/lib/types";
 
-const PIECES: PieceType[] = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "auto"];
-export function StartForm() {
+export function StartForm({ kinds }: { kinds: PieceType[] }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -93,7 +92,7 @@ export function StartForm() {
       <div className="section">
         <span className="label" id="piece-label">2. What is it?</span>
         <div className="chips" role="group" aria-labelledby="piece-label">
-          {PIECES.map((p) => (
+          {kinds.map((p) => (
             <button key={p} type="button" className="chip" aria-pressed={piece === p} onClick={() => choosePiece(p)}>
               {PIECE_LABEL[p]}
             </button>

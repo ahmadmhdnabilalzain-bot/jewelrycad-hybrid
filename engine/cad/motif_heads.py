@@ -1,4 +1,6 @@
-"""Openwork motif heads (brief 17): the four-point star, the double wire loop, the mirrored scrolls and the ginkgo
+"""Old path, not for the workbench: each head is one training piece at its own size (agent/METHOD.md section 4).
+
+Openwork motif heads (brief 17): the four-point star, the double wire loop, the mirrored scrolls and the ginkgo
 leaf under a cluster. Each is drawn as the motif itself (windows, loops, curls, veins), set with the reading's stones
 by cad.heads and sunk into what carries it.
 
@@ -80,9 +82,9 @@ def _cup(shape: m3d.Manifold, centre: tuple, radius: float, lift: float) -> m3d.
     return shape.refine_to_length(REFINE_MM).warp_batch(rise)
 
 
-def _bezel(stone_d: float, base: float) -> Part:
+def _bezel(stone_d: float, base: float, karat: int) -> Part:
     """The tube bezel at the head's middle, its foot sunk into the carrier."""
-    head = H.bezel_head("round", stone_d, stone_d)
+    head = H.bezel_head("round", stone_d, stone_d, karat=karat)
     frame = np.eye(4)
     frame[2, 3] = base - SINK - head.meta["bottom"]
     return H.place(head, frame)
@@ -153,8 +155,8 @@ def _stone_count_is(d: dict, e: dict, count: int) -> None:
 
 # --- the four-point star (rg154) --------------------------------------------------------------------------------
 
-def _star_centre(stone_d: float, prongs: int, base: float) -> Part:
-    head = H.claw_head("round", stone_d, stone_d, n_claws=prongs)
+def _star_centre(stone_d: float, prongs: int, base: float, karat: int) -> Part:
+    head = H.claw_head("round", stone_d, stone_d, n_claws=prongs, karat=karat)
     girdle = base + STAR_PETAL["clear"] + STAR_GIRDLE_OVER_PETAL
     return _raised(head, girdle - head.stones[0].position[2])
 
@@ -179,7 +181,7 @@ def design_star(ctx: HeadContext) -> HeadDesign | None:
     d = float(ctx.rec.stones[i]["size"]["width"])
     base, _ = _base(ctx)
     prongs = g.prongs or 4
-    centre = _star_centre(d, prongs, base)  # the band rows stop short of it, their ends on arms that meet nothing
+    centre = _star_centre(d, prongs, base, ctx.karat)  # the band rows stop short of it, their ends on arms that meet nothing
     top = centre.stones[0].position[2] + H.proportions("round", d)["crown"] + 0.3 - ctx.bandinfo["r0"]
     span = 2 * STAR_PETAL["tip"]
     return _design(ctx, STAR, "custom:four_point_star", ("openwork.motif_frame",),
@@ -194,7 +196,7 @@ def build_star(d: dict, e: dict, karat: int) -> list[Part]:
     _stone_count_is(d, e, 1)
     p = e["params"]
     base = p["base"]
-    centre = _star_centre(p["stone"], p["prongs"], base)
+    centre = _star_centre(p["stone"], p["prongs"], base, karat)
     root = base + STAR_PETAL["clear"]
     petals = K.union([_petal().rotate([0.0, 0.0, 90.0 * k]) for k in range(4)])
     petals = _cup(petals, (0.0, 0.0), STAR_PETAL["tip"], STAR_PETAL["lift"]).translate([0.0, 0.0, root])
@@ -223,7 +225,7 @@ def design_loops(ctx: HeadContext) -> HeadDesign | None:
         return None
     i, d = stone
     base, _ = _base(ctx)
-    bezel = _bezel(d, base)
+    bezel = _bezel(d, base, ctx.karat)
     paths = [_loop_path(*s) for s in LOOP_SPECS]
     top = base + max(float(q[:, 2].max()) for q in paths) + LOOP_WIRE / 2 - ctx.bandinfo["r0"]
     every = np.vstack(paths)
@@ -239,7 +241,7 @@ def build_loops(d: dict, e: dict, karat: int) -> list[Part]:
     base = e["params"]["base"]
     loops = [_solid(O.wire(_loop_path(*spec) + [0.0, 0.0, base], LOOP_WIRE, closed=True, name=f"{e['name']}_loop"))
              for spec in LOOP_SPECS]
-    return [_named(_bezel(e["params"]["stone"], base), e["name"], loops)]
+    return [_named(_bezel(e["params"]["stone"], base, karat), e["name"], loops)]
 
 
 # --- the mirrored scrolls (rg230) -------------------------------------------------------------------------------
@@ -267,7 +269,7 @@ def design_scrolls(ctx: HeadContext) -> HeadDesign | None:
         return None
     i, d = stone
     base, radius = _base(ctx)
-    bezel = _bezel(d, base)
+    bezel = _bezel(d, base, ctx.karat)
     every = np.vstack(_scroll_paths())
     top = bezel.stones[0].position[2] + H.proportions("round", d)["crown"] - ctx.bandinfo["r0"]
     footprint = (float(np.ptp(every[:, 0])) + SCROLL_BALL, float(np.ptp(every[:, 1])) + SCROLL_BALL)
@@ -292,7 +294,7 @@ def build_scrolls(d: dict, e: dict, karat: int) -> list[Part]:
         curls = O.bend(curls.refine_to_length(REFINE_MM), p["bend_r"])
     else:
         curls = curls.translate([0.0, 0.0, p["base"]])
-    return [_named(_bezel(p["stone"], p["base"]), e["name"], [curls])]
+    return [_named(_bezel(p["stone"], p["base"], karat), e["name"], [curls])]
 
 
 # --- the ginkgo leaf (rg193) ------------------------------------------------------------------------------------
@@ -340,12 +342,12 @@ def _leaf(name: str) -> m3d.Manifold:
     return _cup(K.union(pieces), (0.0, stalk_y), g["radius"], g["lift"])
 
 
-def _cluster(stone_d: float, base: float) -> Part:
+def _cluster(stone_d: float, base: float, karat: int) -> Part:
     """The 1 + 6 cluster lying on the leaf's middle."""
     pitch = stone_d + CLUSTER_PITCH_GAP
     angles = np.arange(CLUSTER_PETALS) * 2 * math.pi / CLUSTER_PETALS
     places = [(0.0, 0.0)] + [(pitch * math.cos(a), pitch * math.sin(a)) for a in angles]
-    head = H.cluster_head([{"shape": "round", "W": stone_d, "x": x, "y": y} for x, y in places])
+    head = H.cluster_head([{"shape": "round", "W": stone_d, "x": x, "y": y} for x, y in places], karat=karat)
     g = GINKGO_LEAF
     leaf_top = base + g["over_base"] + g["lift"] / 4 + g["vein"] / 2  # the leaf's face at its middle
     return _raised(head, leaf_top + H.HEAD_RULES["plate"] - 0.2)
@@ -359,7 +361,7 @@ def design_ginkgo(ctx: HeadContext) -> HeadDesign | None:
         return None
     d = float(ctx.rec.stones[0]["size"]["width"])
     base, _ = _base(ctx)
-    cluster = _cluster(d, base)
+    cluster = _cluster(d, base, ctx.karat)
     top = cluster.stones[0].position[2] + H.proportions("round", d)["crown"] + 0.2 - ctx.bandinfo["r0"]
     leaf = GINKGO_LEAF
     across = 2 * leaf["radius"] * math.sin(math.radians(leaf["half_deg"])) + leaf["rim"]
@@ -375,4 +377,4 @@ def build_ginkgo(d: dict, e: dict, karat: int) -> list[Part]:
     base = e["params"]["base"]
     leaf = _leaf(e["name"]).translate([0.0, 0.0, base + g["over_base"]])
     post = _cylinder(g["post_d"] / 2, base - SINK, base + g["over_base"] + g["lift"] / 4)
-    return [_named(_cluster(e["params"]["stone"], base), e["name"], [leaf, post])]
+    return [_named(_cluster(e["params"]["stone"], base, karat), e["name"], [leaf, post])]

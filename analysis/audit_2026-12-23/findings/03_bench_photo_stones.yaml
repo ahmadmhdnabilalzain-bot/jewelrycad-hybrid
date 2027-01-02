@@ -1,0 +1,230 @@
+slice: 03_bench_photo_stones
+files_read: 41   # every line of the slice (9197 lines); probes use synthetic input of known geometry
+not_read: []
+missing: |
+  1. A camera for pieces that are not rings: perspective from EXIF, tilt found or forced, several cameras joined
+     for a flexible piece, and a stated mm uncertainty from a second known size.
+  2. Pave that copies the photo: find_stones output grouped into rows with their own sizes; no hand trace_line.
+  3. A stone-for-stone report of photo against laid pave (dropped, added, moved, resized) that can fail a piece.
+  4. Pave and stones_compare take round stones only (stones_seen raises on others): no baguette or princess fields.
+  5. Clicks per photo are still hand work: ring 2 + boxes + 6-15 rim points, 8 per measured stone, an outline per
+     pave field, a line per row, 6 beads for stones_compare.
+findings:
+  - id: PS-01
+    severity: P1
+    state: CONFIRMED
+    title: >-
+      Pave moves clicked stones far past gives_mm when their seen girdles stand closer than the gap, and reports nothing
+    where: engine/bench/pave.py:448
+    evidence: |
+      pave.pave on a 7 mm dome, lay='centres', fill=False, seen 1.2 mm, gives_mm 0.15, clicks in a hex grid:
+      pitch 1.3: moved median 0.00 max 0.01 mm; pitch 1.2: median 0.17 max 0.21 (6 of 19 over 0.2);
+      pitch 1.1: median 0.35 max 0.42 (18 of 19 over 0.2); pitch 1.0: median 0.64 max 0.83 (30 of 31).
+      report['problems'] == [] every time. _share splits 0.5/0.5 between two clicked stones with no gives limit.
+      agent/skills/stones.md says a clicked stone gives way gives_mm at most.
+    effect: >-
+      The layout is no longer the photo's. It starts at an 8 % over-read of the size, and stones.md says the finder
+      draws stones 4 to 29 % wider than a person does.
+    fix: >-
+      A clicked stone pushed past gives_mm takes the next smaller size (as _thin_out does for crowding), and what
+      still exceeds it is a problem. Test: pitch 1.1, seen 1.2; no stone further than gives_mm or problems non-empty.
+    minutes_saved: 0
+    effort: M
+  - id: PS-02
+    severity: P1
+    state: CONFIRMED
+    title: >-
+      Pave leaves out clicked stones and report['problems'] stays empty
+    where: engine/bench/pave.py:1077
+    evidence: |
+      19 clicked stones of 1.2 mm (furthest centre 2.6 mm from the middle), fill=False:
+      outline radius 3.0: 14 set, left_out_no_room 5, problems []
+      outline radius 2.6: 9 set, left_out_no_room 10, problems []
+      left_out_no_room, left_out_unheld and left_out_thin are never added to problems (lines 1077-1090).
+    effect: >-
+      stones.md and the pave page say problems must be empty, then use the piece. Up to half the photo's stones
+      can be gone at that point; a missing stone fails the exam.
+    fix: >-
+      Add one line to problems for every stone of the lay that is not set, unless the caller passes leave_out.
+      Test: the radius-2.6 case above must not report an empty list.
+    minutes_saved: 0
+    effort: S
+  - id: PS-03
+    severity: P1
+    state: CONFIRMED
+    title: >-
+      For pieces that are not rings the camera assumes a long lens and a square view, and nothing checks either
+    where: engine/bench/camera.py:114
+    evidence: |
+      camera_from_length with the tilt not told (default 0), length along the tip: 10 deg -1.5 %, 20 deg -6.0 %,
+      30 deg -13.2 %.
+      Scale set on the front plane, no focal_px, chart at the true depth z: phone at 150 mm: z 10 -5.8 %, 30 -15.4 %,
+      60 -26.4 %; at 300 mm: -2.7, -7.7, -14.2 %.
+      No code reads EXIF for a focal length (grep); measuring.md asks the agent to pass focal_px by hand.
+      camera.refine and fit_ring serve rings; METHOD section 2 says "one camera per link" and no tool joins them.
+    effect: >-
+      Millimetres of pendants, brooches, chains, bracelets and earrings can be 5 to 25 % wrong with every gate green.
+    fix: >-
+      A helper that returns focal_px and distance from the photo's EXIF and is used by facing and
+      camera_from_length; both refuse to run without a tilt or a second known size. Test: the two tables above.
+    minutes_saved: 0
+    effort: M
+  - id: PS-04
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      A camera scaled from one small stone is uncertain by several percent and says nothing of it
+    where: engine/bench/flat_camera.py:46
+    evidence: |
+      200 seeds, 20 px/mm, 1 px click noise, piece tipped 15 deg, phone at 300 mm, error of a 60 mm span:
+      1.5 mm stone (30 px): median 4.3 %, p90 8.5 %, max 15.4 %; 3 mm: median 2.2, p90 4.3 %;
+      6 mm: median 1.1, p90 2.1 %. None refused, no error estimate returned.
+    effect: >-
+      A necklace measured from one of its melee stones can be a centimetre off with no sign.
+    fix: >-
+      Return the scale's expected error in band (from the reference's size in px) and refuse under about 80 px
+      unless a second known length is given. Test: the 30 px case raises or reports over 3 %.
+    minutes_saved: 0
+    effort: S
+  - id: PS-05
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      With plain gold inside the outline the stone finder loses the stones and answers with high confidence
+    where: engine/bench/stones_on_photo.py:402
+    evidence: |
+      Synthetic rows of 36 px stones with claws. Tight outline: one row 7/7 found, three rows 21/21.
+      Outline with bare gold inside: one row 1/7 and 3 false, size +102 %; three rows 3/21 and 9 false,
+      why='12 stones of about 72 px, clearness 158', confidence up to 1.0 (CLEAR is 48). No refusal.
+    effect: >-
+      Wrong sizes and count go into pave.Field unless the agent catches it on over_photo; the confidence says
+      they are right.
+    fix: >-
+      Judge clearness and size on the part of the outline that holds texture, or refuse when the accepted discs
+      cover little of it. Test: the loose outline either finds 21 or refuses.
+    minutes_saved: 0
+    effort: M
+  - id: PS-06
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      A clicked stone's seen size is silently snapped into the field's size list, however far away
+    where: engine/bench/pave.py:373
+    evidence: |
+      _lay with seen_mm [0.8, 1.2, 1.8, 2.0] and sizes pave.fillers(1.2) laid [1.1, 1.2, 1.2, 1.2]; nothing raised
+      or reported.
+    effect: >-
+      Graded stones, the common case on a band or a necklace, come out one size and pass.
+    fix: >-
+      Raise, naming the stones, when a seen size is more than one calibrated step outside the field's list.
+      Test: 2.0 mm with fillers(1.2) raises.
+    minutes_saved: 0
+    effort: S
+  - id: PS-07
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      Pave adds stones the photo does not show by default, and neither METHOD nor the stones page names fill=False
+    where: engine/bench/pave.py:1012
+    evidence: |
+      19 clicked stones on a dome, pitch 1.25, outline radius 4.2: fill=False sets 19, the default sets 31,
+      problems [] both times. grep "fill=" in agent/METHOD.md and agent/skills/stones.md: no hit.
+    effect: >-
+      A field with bare margins or open ground gets invented stones, which fails the exam.
+    fix: >-
+      Say in stones.md that centres clicked in full take fill=False, or make fill=False the default for
+      lay='centres'; report the number added. Test on the report key.
+    minutes_saved: 0
+    effort: S
+  - id: PS-08
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      The cast-in-place girdle gap takes every stone as a circle of its width, so fancy stones end to end pass
+    where: engine/bench/stone_plan.py:103
+    evidence: |
+      Two 7x5 emerald cuts end to end, cz, before_casting=True, girdle gap 0.06, 0.0 and -0.8 mm: stone_plan reports
+      no girdle line in any case (it needs 0.10). stone_gap.problems fails only the 0.0 and -0.8 cases, so the
+      0.06 piece passes sign-off.
+    effect: >-
+      A piece whose stones will touch in the flask is called castable.
+    fix: >-
+      Use stone_gap.close_pairs(stones, 0.10) for the cast-in-place gap. Test: the 0.06 pair is reported.
+    minutes_saved: 0
+    effort: S
+  - id: PS-09
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      fit_ring returns a camera it knows is bad, and starts from the largest hole whether or not it is the finger's
+    where: engine/bench/camera.py:357
+    evidence: |
+      Synthetic face with an ornament hole larger than the finger hole: fit_ring ACCEPTED, overlap 0.4651
+      (MIN_OVERLAP 0.95), no exception. MIN_OVERLAP is used by no code, only by tests and a docstring.
+      _start takes the largest hole (line 255).
+    effect: >-
+      Every mm read through such a camera is wrong unless the agent remembers to read cam.overlap.
+    fix: >-
+      Raise under MIN_OVERLAP, naming the clicks to add (an explicit accept_low=True for looking). Test: this mask
+      raises.
+    minutes_saved: 1
+    effort: S
+  - id: PS-10
+    severity: P2
+    state: CONFIRMED
+    title: >-
+      The only test of pave(fill=False) stands below the runner block and never runs
+    where: engine/bench/test_pave.py:356
+    evidence: |
+      runner block at line 349; test functions defined after it: test_without_fill_only_the_stones_given_are_set
+      (line 356). The run of the file prints no "ok" for it. Called by hand it passes today.
+    effect: >-
+      fill=False can break with CI green.
+    fix: >-
+      Move the function above the __main__ block.
+    minutes_saved: 0
+    effort: S
+  - id: PS-11
+    severity: P2
+    state: TRACED
+    title: >-
+      Rows and honeycomb lays cannot be fed from the stone finder; they take hand traced lines and one size each
+    where: engine/bench/pave.py:359
+    evidence: |
+      _row_size gives one size for all rows of a field (359-364, 374-377); honeycomb uses sizes[0] and a direction,
+      not the photo's places (369, 378-379). stones_on_photo.Found has places and sizes but no rows; every row needs
+      clay.trace_line by hand. A size graded along a row is only possible with lay='centres'.
+    effect: >-
+      Copying rows costs clicks and guesses per row within the hour; graded rows get flattened.
+    fix: >-
+      A function from Found to one Field per row (cluster along the field's direction, keep each stone's size).
+      Test: a drawn three-row graded field comes back with three rows and their sizes.
+    minutes_saved: 5   # estimate
+    effort: M
+earlier:
+  DOCS-01: [fixed, "engine/job.py:2423, engine/export.py:997, engine/bench/checklist.py:142"]
+  DOCS-02: [fixed, "engine/recommend.py:184, engine/bench/measure.py:229"]
+  DOCS-03: [fixed, "engine/seat_rules.py:60, engine/seats.py:130, engine/recommend.py:390"]
+  JUDGE-04: [fixed, "engine/stone_policy.py:176, engine/stone_policy.py:346"]
+  KNOWDATA-11: [fixed, "engine/stone_policy.py:519, engine/stone_policy.py:549"]
+  NOTESB-05: [fixed, "engine/recommend.py:124 (radiant 5.0 mm wide now snaps to 7x5)"]
+  STONES-04: [fixed, "engine/seats.py:476-488, engine/seat_rules.py:72"]
+  STONES-17: [fixed, "engine/seats.py:54, engine/seats.py:527"]
+  STONES-20: [fixed, "engine/seat_stones.py:1022"]
+  STONES-21: [fixed, "engine/seat_detect.py:737"]
+# Closing round, 2026-12-23. Hashes and tests are from each fix's commit; the red-without-the-fix run was not repeated today.
+status:
+  PS-01: [fixed, f7eab5e4, "engine/bench/test_pave.py::test_a_clicked_stone_moved_past_what_it_gives_is_a_problem"]
+  PS-02: [fixed, f7eab5e4, "engine/bench/test_pave.py::test_a_clicked_stone_left_out_is_a_problem"]
+  PS-03: [fixed, eeecbe2f, "engine/bench/test_flat_camera.py, test_link_cameras.py (also 96b504d2, 55283e15, b1e47941, ffd6d4e9)"]
+  PS-04: [fixed, 96b504d2, "engine/bench/test_flat_camera.py"]
+  PS-05: [fixed, fee240f6, "engine/bench/test_stones_on_photo.py::test_rows_with_bare_gold_round_them"]
+  PS-06: [fixed, 951f1cc2, "engine/bench/test_pave.py::test_a_seen_size_far_outside_the_fields_sizes_is_refused"]
+  PS-07: [fixed, 31d89440, "engine/bench/test_pave.py::test_every_stone_the_photo_does_not_show_is_named"]
+  PS-08: [open, "not fixed on this branch or base b88338f7: the fix 56ab8de1 is on claude/audit-04-castable, -07, -12; merge it from there (my earlier fixed line was wrong)", 0]
+  PS-09: [fixed, e24accbb, "engine/bench/test_camera.py::test_a_camera_that_does_not_fit_the_outline_is_refused"]
+  PS-10: [fixed, 40df6ee8, "engine/bench/test_pave.py (the fill=False test now runs)"]
+  PS-11: [not_worth, "find_stones places and sizes feed lay='centres', which keeps graded rows (f9de1300, pages only); no rows function"]
+  # Found after the audit, same slice. Public photos, stones by eye (b8995fd1):
+  STONE-RATE: [open, "nine photos not used to set the limits: 19 of 38 found, 19 missed, 0 false; the nine used: 37 of 38, 8 false. By hand all 38 are placed. To close it needs held-out photos with stones marked by a person: the two bars that refuse the halo and the flower cannot be moved on the two photos they rest on", 240]
+  STONE-LONE-WHITE: [open, "a lone large stone on white metal is never read as one: refused or partly read (N6 left 2 false)", 240]

@@ -45,7 +45,7 @@ def check_file(path: Path) -> list[str]:
 
 
 def check_ring_table() -> list[str]:
-    """US formula and circumference = pi * diameter must hold on every row."""
+    """US formula, circumference = pi * diameter and the ISO 8653 size must hold on every row."""
     errs = []
     with (HERE / "ring_size_table.csv").open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -56,6 +56,8 @@ def check_ring_table() -> list[str]:
                 errs.append(f"ring_size_table US {us}: ID {d} off the US formula")
             if abs(c - math.pi * d) > 0.06:
                 errs.append(f"ring_size_table US {us}: circumference {c} != pi*ID")
+            if abs(float(r["eu_iso"]) - c) > 0.6:     # ISO 8653: the size is the inner circumference in mm
+                errs.append(f"ring_size_table US {us}: EU {r['eu_iso']} is not the circumference {c}")
     return errs
 
 

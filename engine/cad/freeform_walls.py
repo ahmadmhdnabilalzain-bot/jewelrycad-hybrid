@@ -380,6 +380,15 @@ def _sample(mesh: trimesh.Trimesh, spacing: float) -> tuple[np.ndarray, np.ndarr
     return pts, np.array(normals)
 
 
+def _label_extreme(values: np.ndarray, labels: np.ndarray, n: int, pick: np.ufunc, start) -> np.ndarray:
+    """`pick` (np.maximum or np.minimum) of `values` over each label 1..n: scipy.ndimage's answer without sorting the
+    whole grid, which took 20 s of the walls step."""
+    out = np.full(n + 1, start, values.dtype)
+    on = labels > 0
+    pick.at(out, labels[on], values[on])
+    return out[1:]
+
+
 def _is_relief(pts: np.ndarray, inside: np.ndarray, core: np.ndarray, g: Grid, r_min: float) -> np.ndarray:
     """Which surface points are low relief: on metal that stands out of the full-wall body, no part of it higher than
     RELIEF_HEIGHT walls, on one body only (what joins two bodies is a neck, not relief). `core`: the voxels at least
@@ -393,13 +402,12 @@ def _is_relief(pts: np.ndarray, inside: np.ndarray, core: np.ndarray, g: Grid, r
     reach = _edt(np.r_[False, long][label]) * np.float32(g.pitch)
     body = inside & (reach <= (1 + SURFACE_REACH) * r_min + 0.5 * g.pitch)
     rest, n = ndimage.label(inside & ~body, any_touch)
-    index = np.arange(1, n + 1)
-    height = ndimage.maximum(reach, rest, index) - r_min
+    height = _label_extreme(reach, rest, n, np.maximum, -np.inf) - r_min
     label, _ = ndimage.label(body, any_touch)
     # the bodies a piece touches: when the largest and the smallest label next to it agree, it is one
-    high = ndimage.maximum(ndimage.maximum_filter(label, 3), rest, index)
+    high = _label_extreme(ndimage.maximum_filter(label, 3), rest, n, np.maximum, 0)
     label[label == 0] = np.iinfo(label.dtype).max
-    low = ndimage.minimum(ndimage.minimum_filter(label, 3), rest, index)
+    low = _label_extreme(ndimage.minimum_filter(label, 3), rest, n, np.minimum, np.iinfo(label.dtype).max)
     standing = np.r_[False, (height > height_max) | (high != low)][rest]
     at = g.index(pts)                             # two voxels: how far a sample may be from the metal it belongs to
     return (_edt(standing)[at] > 2) & (_edt(inside)[at] <= 2) & (reach[at] - r_min <= height_max)
@@ -539,10 +547,16 @@ def _load(mesh: trimesh.Trimesh, frame: np.ndarray) -> trimesh.Trimesh:
     return m
 
 
+def _in_spheres(points: np.ndarray, spheres: list) -> np.ndarray:
+    return np.any([np.linalg.norm(points - c, axis=1) <= r for c, r in spheres], axis=0)
+
+
 def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=None,
-             pitch: float = 0.06) -> tuple[trimesh.Trimesh, dict]:
+             pitch: float = 0.06, hold=()) -> tuple[trimesh.Trimesh, dict]:
     """Any mesh in mm → `bodies` closed manifold bodies with no section under `min_wall_mm`, and what was done.
-    `plane`: a symmetry.Plane to mirror-average across."""
+    `plane`: a symmetry.Plane to mirror-average across.
+    `hold`: ((x, y, z), radius) spheres, mm, round a named element (a hole, a wire, a claw) that stays as the sketch has
+    it: nothing is thickened or closed inside, however thin its neighbour. The finished piece is judged as ever."""
     t0 = time.time()
     frame = np.eye(4) if plane is None else symmetry._frame(plane)
     m = _load(mesh, frame)
@@ -571,14 +585,31 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
     P, N, sheet = P[keep], N[keep], sheet[keep]
     N = _averaged_normals(P, N, NORMAL_PITCHES * g.pitch)
     field = _signed(inside, near, g.pitch)
+    spheres = [(trimesh.transform_points([c], frame)[0], float(r)) for c, r in hold]
+    held, as_drawn = None, None
+    if spheres:
+        ball = np.full(g.shape, np.inf, np.float32)
+        _add_balls(ball, g.lo, g.pitch, np.array([c for c, _ in spheres]), np.array([r for _, r in spheres]))
+        held = ball < 0
+        as_drawn = field[held]
+        free = ~_in_spheres(P, spheres)
+        P, N, sheet = P[free], N[free], sheet[free]
     del near, specks
     volume_in = _volume(field, g.pitch)
 
     centres, half, relief = thin_places(P, N, inside, g, r_repair, relief_repair, sheet)
+    thickened_at = None
+    if len(centres):                              # the middle of the 2 mm cube that holds most thin places
+        cube = np.floor(centres / 2.0).astype(np.int64)
+        _, which, count = np.unique(cube, axis=0, return_inverse=True, return_counts=True)
+        worst = centres[which.ravel() == count.argmax()].mean(0)
+        thickened_at = trimesh.transform_points(worst[None], np.linalg.inv(frame))[0].round(2).tolist()
     thin_fraction = (half < np.where(relief, relief_min, r_min)).sum() / max(len(P), 1)
     _thicken(field, g, centres, np.where(relief, relief_radius, radius))
     if plane is not None:
         field = _mirror_average(field, g, r_min)
+    if held is not None:
+        field[held] = as_drawn
 
     bridges: list[dict] = []
     for _ in range(MAX_ROUNDS):
@@ -602,11 +633,16 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
         out = trimesh.util.concatenate(parts)
         # the vertices, a voxel apart, with their averaged normals: facet normals would read a round wire 5 % thin
         P, N = np.asarray(out.vertices), np.asarray(out.vertex_normals)
+        if held is not None:
+            free = ~_in_spheres(P, spheres)
+            P, N = P[free], N[free]
         centres, half, relief = thin_places(P, N, inside, g, r_repair, relief_repair)
         thin_left = float((half < np.where(relief, relief_min, r_min)).sum() * out.area / len(P))
         if not links and not thin_left:
             break
         _thicken(field, g, centres, np.where(relief, relief_radius, radius), plane is not None)
+        if held is not None:
+            field[held] = as_drawn
     if links or thin_left > castability.MIN_PATCH_AREA:
         raise FreeformError("walls", PART, f"after {MAX_ROUNDS} rounds {thin_left:.3f} mm2 is still under "
                                            f"{min_wall_mm} mm and {len(parts)} bodies stand for {bodies}")
@@ -616,6 +652,7 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
     if not repair._ok(status):
         raise FreeformError("walls", PART, f"the finished mesh is not a manifold: {status.status().name}")
     return out, {"pitch": round(g.pitch, 4), "thickened_mm3": round(_volume(field, g.pitch) - volume_in, 3),
+                 "volume_in_mm3": round(volume_in, 3), "thickened_at": thickened_at,
                  "thin_fraction_before": round(float(thin_fraction), 4), "thin_left_mm2": round(thin_left, 4),
                  "bodies_in": parts_in, "bridges": bridges,
                  "specks_dropped": n_specks + slivers, "voids_filled_mm3": round(voids * g.pitch ** 3, 3),

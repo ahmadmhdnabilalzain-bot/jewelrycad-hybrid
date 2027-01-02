@@ -1,0 +1,206 @@
+From 1649621ac01ccdd77253c2efb08f55e9d1c15ad3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:25:35 +0000
+Subject: [PATCH] The hand-over says each stone's size against the photo, as a
+ warning
+
+bench/stones_rim was measured and called by nothing. Now the hand-over's notes name a
+round stone 3 % or more off the photo and count the stones it could not read as not
+proven. Warning only: no real photo has been tried. Through the real renderer a
+solitaire 8 % small read '9 % larger in the photo' at two tilts, the true one nothing.
+agent/CHECKLIST.md and agent/JUDGE.md say the same.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013JoX2foaAukZnXeNtvtobp
+---
+ agent/CHECKLIST.md              |  1 +
+ agent/JUDGE.md                  |  3 ++-
+ engine/bench/stones_rim.py      | 40 +++++++++++++++++++++++++++++++++
+ engine/bench/test_stones_rim.py | 32 +++++++++++++++++++++++++-
+ engine/jeweller/handover.py     | 15 +++++++++++--
+ 5 files changed, 87 insertions(+), 4 deletions(-)
+
+diff --git a/agent/CHECKLIST.md b/agent/CHECKLIST.md
+index eb05c680..7361af00 100644
+--- a/agent/CHECKLIST.md
++++ b/agent/CHECKLIST.md
+@@ -24,6 +24,7 @@ the file that owns them, and that file wins.
+ 
+ ## Stones
+ - [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building; `sign_off(..., photo_stones=)`, `[]` for none: without it the piece is not signed off)
++- [ ] E Every `stone size:` note of the hand-over answered: a stone it names is measured again on the photo; what it calls NOT proven is told to the customer as not checked (`bench/stones_rim.size_notes`: a warning, no gate yet)
+ - [ ] E Every element of small stones: `stones_compare.compare` says PASS, or each FAIL was looked at and explained; what its line calls NOT READ (bare metal, bead size), and light, were judged by eye on its picture
+ - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
+ - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
+diff --git a/agent/JUDGE.md b/agent/JUDGE.md
+index c493099d..43a963f1 100644
+--- a/agent/JUDGE.md
++++ b/agent/JUDGE.md
+@@ -21,7 +21,8 @@ outvotes it, and a fresh reading does not wipe it. It closes only when the reade
+ `judging.settle`. In a job (`hand_over`) a closing judge stands for that reader: not the builder, given only the remark, the
+ photo and the new build at the same place, and the measure before and after; it answers GONE, STILL THERE or NEW FAULT HERE,
+ and nothing is accepted on a measure there. If reader and measurement stay apart the piece is held for a person. What an eye cannot see at this size
+-(a stone 8 % small, a band 10 % thin) is measured; what cannot be measured is told to the customer as not checked.
++(a stone 8 % small, a band 10 % thin) is measured (the `stone size:` notes of the
++hand-over, `bench/stones_rim`: a warning until its band is proven on real photos); what cannot be measured is told to the customer as not checked.
+ 
+ <!-- card -->
+ You are the head of a jewelry workshop. A CAD jeweller built a piece from a customer's photo; you did not build it.
+diff --git a/engine/bench/stones_rim.py b/engine/bench/stones_rim.py
+index 0bb8b1f9..52a29345 100644
+--- a/engine/bench/stones_rim.py
++++ b/engine/bench/stones_rim.py
+@@ -14,6 +14,7 @@ checked", never a pass. No pass band yet: no real photo has been tried.
+ from __future__ import annotations
+ 
+ import numpy as np
++from PIL import Image
+ from scipy import ndimage
+ 
+ REACH = np.linspace(.82, 1.18, 145)          # of the built girdle's radius, where its rim is read
+@@ -21,6 +22,9 @@ SIZES = np.arange(.84, 1.1601, .004)         # photo over build, tried
+ SHIFT = .1                                   # of the radius: how far the photo's stone may sit from the built one
+ ARCS_KEPT = .6                               # the best matching share of the arc: claws and beads do not grow with a stone
+ MATCH_MIN = .35                              # median correlation under which the photo shows no such rim
++SMALLEST_PX = 20                             # a stone narrower than this in the build's picture is not read
++OFF = .03                                    # a ratio this far from 1 is named: true renders read within .002
++MOST = 40                                    # stones read, the widest first: about a second each
+ 
+ 
+ def _grey(rgba: np.ndarray) -> np.ndarray:
+@@ -64,3 +68,39 @@ def rim_ratios(photo: np.ndarray, build: np.ndarray, girdles) -> np.ndarray:
+         a, b, c = score[j - 1:j + 2]
+         out[i] = SIZES[j] + .5 * (a - c) / min(a - 2 * b + c, -1e-12) * (SIZES[1] - SIZES[0])
+     return out
++
++
++def size_notes(photo: Image.Image, build: Image.Image, stones, cam) -> list[str]:
++    """What the hand-over says of the stones' sizes, `build` being the photo view of `stones` from `cam`. A warning, never
++    a refusal (no pass band on a real photo yet); a stone it could not read is counted as not checked, never passed over."""
++    if not stones:
++        return []
++    k, kh = build.width / cam.width, build.height / cam.height
++    if abs(k / kh - 1) > .01 or abs(photo.width / photo.height / (build.width / build.height) - 1) > .01:
++        return [f'stone size: not checked for any of {len(stones)} stones (the photo and the picture differ in shape)']
++    toward = np.asarray(cam.rot, float)[2]
++    turn = np.linspace(0, 2 * np.pi, 72, endpoint=False)[:, None]
++    read, girdles = [], []
++    for i, stone in enumerate(stones):
++        axis = np.asarray(stone.direction, float) / np.linalg.norm(stone.direction)
++        if stone.shape != 'round' or axis @ toward <= 0:
++            continue
++        u = np.cross(axis, (1, 0, 0) if abs(axis[0]) < .9 else (0, 1, 0))
++        u /= np.linalg.norm(u)
++        ring = np.asarray(stone.position, float) + (np.cos(turn) * u + np.sin(turn) * np.cross(axis, u)) * stone.size_mm[0] / 2
++        girdle = cam.project(ring)[0] * k
++        if 2 * np.linalg.norm(girdle - girdle.mean(0), axis=1).max() >= SMALLEST_PX:
++            read.append(i)
++            girdles.append(girdle)
++    widest = sorted(range(len(read)), key=lambda j: -stones[read[j]].size_mm[0])[:MOST]
++    read, girdles = [read[j] for j in widest], [girdles[j] for j in widest]
++    photo = photo.convert('RGBA').resize(build.size, Image.LANCZOS)
++    ratios = rim_ratios(np.asarray(photo), np.asarray(build.convert('RGBA')), girdles)
++    lines = [f'stone size: stone {i + 1} ({stones[i].size_mm[0]:g} mm) looks {abs(r - 1):.0%} '
++             f'{"larger" if r > 1 else "smaller"} in the photo than in the build: measure it again on the photo'
++             for i, r in zip(read, ratios) if abs(r - 1) > OFF]
++    checked = int(np.isfinite(ratios).sum())
++    lines.append(f'stone size: {checked} of {len(stones)} stones read against the photo'
++                 + (f'; {len(stones) - checked} NOT proven (not round, turned away, under {SMALLEST_PX} px, no rim in '
++                    f'the photo, or past the widest {MOST})' if checked < len(stones) else ''))
++    return lines
+diff --git a/engine/bench/test_stones_rim.py b/engine/bench/test_stones_rim.py
+index 0321d217..30b87917 100644
+--- a/engine/bench/test_stones_rim.py
++++ b/engine/bench/test_stones_rim.py
+@@ -1,8 +1,11 @@
+ """Run from engine/: PYTHONPATH=. uv run --no-sync python bench/test_stones_rim.py"""
++from types import SimpleNamespace
++
+ import numpy as np
++from PIL import Image
+ from scipy import ndimage
+ 
+-from bench.stones_rim import rim_ratios
++from bench.stones_rim import rim_ratios, size_notes
+ 
+ AT = [(80.0, 100.0), (220.0, 100.0)]
+ TURN = np.linspace(0, 2 * np.pi, 90, endpoint=False)
+@@ -49,6 +52,33 @@ def test_a_stone_with_no_rim_in_the_photo_reads_nan():
+     assert np.isnan(rim_ratios(blank, _picture(50), _girdles(50))).all()
+ 
+ 
++class Flat:
++    """A camera looking straight down on the picture: a mm is a pixel."""
++    width, height, rot = 300, 200, np.eye(3)
++
++    def project(self, points):
++        return np.asarray(points)[..., :2], np.asarray(points)[..., 2]
++
++
++def _stones(shape='round', size=100.0):
++    return [SimpleNamespace(shape=shape, size_mm=(size,), position=(*c, 0.0), direction=(0.0, 0.0, 1.0)) for c in AT]
++
++
++def test_the_notes_name_a_small_stone_and_not_a_true_one():
++    photo = Image.fromarray(_picture(50, seed=1, claws=True))
++    true = size_notes(photo, Image.fromarray(_picture(50, seed=2, claws=True)), _stones(), Flat())
++    assert true == ['stone size: 2 of 2 stones read against the photo'], true
++    small = size_notes(photo, Image.fromarray(_picture(46, seed=2, claws=True)), _stones(size=92.0), Flat())
++    assert len(small) == 3 and all('larger in the photo' in line for line in small[:2]), small
++
++
++def test_a_stone_that_cannot_be_read_is_said_to_be_unproven():
++    photo, build = Image.fromarray(_picture(50)), Image.fromarray(_picture(50))
++    for stones in (_stones('oval'), _stones(size=12.0)):
++        said = size_notes(photo, build, stones, Flat())
++        assert said[-1].startswith('stone size: 0 of 2 stones') and 'NOT proven' in said[-1], said
++
++
+ if __name__ == '__main__':
+     for name, test in list(globals().items()):
+         if name.startswith('test_'):
+diff --git a/engine/jeweller/handover.py b/engine/jeweller/handover.py
+index 7fdd07bb..e093d281 100644
+--- a/engine/jeweller/handover.py
++++ b/engine/jeweller/handover.py
+@@ -34,10 +34,10 @@ from PIL import Image
+ 
+ import seats
+ import text_shape
+-from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
++from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, stones_rim, trace, versions, words
+ from bench.camera import Camera
+ from bench.pin_catch import PinBack
+-from bench.piece import Piece, own_lighter
++from bench.piece import Piece, as_photographed, own_lighter
+ from cad.bracelets import model
+ import preprocess
+ 
+@@ -361,6 +361,8 @@ class Handover:
+         except ValueError as e:                              # poses that do not fit the castings
+             raise Refused(str(e), measured=measured)
+         sheet.save(out / 'sheet.png')
++        with self._timed('stone sizes'):
++            measured['notes'] = [*measured['notes'], *_stone_sizes(self.photo, pictures['photo'], drawn)]
+         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
+         absent = _absent(seen, piece, rep)
+         if not rep['castable'] or absent:          # nobody judges the looks of a piece that cannot be cast or lacks a part
+@@ -587,6 +589,15 @@ def _same_place(photo, drawn: Path, box: list):
+     return out
+ 
+ 
++def _stone_sizes(photo, picture, piece: Piece) -> list[str]:
++    """Each stone's size against the photo's (bench.stones_rim). A warning: a measure that breaks says so, it stops no job."""
++    try:
++        p = as_photographed(piece.shown())
++        return stones_rim.size_notes(preprocess.open_photo(photo), Image.open(picture), p.stones, p.camera)
++    except Exception as e:  # noqa: BLE001 - unproven measure: never the reason a job dies, never silently a pass
++        return [f'stone size: NOT checked, the measure failed ({type(e).__name__}: {e})']
++
++
+ def _count(stones) -> dict:
+     out: dict = {}
+     for s in stones:
+-- 
+2.43.0
+

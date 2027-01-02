@@ -1,0 +1,29 @@
+# Pieces for babies and children; rows are in knowledge/decisions/.
+kind: child
+for: [pendant.charm, bracelet.charm, earring.stud]
+asked: 'child\w*|bab(?:y|ies)|infant|newborn|toddler|kid''?s?\b|years? old|month old|teeth?ing|chew\w*|cartoon|school|girl|boy|as (?:she|he) grows'
+places:
+- decision: whether to make it at all, and safety limits
+  axes: [age]
+  rows: [child_small_parts, child_metal_limits, child_ring_or_not, chewed_piece_edges_and_thickness]
+  state: weak
+- decision: earrings
+  axes: [age]
+  rows: [baby_earring_form, earring_back_for_child]
+  state: weak
+- decision: stones
+  axes: [age, setting]
+  rows: [child_stones]
+  state: weak
+- decision: neck pieces
+  axes: [age, grams, pull]
+  rows: [child_pendant_weight_and_cord, clasp_pull_force, child_chain_length]
+  state: weak
+- decision: wrist pieces and size
+  axes: [age, wrist]
+  rows: [baby_bangle_that_grows, bangle_size_chart, child_chain_length]
+  state: weak
+- decision: what the customer asks to copy
+  axes: [rights]
+  rows: [character_charm_copyright]
+  state: weak

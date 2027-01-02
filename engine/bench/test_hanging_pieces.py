@@ -29,10 +29,20 @@ def test_the_earrings_droop_on_their_posts():
     report = run('rehearsal_r3')
     left, right = report.parts
     assert (left.faces, right.faces) == ('forward', 'forward')
-    assert 12 < left.nod_deg < 15 and abs(left.nod_deg - right.nod_deg) < .2, (left.nod_deg, right.nod_deg)
+    assert 10 < left.nod_deg < 13 and abs(left.nod_deg - right.nod_deg) < .2, (left.nod_deg, right.nod_deg)
     assert abs(left.roll_deg) < 5, left.roll_deg
     assert [f.split(':')[0] for f in report.failures] == ['hanging.nod', 'hanging.nod'], report.failures
     assert report.crosses == ()
+
+
+def test_a_wide_back_does_not_lift_the_earrings():
+    """In a real lobe they droop as far as on the post alone: they turn on the leaning post itself, and no back holds that."""
+    sys.modules.pop('build', None)
+    worn = piece_module('rehearsal_r3', 'worn')
+    made = sys.modules.pop('build').build(None)
+    for nut, disc in zip(worn.in_the_ear(made, worn.NUT), worn.in_the_ear(made, worn.DISC)):
+        assert 10 < nut.nod_deg < 13 and abs(nut.nod_deg - disc.nod_deg) < .2, (nut, disc)
+        assert nut.about_post_deg > 9, nut
 
 
 def test_the_heavy_heads_of_the_kada_turn_to_the_bottom():

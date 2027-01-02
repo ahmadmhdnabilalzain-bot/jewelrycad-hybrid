@@ -21,6 +21,7 @@ class Order:
     length_mm: float | None = None
     wrist_mm: float | None = None
     inner_mm: float | None = None
+    default_mm: float | None = None  # the length when none is ordered and no wrist one applies (an anklet)
 
 
 @dataclass(frozen=True)
@@ -44,16 +45,29 @@ class Design:
     order: Order = Order()
     gems: tuple = ()  # Gem, the reading's order (main stone group first)
     karat: int = 18
+    wire_mm: float | None = None  # a link chain's 18k wire, where the style's own is too heavy (an anklet)
     surface: str = "plain"  # SURFACES (bangle family)
     findings: frozenset = frozenset()  # the reading's finding ids
     decisions: tuple = ()  # (element, what, why) strings, for the report
     unbuilt: tuple = ()  # elements read in the photo that this builder does not make: never silently lost
+    light: bool = False  # the lighter version: gold out where no wearing view shows it (row 122); line and tennis only
 
     def __post_init__(self):
         if self.kind not in KINDS:
             raise BraceletError(f"design kind {self.kind!r} not in {KINDS}")
         if self.surface not in SURFACES:
             raise BraceletError(f"design surface {self.surface!r} not in {SURFACES}")
+
+
+@dataclass(frozen=True)
+class Hinge:
+    """How a hinged piece opens (bench.hinge turns it). motion: joints.Motion 'rotate', 0 shut, hi the opening named."""
+    motion: object
+    moves: tuple  # names of the parts and hardware that turn
+    removed: tuple = ()  # taken out to open, as a clasp's pin
+    pressed: tuple = ()  # (name, solid) as it is while a button is held in
+    mouth_at: tuple | None = None
+    mouth_mm: float | None = None  # the way in the wearer needs, near mouth_at
 
 
 @dataclass
@@ -75,6 +89,14 @@ class Piece:
     bought: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     heads: set = field(default_factory=set)  # the Gem.head kinds really built
+    # a curved lay only: (name_a, name_b, (x, y, z)) where each pair of parts turns, all round the loop, clasp included.
+    # The worn length is the line through these points (bench.checklist.joint_length).
+    joints: list = field(default_factory=list)
+    hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
+    closures: list = field(default_factory=list)  # bench.closures.Closure: what keeps it shut, how it opens
+    pins: list = field(default_factory=list)      # bench.closures.Pin: the way each pin goes in
+    soldered: list = field(default_factory=list)  # (name, name) pairs soldered at the bench: they hold as one body
+    castings: tuple = ()  # tuples of part names, one per casting file, where the parts are not cast in one
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):

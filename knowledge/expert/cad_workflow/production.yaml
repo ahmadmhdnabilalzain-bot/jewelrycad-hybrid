@@ -52,7 +52,7 @@ casting_prep:
   mesh_export:
     format: binary STL, mm
     chord_tolerance: {value: 0.005, unit: mm, src: [MCNEEL_STL], basis: engine}
-    max_faces: {value: 500000, src: [CONV], basis: measured}
+    max_faces: {value: 3000000, src: [CONV], basis: engine, note: "reduce a mesh only above this (CONVENTIONS §7 step 8); export refuses above 5,000,000 (gold_production export.mesh.face_cap)"}
   orientation:
     value: "as modelled: ring finger axis = Y, head +Z; multi-part pieces exploded flat on Z=0"
     note: "print orientation, supports and sprues are the factory's job (PLAN.md 'what deliberately stays out'); vendor guidance (Formlabs) is to angle rings and keep supports off seats and prongs"
