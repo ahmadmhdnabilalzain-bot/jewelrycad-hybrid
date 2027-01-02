@@ -1,11 +1,11 @@
 # piece-5: met450957, met238030, N7 (r3 to r7 set aside)
 
 ## State
-- **met238030**: rebuilt from judge 1's card, signed again in both weights: 24.33 g, light 21.86 g (10.2 % less, all from the inside), nothing
-  failing. No wall under 0.25 mm, no metal counted twice, pin proved on both written files. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
-  Open: the beak is one severe mass (104 mm3), it needs its own feeder from inside; gaps down to 0.07 mm between ropes may fill.
-- **met238030, after judge-2's card and the lead's order on the eyes**: one fixed frill round each stone, stones held from behind by a cast lip turned in cold over
-  their backs, feathers carried under the outer ring. 22.39 g, light 20.24 g (9.6 % less). Shown to the lead, **not signed again**. Pictures: judge/close_*.jpg.
+- **met238030**: SIGNED in both weights (1afb18d1), nothing failing: 23.115 g, light 20.953 g (9.4 % less, all from the inside). From wax patterns only: 3 of 10
+  printers, 10 of 10 casting machines. Bowl 0.68 / 0.55 mm, thinnest 0.54; shells 0.40, at small places 0.32. Stones held from behind by a cast lip 0.42, turned in cold,
+  not tried on metal. Papers and pictures in `agent/pieces/met238030/judge/` are of the signed files. Not judged on this build.
+  Open: the beak is one severe mass, it needs its own feeder from inside; gaps down to 0.08 mm may fill.
+- **met450957**: NEXT. Head redrawn (1a003f36), seen only in coarse builds: full build, picture of the whole ring to the lead, then signing.
 - Engine, own commits de907347 and 4dfed34a: a flat-backed stone marked `from_behind` is read from behind by the seat, the setter and the hold.
 - **met450957**: rebuilt whole, the lead's seven points done, shown again, **not signed**; sign_off.json, sheet and judge/A, B, C are of the old build,
   judge/ring_*.jpg and ring_stripes.png of the new one. 26.63 g, light 25.46 g (4.4 % less). Walls under 0.25: 0.15 mm2, light 0.12 (limit 0.25). No stray peg.
