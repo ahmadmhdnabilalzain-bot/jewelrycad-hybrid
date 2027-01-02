@@ -1,6 +1,6 @@
 # piece-4: link bracelet glbr0031, then parrot pendant rehearsal_r2
 
-**State 1 January 06:00:** Bracelet: refused 04:24 (68 to 70), mended in the gold, its part tests run; NOT signed in its present shape. Parrot: cap and neck drawn anew and judged by the lead: cap go after three changes, neck not yet; the whole bird is not built. Its signed version (17.67 and 14.09 g) is the old one.
+**State 2 January 01:15:** neither piece is signed in its present shape. Read `agent/pieces/rehearsal_r2/NEXT.md` and `agent/pieces/glbr0031/NEXT.md` first; faults 82 to 89 and the minutes since 13:37 are in `piece-4/since_1337.md`.
 
 ## Tool faults (number, file: what happened: what I did)
 **Not measured by any check.**

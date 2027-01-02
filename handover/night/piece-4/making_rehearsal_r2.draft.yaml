@@ -1,0 +1,326 @@
+version: 1
+make: 1
+mirrored: false
+names:
+  bird: the bird with its perch and tail
+  cartouche: the top mount with its loop
+  eye_left: the eye at the left in the picture
+  eye_right: the eye at the right in the picture
+  jump_ring_left: the left jump ring
+  chain_left: the left chain
+  jump_ring_right: the right jump ring
+  chain_right: the right chain
+  eight_1: the upper folded link
+  eight_2: the lower folded link
+  pin_top: the pin of the small pearl
+  pin_perch: the pin of the hanging pearl
+joins:
+- put: jump_ring_left
+  into: cartouche
+  how: solder
+  grade: medium
+  where: hooked in the left eye with the top link of its chain, its own joint closed
+- put: jump_ring_right
+  into: cartouche
+  how: solder
+  grade: medium
+  where: hooked in the right eye with the top link of its chain, its own joint closed
+- put: chain_left
+  into: bird
+  how: solder
+  grade: medium
+  where: the last link, hooked in the cast ring of the left shoulder, its own joint closed
+- put: chain_right
+  into: bird
+  how: solder
+  grade: medium
+  where: the last link, hooked in the cast ring of the right shoulder, its own joint closed
+- put: eight_1
+  into: cartouche
+  how: solder
+  grade: easy
+  where: hooked in the middle eye, its own joint closed
+  set_by_eye: the two halves hang side by side and swing freely
+- put: eight_2
+  into: eight_1
+  how: solder
+  grade: easy
+  where: hooked in both loops of the upper link, its own joint closed
+- put: pin_top
+  into: eight_2
+  how: solder
+  grade: easy
+  where: its eye hooked in both loops of the lower link, the end of the eye closed on the shaft
+- put: pin_perch
+  into: bird
+  how: solder
+  grade: easy
+  where: its long loop hooked in the cast eye under the perch, the end of the loop closed on the shaft
+drawings:
+  jump_ring_left:
+    bought: round jump ring, 18k yellow gold, wire 0.6 mm, 2.0 mm inside, 3.2 mm over all, open; 1 piece
+  jump_ring_right:
+    bought: round jump ring, 18k yellow gold, wire 0.6 mm, 2.0 mm inside, 3.2 mm over all, open; 1 piece
+  chain_left:
+    bought: belcher chain, 18k yellow gold, links rolled from flat band 0.64 wide and 0.26 thick, each 1.80 across and 2.05 long, nearly round; 24 links = 27.8 mm;
+      order 1 cm more to choose from
+  chain_right:
+    bought: belcher chain, 18k yellow gold, links rolled from flat band 0.64 wide and 0.26 thick, each 1.80 across and 2.05 long, nearly round; 26 links = 29.9 mm;
+      order 1 cm more to choose from
+  eight_1:
+    stock:
+      form: wire
+      metal: 18k yellow gold
+      size_mm: 0.42
+      temper: soft
+    cut_mm: 22.5
+    path:
+    - [0.0, -3.53]
+    - [0.61, -3.48]
+    - [1.21, -3.32]
+    - [1.77, -3.06]
+    - [2.27, -2.7]
+    - [2.7, -2.27]
+    - [3.06, -1.77]
+    - [3.32, -1.21]
+    - [3.48, -0.61]
+    - [3.53, 0.0]
+    - [3.48, 0.61]
+    - [3.32, 1.21]
+    - [3.06, 1.77]
+    - [2.7, 2.27]
+    - [2.27, 2.7]
+    - [1.77, 3.06]
+    - [1.21, 3.32]
+    - [0.61, 3.48]
+    - [0.0, 3.53]
+    - [-0.61, 3.48]
+    - [-1.21, 3.32]
+    - [-1.77, 3.06]
+    - [-2.27, 2.7]
+    - [-2.7, 2.27]
+    - [-3.06, 1.77]
+    - [-3.32, 1.21]
+    - [-3.48, 0.61]
+    - [-3.53, 0.0]
+    - [-3.48, -0.61]
+    - [-3.32, -1.21]
+    - [-3.06, -1.77]
+    - [-2.7, -2.27]
+    - [-2.27, -2.7]
+    - [-1.77, -3.06]
+    - [-1.21, -3.32]
+    - [-0.61, -3.48]
+    - [-0.0, -3.53]
+    bends:
+    - say: the open ring, before it is folded
+      radius_mm: 3.53
+    how:
+    - Bend the ring on the 1:1 drawing, ends filed flat.
+    - Squeeze it to a long loop and fold it in half over a 0.5 mm wire, through the middle eye of the top mount.
+    - Shape both halves like a pear, side by side; the picture shows the finished link.
+    - Solder the joint; turn it to the back.
+  eight_2:
+    stock:
+      form: wire
+      metal: 18k yellow gold
+      size_mm: 0.42
+      temper: soft
+    cut_mm: 21.6
+    path:
+    - [0.0, -3.39]
+    - [0.59, -3.34]
+    - [1.16, -3.19]
+    - [1.7, -2.94]
+    - [2.18, -2.6]
+    - [2.6, -2.18]
+    - [2.94, -1.7]
+    - [3.19, -1.16]
+    - [3.34, -0.59]
+    - [3.39, 0.0]
+    - [3.34, 0.59]
+    - [3.19, 1.16]
+    - [2.94, 1.7]
+    - [2.6, 2.18]
+    - [2.18, 2.6]
+    - [1.7, 2.94]
+    - [1.16, 3.19]
+    - [0.59, 3.34]
+    - [0.0, 3.39]
+    - [-0.59, 3.34]
+    - [-1.16, 3.19]
+    - [-1.7, 2.94]
+    - [-2.18, 2.6]
+    - [-2.6, 2.18]
+    - [-2.94, 1.7]
+    - [-3.19, 1.16]
+    - [-3.34, 0.59]
+    - [-3.39, 0.0]
+    - [-3.34, -0.59]
+    - [-3.19, -1.16]
+    - [-2.94, -1.7]
+    - [-2.6, -2.18]
+    - [-2.18, -2.6]
+    - [-1.7, -2.94]
+    - [-1.16, -3.19]
+    - [-0.59, -3.34]
+    - [-0.0, -3.39]
+    bends:
+    - say: the open ring, before it is folded
+      radius_mm: 3.39
+    how:
+    - Bend the ring on the 1:1 drawing, ends filed flat.
+    - Squeeze it to a long loop and fold it in half over a 0.5 mm wire, through both loops of the upper link.
+    - Shape both halves like a pear, side by side; the picture shows the finished link.
+    - Solder the joint; turn it to the back.
+  pin_top:
+    stock:
+      form: wire
+      metal: 18k yellow gold
+      size_mm: 0.8
+      temper: half hard
+    cut_mm: 9.0
+    path:
+    - [0.0, -3.46]
+    - [0.0, 0.0]
+    - [0.0, 0.0]
+    - [0.14, 0.01]
+    - [0.27, 0.05]
+    - [0.4, 0.11]
+    - [0.51, 0.19]
+    - [0.61, 0.29]
+    - [0.69, 0.4]
+    - [0.75, 0.53]
+    - [0.79, 0.66]
+    - [0.8, 0.8]
+    - [0.79, 0.94]
+    - [0.75, 1.07]
+    - [0.69, 1.2]
+    - [0.61, 1.31]
+    - [0.51, 1.41]
+    - [0.4, 1.49]
+    - [0.27, 1.55]
+    - [0.14, 1.59]
+    - [0.0, 1.6]
+    - [-0.14, 1.59]
+    - [-0.27, 1.55]
+    - [-0.4, 1.49]
+    - [-0.51, 1.41]
+    - [-0.61, 1.31]
+    - [-0.69, 1.2]
+    - [-0.75, 1.07]
+    - [-0.79, 0.94]
+    - [-0.8, 0.8]
+    - [-0.79, 0.66]
+    - [-0.75, 0.53]
+    - [-0.69, 0.4]
+    - [-0.61, 0.29]
+    - [-0.51, 0.19]
+    - [-0.4, 0.11]
+    - [-0.27, 0.05]
+    - [-0.14, 0.01]
+    - [-0.0, 0.0]
+    bends:
+    - say: the eye, to the middle of the wire
+      radius_mm: 0.8
+    how:
+    - Keep 3.5 mm at 0.8 for the shaft; draw or file the rest down to 0.5.
+    - Bend the eye, 2.1 over all.
+    - 'File a groove 0.08 deep and 0.4 wide round the middle of the part that goes into the pearl: the cement locks in it.'
+  pin_perch:
+    stock:
+      form: wire
+      metal: 18k yellow gold
+      size_mm: 0.5
+      temper: half hard
+    cut_mm: 10.0
+    path:
+    - [0.0, -2.81]
+    - [0.0, 0.0]
+    - [0.0, 0.0]
+    - [0.08, 0.01]
+    - [0.16, 0.02]
+    - [0.24, 0.05]
+    - [0.31, 0.08]
+    - [0.38, 0.13]
+    - [0.44, 0.18]
+    - [0.49, 0.24]
+    - [0.54, 0.31]
+    - [0.57, 0.38]
+    - [0.6, 0.46]
+    - [0.61, 0.54]
+    - [0.62, 2.07]
+    - [0.61, 2.15]
+    - [0.6, 2.23]
+    - [0.57, 2.31]
+    - [0.54, 2.38]
+    - [0.49, 2.45]
+    - [0.44, 2.51]
+    - [0.38, 2.56]
+    - [0.31, 2.61]
+    - [0.24, 2.64]
+    - [0.16, 2.67]
+    - [0.08, 2.68]
+    - [0.0, 2.69]
+    - [-0.08, 2.68]
+    - [-0.16, 2.67]
+    - [-0.24, 2.64]
+    - [-0.31, 2.61]
+    - [-0.38, 2.56]
+    - [-0.44, 2.51]
+    - [-0.49, 2.45]
+    - [-0.54, 2.38]
+    - [-0.57, 2.31]
+    - [-0.6, 2.23]
+    - [-0.61, 2.15]
+    - [-0.62, 2.07]
+    - [-0.61, 0.54]
+    - [-0.6, 0.46]
+    - [-0.57, 0.38]
+    - [-0.54, 0.31]
+    - [-0.49, 0.24]
+    - [-0.44, 0.18]
+    - [-0.38, 0.13]
+    - [-0.31, 0.08]
+    - [-0.24, 0.05]
+    - [-0.16, 0.02]
+    - [-0.08, 0.01]
+    - [-0.0, 0.0]
+    bends:
+    - say: both ends of the long loop, to the middle of the wire
+      radius_mm: 0.62
+    how:
+    - Keep 2.8 mm straight for the shaft.
+    - Bend the long loop, seen edge-on from the front when it hangs.
+    - File a groove 0.06 deep and 0.3 wide round the shaft where it stands in the pearl.
+wash_out:
+- casting: bird
+  where: the neck and shoulders, both weights
+  way_out: the mouth in the big pearl's bed, before the pearl is set
+- casting: bird
+  where: the perch, light version only
+  way_out: two slots in its back
+finish:
+  polish:
+  - legs and toes
+  - the top mount
+  - the gold line round the big pearl
+  - the open end of the perch
+  burnish_and_brush:
+  - 'the relief between the feathers: no wheel, it takes the relief away'
+  - when the cement is hard, lay the gold edge against the big pearl with a smooth burnisher, by hand
+  before_joining:
+  - polish the two beds before the pearls are set
+  - 'pre-polish the eyes of the top mount: the rings cover them'
+close:
+  how: 'no clasp: it hangs on the loop of the top mount, on a neck chain that is not part of the order; the loop was checked with a chain of 1 mm'
+warnings:
+- Choose the four pearls FIRST and cut beds, pegs and pins to them.
+- Every soldering is finished before the first enamel is fired.
+- 'Order after the soldering: fire the enamel, then the pearls and the two eyes, cold, with two part cement.'
+- No heat, no steam and no ultrasonic bath once a pearl is set.
+- The eyes go into the head pearl, each on its own pin with cement.
+tell_customer:
+- 'The pearls are held by pegs and cement, not by claws: wipe it with a soft cloth, no bath, no ultrasonic cleaner, no perfume.'
+- 'Enamel is glass: a knock can chip it.'
+- 'No two baroque pearls are alike: the two large ones will differ a little from the picture.'
