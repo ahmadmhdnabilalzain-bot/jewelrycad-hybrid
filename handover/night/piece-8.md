@@ -1,4 +1,4 @@
-# piece-8: ring008, scrollband, rehearsal_r3 (all three signed in both weights)
+# piece-8: ring008 and scrollband signed in both weights; rehearsal_r3 redrawn, its old signature no longer fits
 Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. MENDED. `bench/break_through.py::read` took every pure black pixel for an opening, because some cut-outs (rg230) paint theirs
@@ -27,8 +27,8 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (b) Pieces
 | Piece | Standard | Light | State |
 |---|---|---|---|
-| ring008 | 2.037 g | 1.985 g (-0.05 g, 2.6 %) | shoulders redrawn on the joined list, both signed; new shape not judged; printers 10/10 |
-| scrollband | 9.669 g | 9.364 g (-0.31 g, 3.2 %) | redrawn leaf by leaf, both signed; new shape not judged; printers 5/10, light 4/10 |
-| rehearsal_r3, the pair | 12.07 g | 10.51 g (-1.56 g, 13 %) | both signed; not judged; printers 3/10; droops 11 / 12 degrees |
+| ring008 | 2.036 g | 1.984 g (-0.05 g, 2.6 %) | signed both on the lead's go; printers 10/10; not judged in this shape |
+| scrollband | 9.690 g | 9.599 g (-0.09 g, 0.9 %) | signed both; printers 6/10 in both; not judged in this shape |
+| rehearsal_r3, the pair | not signed | not signed | being redrawn on the judge's six points; its `sign_off.json` is the shape before |
 
 No protected brand's design was seen in the three photos.

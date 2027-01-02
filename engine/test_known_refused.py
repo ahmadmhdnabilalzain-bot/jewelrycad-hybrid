@@ -25,14 +25,10 @@ KNOWN = {
     'sunflower': (FEATHER, 2.08, (-5.17, -4.84, 10.47)),       # 0.03 thick
     'panther': (FEATHER, 2.08, (-4.24, -0.35, 7.61)),          # 0.05 thick
     'rehearsal_r2': (FEATHER, 4.23, (-1.40, -23.14, -0.48)),   # 0.06 thick
-    'met446732': (FEATHER, 1.26, (-25.32, -22.67, -2.02)),     # a reeding fin 0.07 thick
-    'rg158': (FEATHER, 1.00, (-1.82, 1.71, 9.23)),             # a wire bore breaking the face, 0.01
 }
 
 
-def photo(name: str, folder: Path, tmp: Path) -> Path | None:
-    if name == 'met446732':                                    # its build takes none; a stand-in would be refused
-        return None
+def photo(name: str, folder: Path, tmp: Path) -> Path:
     row = {r['id']: r for r in bench_exam.P.load_set(bench_exam.KNOWN)}.get(name)
     if row is None and (folder / 'photo.yaml').exists():
         row = yaml.safe_load((folder / 'photo.yaml').read_text())

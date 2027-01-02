@@ -1,8 +1,8 @@
 - {name: photo flower across, mm: 20, source: photo}
 - {name: cast ring wire, mm: 1.08, source: photo}
 - {name: loose ring wire, mm: 1.6, source: photo}
-- {name: back at its deepest, mm: 2.85, source: own, why: "the museum's record says 3 mm deep; there is no side view"}
+- {name: back at its deepest, mm: 2.85, source: own, why: "the museum's record says 3 mm deep; front and back are photographed, no side view"}
 - {name: light wall, mm: 0.75, source: own, why: 'gold behind the pocket of the light one; nothing of it shows'}
 - {name: rim beside a stone, mm: 0.5, source: photo}
-- {name: setting lip, mm: 0.35, source: own, why: 'three judges asked for a lip of 0.3 to 0.4 mm to push over every stone'}
-- {name: gold over a stone's edge, mm: 0.27, source: own, why: 'pushed onto the stone it still covers its edge: BZ-001 asks 0.15, a judge asked for 0.25'}
+- {name: raised lip, mm: 0.25, source: own, why: 'cast round every stone, 0.38 mm wide: the gold the setter pushes over it; a judge gave 0.2 and 0.3, the count of the gold shown when set asked for a little more'}
+- {name: gold over a stone's edge, mm: 0.1, source: own, why: 'two judges: nine tenths of every stone must show, so the push is narrow and runs all the way round'}

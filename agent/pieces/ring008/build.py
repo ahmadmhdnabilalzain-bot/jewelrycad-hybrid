@@ -67,21 +67,22 @@ RAIL_OUT = [(0, 10.58), (1.4, 10.50), (7.4, 10.46), (8.5, 10.32), (9.2, 10.10), 
 #                                                 both shoulders; at 0 it passes over the end prongs' outer edge
 BEAD_FALL = [(0, 0.10), (0.5, 0.12), (1.6, 0.27), (7.0, 0.27)]   # the round bead falls this far to its edges (on the photo gold
 #                                                 turns to flat wall at 10.20 to 10.35), and passes over the end prongs at 0
+SIDE_FALL = [(0, 0.20), (3.0, 0.27), (7.0, 0.27)]   # ... and to its outer edge: one even line (it swelled 0.25 with the other edge)
 BEVEL_W, BEVEL_DROP, HEEL = 0.29, 0.19, 0.15    # outside the bead a plain slope of 33 degrees to the wall: it shows past the far
 #                                                 rail's crown as a strip of 0.2 all along. HEEL: inner corners
 INNER = [(4.5, 1.17), (5.1, 0.62), (5.45, 0.36), (5.75, 0.18), (6.0, 0.05), (6.3, 0.0)]   # |v| of the eye's wall near the fork
 # The four ends of the beads, |s| and |v| of their inner and outer edge where they leave the rail's own, read on the photo at the
-# radius of the shoulder they run out on. Each narrows to a point that lies flush in the satin shoulder. s > 0 is the photo's left.
-ENDS = {('near', 1): ([(5.5, 0.30), (5.9, 0.12), (6.45, 0.10)], [(5.23, 1.41), (5.85, 0.80), (6.2, 0.38), (6.45, 0.13)]),
-        ('far', 1): ([(5.5, 0.30), (5.8, 0.14), (6.3, 0.18), (6.95, 0.25)], [(5.92, 1.12), (6.55, 0.68), (6.95, 0.28)]),
+# radius of the shoulder they run out on. s > 0 is the photo's left.
+ENDS = {('near', 1): ([(5.5, 0.30), (5.9, 0.12), (6.45, 0.10)], [(5.23, 1.41), (5.85, 0.80), (6.2, 0.45), (6.45, 0.34)]),
+        ('far', 1): ([(5.5, 0.30), (5.8, 0.14), (6.3, 0.13), (6.95, 0.13)], [(5.92, 1.12), (6.55, 0.63), (6.95, 0.38)]),
         # its outer edge bends into the line of the near bead's tail and runs on beside it: one ridge from rail to band
-        ('far', -1): ([(5.6, 0.24), (6.0, 0.07), (6.5, 0.07), (7.0, 0.12), (7.6, 0.14), (8.4, 0.10), (9.3, 0.0)],
-                      [(5.4, 1.52), (6.0, 1.13), (6.5, 0.83), (6.9, 0.62), (7.3, 0.48), (7.7, 0.40), (8.2, 0.34), (8.8, 0.22), (9.3, 0.08)]),
+        ('far', -1): ([(5.6, 0.24), (6.0, 0.07), (6.5, 0.07), (7.0, 0.10), (7.6, 0.07), (8.3, 0.07)],
+                      [(5.4, 1.52), (6.0, 1.13), (6.5, 0.83), (6.9, 0.62), (7.3, 0.48), (7.7, 0.40), (8.3, 0.36)]),
         # this one runs over the far rail and on along the band
-        ('near', -1): ([(5.5, 0.34), (5.83, 0.13), (6.4, -0.05), (7.0, -0.20), (7.5, -0.26), (7.9, -0.26), (8.5, -0.22), (9.1, -0.11),
-                        (9.5, 0.0)], [(5.4, 1.38), (5.98, 0.94), (6.45, 0.62), (7.0, 0.38), (7.5, 0.26), (8.05, 0.21), (8.6, 0.14),
-                                      (9.1, 0.05), (9.5, 0.02)])}
-TAIL = [(7.3, 0.38), (8.0, 0.29), (8.5, 0.20), (9.0, 0.10), (9.3, 0.04), (9.5, 0.0)]   # how high that one stands over the band
+        ('near', -1): ([(5.5, 0.34), (5.83, 0.13), (6.4, -0.05), (7.0, -0.20), (7.5, -0.26), (7.9, -0.26), (8.5, -0.20), (9.1, -0.16)], [(5.4, 1.38), (5.98, 0.94), (6.45, 0.62), (7.0, 0.38), (7.5, 0.26), (8.05, 0.21), (8.6, 0.17),
+                                      (9.1, 0.16)])}
+TAIL = [(7.3, 0.38), (8.0, 0.29), (8.5, 0.20), (9.1, 0.14)]   # how high that one stands over the band
+PROUD, CAP = 0.13, 0.14                         # mm the four ends stand over the shoulder up to their blunt round end, and that round's length
 EASE, LINES_AT = 0.25, np.linspace(0, 32, 3201)   # mm: how far a kink in a table is spread
 SWEEP_STEP = 0.05, 0.12                              # between sections, mm: on the rails and shoulders, and on the band
 
@@ -100,8 +101,9 @@ TIP_OVER = 0.27                                 # prong tops over the girdle's t
 #                                                 what the setter raises over the stone; its table lies 0.06 under the cup's top
 PATH = 0.03                                     # the stone's way down is this much wider than the girdle, per side: at 0.02 it only
 #                                                 touched the posts beside it and left slivers of 0.1 there
-BEAD_R, BEAD_OUT, BEAD_UP = 0.13, 0.335, 0.12   # the raised bead: radius, from the stone's axis, over the girdle's top
-CUT_R, CUT_OUT = 0.26, 0.69                      # the graver's cut in the post behind each grain: the grain's metal comes from there
+BEAD_R, BEAD_OUT, BEAD_UP = 0.115, 0.34, 0.11   # the raised bead: radius, from the stone's axis, over the girdle's top
+CUT_DEEP, CUT_LEAN = 0.17, 15.0                  # the graver's facet at the post's rim, on the stone's side: each grain's metal comes from there,
+#                                                 and the middle of the post's top stays flat; mm down, degrees off upright
 ROUND = 128                                     # sides of a round prong or cup: 2.8 degrees each
 PIECE_PX = 89001                                # of the photo that are metal
 STONES_SEEN = 13                                # empty seats counted on the photo: 1, 3, 5, 3, 1 across the square
@@ -165,21 +167,21 @@ def blunt(v: float) -> float:
     return v * float(np.sqrt(np.clip((v - 0.08) / 0.05, 0, 1))) if v > 0 else v
 
 
-def profile(inner: float, bead: tuple, bevel: float, outer: float, low: float, top: float, high: float, wall: float,
+def profile(inner: float, bead: tuple, bevel: float, outer: float, low: float, top: float, high: float, side: float, wall: float,
             round_out: float, sunk: float = 0.0, soft: float = 0.0) -> np.ndarray:
     """(v, radius) of one half of the shank, cut square to the finger's turn: up at `inner`, along the plain top, over the round
     bead between its two edges, along to where the bevel starts, down it to the outer wall at `wall`, and round the underside.
-    soft: how far that bevel is a round instead of a plain slope. Always the same number of corners."""
+    side: the plain top's height outside the bead. soft: how far that bevel is a round instead of a plain slope. Always the same number of corners."""
     a = np.radians(np.linspace(180, 0, 65))
     v0, v1 = bead
-    dome = np.stack([(v0 + v1) / 2 + (v1 - v0) / 2 * np.cos(a), top + (high - top) * np.sin(a)], -1)
+    dome = np.stack([(v0 + v1) / 2 + (v1 - v0) / 2 * np.cos(a), np.where(a > np.pi / 2, top, side) + (high - np.where(a > np.pi / 2, top, side)) * np.sin(a)], -1)
     dome[:20, 1] -= sunk * np.linspace(1, 0, 20)                 # an edge that lies in the other half's top
     line = lambda p, q, n: np.linspace(p, q, n + 2)[1:-1]
     c, h = round_out, HEEL
-    shelf = line(dome[-1], (bevel, top), 7)
-    slope = line((bevel, top), (outer - c, wall), 9)
+    shelf = line(dome[-1], (bevel, side), 7)
+    slope = line((bevel, side), (outer - c, wall), 9)
     u = np.arange(1, 10) / 10
-    slope[:, 1] += soft * (top - wall) * (np.cos(np.pi / 2 * u) - 1 + u)
+    slope[:, 1] += soft * (side - wall) * (np.cos(np.pi / 2 * u) - 1 + u)
     rim = arc((outer - c, wall - c), (c, c), 90, 0, 19)
     down = np.stack([np.full(7, outer), np.linspace(wall - c, low + h, 9)[1:-1]], -1)
     k = float(np.clip(inner / h, 0, 1))                          # no round heel where the two halves meet
@@ -187,7 +189,7 @@ def profile(inner: float, bead: tuple, bevel: float, outer: float, low: float, t
     heel = k * arc((inner + h, low + h), (h, h), 270, 180, 21) + (1 - k) * foot
     up_in = np.stack([np.full(7, inner), np.linspace(low + h, top - sunk, 9)[1:-1]], -1)
     plain = line((inner, top - sunk), dome[0], 7)
-    return np.vstack([dome, shelf, [(bevel, top)], slope, rim, down, arc((outer - h, low + h), (h, h), 0, -90, 21), heel, up_in,
+    return np.vstack([dome, shelf, [(bevel, side)], slope, rim, down, arc((outer - h, low + h), (h, h), 0, -90, 21), heel, up_in,
                       [(inner, top - sunk)], plain])
 
 
@@ -228,12 +230,13 @@ class SplitShank:
                            [(d, float(along(d, walls)) - BEVEL_W * slant(d)) for d in plain if d < 4.3] + beyond)
         end = np.pi * CHART.r
         half = np.r_[np.arange(0, 10.8, SWEEP_STEP[0]), np.linspace(10.8, end, int((end - 10.8) / SWEEP_STEP[1]))]
+        half = np.unique(np.r_[half, [e[-1][0] - CAP * (1 - np.sin(u)) for _, e in ENDS.values() for u in np.linspace(0, np.pi / 2, 16)]].round(6))
         rings = []
         for side in (-1, 1):
             lines = self.lines(near, side, eye, walls, edges[side], slant)
             for d in half[:0:-1] if side < 0 else half[:-1]:
-                inner, left, right, bevel, top, high, wall, sunk = (float(np.interp(d, LINES_AT, x)) for x in lines)
-                q = profile(inner, (left, right), bevel, float(along(d, walls)), float(along(d, RAIL_IN)), top, high, wall,
+                inner, left, right, bevel, top, high, out, wall, sunk = (float(np.interp(d, LINES_AT, x)) for x in lines)
+                q = profile(inner, (left, right), bevel, float(along(d, walls)), float(along(d, RAIL_IN)), top, high, out, wall,
                             float(along(d, EDGE)), sunk, smooth(d, 4.6, 6.0))
                 a = side * d / CHART.r
                 rings.append(np.stack([q[:, 1] * np.sin(a), q[:, 0] * (1 if near else -1), q[:, 1] * np.cos(a)], -1))
@@ -250,6 +253,7 @@ class SplitShank:
         # the plain top that both halves share: at the beads' edges on the rails, the shoulder's own where the rails have joined
         k, crown = k5(5.0, 6.9 if side > 0 else 7.3), along(d, RAIL_OUT)
         top = (1 - k) * (crown - along(d, BEAD_FALL)) + k * band
+        level = (1 - k) * (np.minimum(crown, RAIL_OUT[1][1]) - along(d, SIDE_FALL)) + k * band     # outside the bead: one even edge
         inner = np.array([blunt(max(0.0, x)) for x in ease(along(d, eye))])
         fade = k5(5.2, 8.0)
         bevel = (1 - fade) * (outer - BEVEL_W * slants) + fade * (outer - along(d, EDGE) - 0.01)
@@ -259,13 +263,17 @@ class SplitShank:
             rise = np.where(d > 7.3, along(d, TAIL), rise)
         wide = np.maximum(right - left, 0.0)
         full = 0.55 - (0.0 if near or side > 0 else 0.37) * k5(6.6, 7.6)     # low beside the tail: its foot must stay open for a printer
-        rise = ease(np.minimum(rise, full * wide / slants)) * np.sin(np.pi / 2 * np.clip((last - d) / 1.6, 0, 1))
+        rise = ease(np.minimum(rise, full * wide / slants))
+        rise = ease(np.maximum(rise, PROUD * k5(last - 1.1, last - 0.3)))
+        cap = np.sqrt(np.clip(1 - np.clip((d - last + CAP) / CAP, 0, 1) ** 2, 0, 1))     # the blunt round end, in plan and in height
+        middle = (left + right) / 2
+        left, right, rise = middle - wide / 2 * cap, middle + wide / 2 * cap, rise * cap
         sunk = 0.03 * np.clip(-left / 0.05, 0, 1)
         past = d > last
         over = (left < 0) & ~past
         inner = np.where(over, left, inner)
         left, right = np.where(over, left, np.maximum(left, inner + 0.001)), np.maximum(right, left + 0.01)
-        return inner, left, right, bevel, top, top + rise, top - BEVEL_DROP * (1 - fade), np.where(past, 0.0, sunk)
+        return inner, left, right, bevel, top, top + rise, level, level - BEVEL_DROP * (1 - fade), np.where(past, 0.0, sunk)
 
     def solid(self) -> m3d.Manifold:
         return self.half(True) + self.half(False) - wires.finger_hole(BORE)
@@ -308,7 +316,7 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold], li
     prongs = [(np.array(at), seats.place(end if abs(at[1]) > 4.9 * STEP[1] else pin, radial(*at, plane)))
               for at in prong_places()]
     setting.bases = [p for _, p in prongs]
-    gems, raised, behind = [], [], []
+    gems, raised, behind = [], [], []                            # behind: the post's frame, x towards its stone
     up = seats.girdle_height(STONE) + seats.GEM['girdle'] * STONE / 2       # export places a stone by its girdle's middle
     for at in stone_places():
         f = radial(*at, plane)
@@ -319,37 +327,33 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold], li
         for to, _ in prongs:
             side = to - at
             if np.linalg.norm(side) < 1.2 * STEP[0]:             # its own four
-                x, y = BEAD_OUT * side / np.linalg.norm(side)    # f's x runs along s, its y along the finger
+                post = radial(*to, END_TIP if abs(to[1]) > 4.9 * STEP[1] else TIPS)
+                x, y, _ = f[:3, :3].T @ (post[:3, 3] - f[:3, 3])
+                x, y = BEAD_OUT * np.array([x, y]) / np.hypot(x, y)
                 raised.append(seats.place(bead.translate((x, y, 0)), f))
-                behind.append(f[:3, :3] @ np.array([x, y, 0]) / BEAD_OUT * CUT_OUT + f[:3, 3] + (TIPS - plane) * f[:3, 2])
+                out = f[:3, 3] - post[:3, 3]
+                out -= (out @ post[:3, 2]) * post[:3, 2]
+                out /= np.linalg.norm(out)
+                behind.append(np.vstack([np.c_[out, np.cross(post[:3, 2], out), post[:3, 2], post[:3, 3]], [0, 0, 0, 1]]))
     return setting, gems, raised, behind
 
 
 def grains(cast: m3d.Manifold, raised: list, behind: list) -> m3d.Manifold:
-    """The setter's work: a grain over the stone from each post, and in that post's top the cut it was raised out of. Nothing is
-    added: each cut is as deep as the grains of its own post take, one or two."""
-    ball, posts, cuts = m3d.Manifold.sphere(CUT_R, 96), [], []
-    for p, grain in zip(behind, raised):
-        for post in posts:
-            if np.linalg.norm(p - np.mean(post[0], axis=0)) < CUT_R:
-                post[0].append(p)
-                post[1].append(grain)
-                break
-        else:
-            posts.append(([p], [grain]))
-    for places, out in posts:
-        p = np.mean(places, axis=0)
-        n = p * [1, 0, 1] / np.linalg.norm(p * [1, 0, 1])
-        need = sum((g - cast).volume() for g in out)
-        low, high = 0.0, CUT_R
-        for _ in range(16):
-            deep = (low + high) / 2
-            cut = ball.translate(tuple(p + (CUT_R - deep) * n))
-            low, high = (deep, high) if (cut ^ cast).volume() < need else (low, deep)
-        if abs((cut ^ cast).volume() - need) > 0.001:
-            raise ValueError(f'the post at {p.round(2)} has not the metal for its {len(out)} grains')
-        cuts.append(cut)
-    return (cast - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)) + m3d.Manifold.batch_boolean(raised, m3d.OpType.Add)
+    """The setter's work: a grain over the stone from each post, raised out of a facet cut at that post's rim beside the stone.
+    Nothing is added: each facet is as wide as its grain takes, and the middle of the post stays flat and polished."""
+    post = m3d.Manifold.cylinder(1.0, PRONG / 2 + 0.001, PRONG / 2 + 0.001, ROUND).translate((0, 0, -CUT_DEEP))
+    block = m3d.Manifold.cube((1.0, 2.0, 2.0)).translate((0, -1.0, -1.0)).rotate((0, CUT_LEAN, 0))     # leans out towards its foot
+    done = []
+    for grain, frame in zip(raised, behind):
+        need, low, high = (grain - cast).volume(), 0.0, PRONG / 2 + 0.1
+        for _ in range(18):
+            at = (low + high) / 2
+            cut = seats.place(post ^ block.translate((at, 0, 0)), frame)
+            low, high = (at, high) if ((cut ^ cast) - grain).volume() > need else (low, at)
+        if abs(((cut ^ cast) - grain).volume() - need) > 1e-4:
+            raise ValueError(f'the post at {frame[:3, 3].round(2)} has not the metal for its grain')
+        done.append(cut)
+    return (cast - m3d.Manifold.batch_boolean(done, m3d.OpType.Add)) + m3d.Manifold.batch_boolean(raised, m3d.OpType.Add)
 
 
 def ties() -> list[m3d.Manifold]:
@@ -383,7 +387,8 @@ def metal_and_stones(light: bool = False) -> tuple:
     return cast, seats.manifold_to_trimesh(held), gems, parts
 
 
-BENCH = ('Grains raised by the setter with graver and beading tool, four a stone, out of the posts; no pusher. In the casting nothing '
+BENCH = ('Grains raised by the setter with graver and beading tool, four a stone, each out of a facet cut at the '
+         'rim of the post beside the stone: leave the middle of every post flat and polish it; no pusher. In the casting nothing '
          'holds the stones yet. Tightest: stones 2 and 10, at the two ends of the field; the setter lines of the sheet name any other.',
          'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.',
          'Finish: satin shoulders and rail walls, the two beads and the tops of the posts polished bright.',

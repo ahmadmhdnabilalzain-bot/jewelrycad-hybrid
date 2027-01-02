@@ -1697,7 +1697,7 @@ def wall_field(bodies, thr, step=None):
     ways /= np.linalg.norm(ways, axis=1, keepdims=True)
     kept, total = [], 0.0
     for b, body in enumerate(bodies):
-        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
+        m = fine_triangles(_to_trimesh(body))           # cut in four, a flat plate's needles took over 9 GB
         tri, fn = np.asarray(m.triangles), np.asarray(m.face_normals)
         del m
         centre = tri.mean(1)

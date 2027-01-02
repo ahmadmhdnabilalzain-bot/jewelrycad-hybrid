@@ -1450,57 +1450,132 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
-  "yes": 0,
-  "of": 3,
-  "same_piece": false,
+  "date": "2027-01-01",
+  "round": 4,
+  "yes": 2,
+  "of": 2,
+  "same_piece": true,
   "wrong": [
-   [
-    "stone settings (prongs) (WRONG, main)",
-    "metal body and rim of the stone scroll (WRONG, main)",
-    "right end tail of the scroll (WRONG, minor)"
-   ],
-   [
-    "stone settings (WRONG, main)",
-    "wave-shaped plate carrying the stones (WRONG, main)",
-    "right tail of the wave (WRONG, minor)"
-   ],
-   [
-    "Stone wave body and border (WRONG, main)",
-    "Prongs (WRONG, minor)",
-    "Right tail of the stone wave (WRONG, minor)"
-   ]
+   [],
+   []
   ],
   "weak": [
    [
-    "band (WEAK, main)",
-    "large open loop at left (WEAK, main)",
-    "pointed peak (left band rising to a sharp tip and folding down) (WEAK, main)",
-    "left end of the scroll (WEAK, minor)",
-    "right shoulder sweeping up under the scroll (WEAK, main)"
+    "strut (WEAK, minor)"
    ],
    [
-    "pointed peak (inverted V) (WEAK, main)",
-    "small opening under the right end of the wave (WEAK, minor)",
-    "left shoulder of the band (WEAK, main)",
-    "band section and edges (WEAK, minor)"
-   ],
-   [
-    "Band (WEAK, main)",
-    "Large open loop (WEAK, main)",
-    "Ribbon rising from the left shoulder to the peak (WEAK, main)",
-    "Pointed peak and its descending leg (WEAK, main)",
-    "Left tip of the stone wave (WEAK, minor)",
-    "Right shoulder ribbon (WEAK, main)"
+    "bead width (WEAK, minor)",
+    "scalloped border of the row (WEAK, minor)",
+    "strut (WEAK, minor)",
+    "row's right end, outside (WEAK, minor)",
+    "peak tip and long edges of the band (WEAK, minor)"
    ]
   ],
   "worst": [
-   "the stone scroll setting: replace the large ball prongs with very fine small prongs and wrap a smooth, continuous S-shaped metal rim round all six stones, ending at the right in a slender tapered curved tail.",
-   "the stone setting: replace the large ball prongs with tiny slim prongs drawn from the rim, and rebuild the wave plate as a smooth S with metal round all six stones, no spike at the left end, and a smooth pointed tail at the right end flowing onto the band.",
-   "Rebuild the stone wave: set the 6 stones down inside a smooth S-shaped leaf with a polished scalloped rim and a tapering curled right tail, and replace the big ball prongs with tiny ones that flow out of the rim."
+   "the strut, an even bar of 0.36 mm",
+   "the row's right end, about 0.2 mm wider outside"
   ],
-  "build": "7c37a2504ee4"
+  "remarks": [
+   {
+    "id": "1.7",
+    "grade": "WEAK",
+    "main": false,
+    "element": "strut",
+    "photo": "thin, three-sided, wider at its foot",
+    "build": "even bar, 0.36 mm",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "0.36 mm, about 0.3 mm free, held at both ends; thinner is not wanted"
+    }
+   },
+   {
+    "id": "2.4",
+    "grade": "WEAK",
+    "main": false,
+    "element": "bead width",
+    "photo": "small low balls, about 0.21 mm",
+    "build": "0.33 to 0.38 as set; twelve round beads in the right places, inside the outline",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "0.33 to 0.38 mm is normal for hand-set beads; 0.21 would hold poorly"
+    }
+   },
+   {
+    "id": "2.5",
+    "grade": "WEAK",
+    "main": false,
+    "element": "scalloped border of the row",
+    "photo": "small scallops, each with a crisp edge",
+    "build": "a crescent cut above and below each stone, softer",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "crescents about 0.1 mm wide with their own edge"
+    }
+   },
+   {
+    "id": "2.9",
+    "grade": "WEAK",
+    "main": false,
+    "element": "strut",
+    "photo": "tapers towards the top",
+    "build": "0.36 round, nearly even",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "0.36 mm, the finest cast detail of the piece"
+    }
+   },
+   {
+    "id": "2.10",
+    "grade": "WEAK",
+    "main": false,
+    "element": "row's right end, outside",
+    "photo": "slimmer",
+    "build": "about 0.2 mm wider",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "about 0.2 mm wider outside; it takes in the end beads"
+    }
+   },
+   {
+    "id": "2.11",
+    "grade": "WEAK",
+    "main": false,
+    "element": "peak tip and long edges of the band",
+    "photo": "needle-sharp tip, crisper edges",
+    "build": "tip about 0.25 mm across, edge radius about 0.3 mm",
+    "on": "930c0d3e9e10b8e2",
+    "closed": {
+     "how": "measured",
+     "build": "930c0d3e9e10b8e2",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg158/sheet.jpg",
+     "measurement": "a needle would catch and bend; the outline is right"
+    }
+   }
+  ],
+  "short": false,
+  "build": "930c0d3e9e10b8e2",
+  "finish": "as delivered"
  },
  "stamp": {
   "round": 4,
