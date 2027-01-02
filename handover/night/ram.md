@@ -1,7 +1,7 @@
 # ram: gold ram's head, Met 547771 (night of 30 December)
 
 Branch `claude/night-ram`. The judges' round (brow and eyes, cobra, ribs, ears, hollow) and two more rounds are in, see Now.
-**SIGNED at feb7d9ab with the judges' third list: standard 66.1 g, lightweight 51.9 g with its plugs; both castable, nothing failing, 10 of 10 printers and 10 of 10 casting machines. Waits for the judges.**
+**SIGNED at feb7d9ab with the judges' third list: standard 66.1 g, lightweight 51.9 g with its plugs; both castable, nothing failing, 10 of 10 printers and 10 of 10 casting machines. Judged; mend first, see Next. The clay on this branch is newer and NOT signed.**
 Look at `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold), `before_after_1.jpg` (photo | 0f8ef7fc | now): SOLID, the hollow one has the same skin.
 Close in gold: `cheek_gold.jpg`, `eyes_recut.jpg` (photo | 6cfa5ab3 | now | now in gold), `stripes.jpg` (cd991d05 | now). `hollow_inside.jpg`: drains and cuts. `feeding.jpg`: both on their sprues. `casting_*`, `feeding_*.json`: bare and on sprues.
 ## Now
@@ -56,4 +56,4 @@ sha256 and the build line: NOTES.md there, point 10; run in this repository, not
 - A clean sign-off can still hide a hook: read `machines.measures` spot and gap against the last version.
 
 ## Next
-The judges' answer. After any change of form run `build.py` again.
+**`agent/pieces/met547771/NEXT.md`**: the judges' joint list on eea3d341 (solid: same piece yes, luxury no), where it is in the code, commands, durations. Measuring scripts: `analysis/night/ram/kit/`.
