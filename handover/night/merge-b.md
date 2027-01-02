@@ -25,8 +25,7 @@
 - `claw_head(band_w=)` is not passed by the end_heads, pendant and shank_star callers.
 
 ## Traps
-- A worktree needs `cp -al render/.venv`, never a symlink. Test files run from their own folder with `python -P`.
-- test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
+- A worktree needs `cp -al render/.venv`, never a symlink; tests run from their own folder, `python -P`. test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
 
 ## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031), 1 January
 - All three SIGN at 18k on 585a0db6: castable, 0 failing. Line 17.58 g, light saves 0.19 g (1.0 %). Tennis 29.43 g,
@@ -48,8 +47,7 @@
   stones. Line 21 stones at 14k, 21k, 22k (the order's). Tennis 28 at 14k, 21k; 27 at 22k (links too far apart at
   170 mm; said on the sheet). 18k cast meshes and stones bit-identical to the signed ones.
 - Signed: line 14k castable, 0 failing, 16.86 g, light saves 0.16 g. Tennis 22k castable, 0 failing, 54.51 g, light saves 0.22 g.
-- Rest by test only: 21k both, 22k line, 14k tennis.
-- ff24ff92: end stones that reach into the clasp get a seat there (test_box_clasp_signoff, red since 31d67615, green).
+- Rest by test only: 21k both, 22k line, 14k tennis. ff24ff92: end stones that reach into the clasp get a seat there (test_box_clasp_signoff, red since 31d67615, green).
 - Both signed before the last lead merge (6ddcea03), whose judge changed; tests rerun after it, not the sign-offs.
 - The hinged bangle still casts its tongue at every karat (box_clasp made=False); two casting files, 0.1 fit.
 ## Split seams and test times, 2 January (merged tree 63fc1efc)
