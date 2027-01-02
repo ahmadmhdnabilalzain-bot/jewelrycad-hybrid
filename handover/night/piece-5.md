@@ -78,3 +78,6 @@ Ask the lead before starting. Its photo has no recorded licence: never commit it
 3. Seats into which a setter can put the stones (the sign-off refused all 4); then sign, docstring, NOTES, page.
 
 ## Tests
+Owl, signed state: image_sources, undefined_names, sign_record, gem_fit: bad 0. test_handed_over_folder: passed 1 January, before the owl's last changes and before
+claude/night-casting was merged; not repeated. test_handed_over: not run (the lead: a shorter one comes). test_handed_over_folder_2: not finished when this was written
+Ring: none beside the quick check, which refuses it (its NEXT.md).

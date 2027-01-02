@@ -14,14 +14,21 @@ the build in between. The newest full build, code of commit 1a003f36: **standard
 - Our chin is a little broader and the face smoother; the photo's face is nicked and worn.
 - In the b/w view our mouth and chin are nearer the shield than the photo's.
 
-**Quick check of both weights: see the foot of this page.**
+**Quick check of both weights (2 January, `qc.py`, 9 min each): REFUSED, so the sign-off would refuse it too.**
+- Coarse turns in the surface: p95 14.0 degrees standard, 13.7 light; the bar is 5. All in the PLATE, not the new head: most at (6.77, 1.32, 11.56), (-1.17, 0.91, 12.63),
+  (1.01, 1.04, 12.63), (2.54, -1.18, 11.57), (-2.48, 6.62, 11.5). Steps 4 to 9 thousandths of a mm deep.
+- The last builds read for this (31 December, 1.6 million faces) passed; the plate was rebuilt as one relief on 1 January (66bca8b6) and not read for it since. So not caused by the head.
+- Cause NOT proven. First suspect: `SIMPLIFY_MM = .0012` in build.py thins too hard; clay.py's own value is .0002. The file has 2.81 of 3.0 million faces allowed, so finer
+  facets must be paid for elsewhere (the punched ground is the likeliest spender). `engine/bench/facets.py <stl>` names the places in half a minute; its docstring lists the causes.
+- Otherwise: one body, no nicks refused. Walls under 0.25: 0.10 mm2 on 2 places in both (limit 0.25), 0.15 thick at (+-12.3, 4.78, 0.28). Thinnest bars 0.33 / 0.32, tips 0.34 / 0.37: told, not refused.
 
 **To do, in order**
 1. Show the three pictures to the lead; wait for the answer.
-2. Merge the newest `claude/eloquent-mccarthy-i5h0l3`.
-3. `cut_photo.py sf48-154-10b.jpg cut.png` (museum cloth cut away by colour; photo from photo.yaml's url).
-4. `.venv/bin/python -P tools/sign_record.py sign met450957=cut.png`, alone, in the background. The full build alone takes 8 min a weight; the whole was not timed on this build.
-5. Sheet, A, B, B_light, C, PDFs, NOTES (grams, walls, hole table), ring pictures again from the signed files; send hash, grams, close-ups.
+2. Mend the coarse turns (above) and build again; `qc.py` must refuse nothing.
+3. Merge the newest `claude/eloquent-mccarthy-i5h0l3`.
+4. `cut_photo.py sf48-154-10b.jpg cut.png` (museum cloth cut away by colour; photo from photo.yaml's url).
+5. `.venv/bin/python -P tools/sign_record.py sign met450957=cut.png`, alone, in the background. The full build alone takes 8 min a weight; the whole was not timed on this build.
+6. Sheet, A, B, B_light, C, PDFs, NOTES (grams, walls, hole table), ring pictures again from the signed files; send hash, grams, close-ups.
 
 **Where in the code**: head, cap, mouth in build.py (last change 1a003f36); plate in relief.py and plate_lines.json; cameras of the three other photos: `OTHER_CAMERAS`.
 
