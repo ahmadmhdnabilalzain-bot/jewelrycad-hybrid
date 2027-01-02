@@ -773,7 +773,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'the setting made from the cast gold')
     remarks = (*remarks, *kind_remarks(order))
     if order.crossbar is not None:
-        remarks = (*remarks, *crossbar.sheet(crossbar.measure(metal, order.crossbar)))
+        remarks = (*remarks, *crossbar.sheet(crossbar.measure(metal, order.crossbar), order.crossbar))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -955,7 +955,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
     if order.crossbar is not None:
-        failing += crossbar.problems(crossbar.measure(sent, order.crossbar), order.crossbar)
+        held_by = crossbar.measure(sent, order.crossbar)
+        failing += crossbar.problems(held_by, order.crossbar)
+        if held_by is not None:
+            files['threading'] = crossbar.drawing(sent, order.crossbar, held_by, out_dir / f'{order.design} HOW TO THREAD IT.png')
     failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
