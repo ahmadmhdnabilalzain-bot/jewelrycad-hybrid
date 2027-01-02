@@ -1,6 +1,6 @@
-# glbr0031 (box link bracelet): where it stands, 2 January 01:15 UTC. NOT SIGNED in its present shape
+# glbr0031 (box link bracelet): where it stands, 2 January 02:00 UTC. NOT SIGNED in its present shape
 
-`sign_off.json` is an older shape; `sign_off.failed.json` is a refusal since mended. No form is open: the lead chose version A.
+`sign_off.json` is an older shape. No form is open: the lead chose version A.
 
 **Proven, standard weight, whole sign-off on written files, twice:** nothing failing; 27.21 g cast, 27.25 g gold, 37.5 g with stones; 180.8 mm pulled
 straight with the clasp; 7 of 10 printers (tongue wall 0.38 mm), 10 of 10 casting machines.

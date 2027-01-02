@@ -1,6 +1,7 @@
 # rehearsal_r2 (parrot pendant): where it stands, 2 January 02:00 UTC. NOT SIGNED
 
-`sign_off.json` here is the OLD metal. `sign_off.failed.json` is today's metal (piece as of 0554b7fd), refused.
+`sign_off.json` here is the OLD metal. Today's metal (piece as of 0554b7fd) was refused; git does not
+keep `sign_off.failed.json`, so what it says stands below.
 
 **Accepted by the lead:** neck, feathers, back, shoulders, eyes, pearl and its seat (do not change them), pistil, petals, feet, the closed
 corner under the flower. `palms_pistil.jpg` shows the last two beside the photo.
@@ -13,9 +14,9 @@ the metal stands within 0.1 um of the drawn form; the ripple in close crops is t
 (16.71 g cast, 17.58 g gold, four castings, 2 of 10 printers, 10 of 10 casting machines). The LIGHT weight was not judged: the tool stops when the
 standard one fails.
 **Cause, measured on the written file:** 1586 of 28023 graded pairs turn more than 5 degrees (5.7 %; 5 % may). Perch now 5, thighs and belly 659,
-breast and back 361, feet and tail 296, top 231. Of the 1020 between thighs and breast about a third lie at z = -3.1 facing forward: most likely the floor
+breast and back 361, feet and tail 296, top 231. Of the 1020 between thighs and breast at least a quarter lie at z = -3.1, more than half face forward: most likely the floor
 of the hollow behind the big pearl, which the standard weight has only since ee078fa4 (`body.hollow`, `CORE_SHELL`). The pearl hides it.
-It says (2.08, 5.19, 3.17) in the report; that is only the worst single place. `sign_off.failed.json` has the notes.
+It says (2.08, 5.19, 3.17) in the report; that is only the worst single place.
 **Mend, not tried:** draw that hollow finer or as an exact solid, or move its skin on to the true form as `perch.settled` does. No change of form, no
 change of the limit. About 200 pairs fewer are enough, more is safer.
 **Not proven:** the light weight on its written files; likeness; camera score.
