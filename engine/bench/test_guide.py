@@ -161,6 +161,23 @@ def test_each_casting_is_pictured_as_it_stands_on_the_plate():
     assert abs(lies.bounds[0][2]) < 1e-6 and lies.extents[2] < 2.1, 'the long way lies along the plate'
 
 
+def test_every_step_of_the_steps_file_has_a_picture_of_its_own_or_of_the_piece():
+    book = yaml.safe_load(guide.STEPS.read_text(encoding='utf-8'))
+    of_the_piece = {'s02_place_on_plate', 's19_fit_dry', 's21_solder_and_laser', 's07_rubber_mould_and_wax'}
+    bare = [s['id'] for s in book['steps'] if s['id'] not in guide.PICTURES and s['id'] not in of_the_piece]
+    assert not bare, bare
+    for ident, draw in guide.PICTURES.items():
+        assert len(colours(draw([]))) > 1, ident
+    got, text = made()
+    assert not [m for m in got['missing'] if 'no picture' in m], got['missing']
+
+
+def test_what_no_source_gives_yet_keeps_the_guide_not_complete():
+    got, text = made()
+    assert [m for m in got['missing'] if 'feeders' in m] and [m for m in got['missing'] if 'gram of wax' in m], got['missing']
+    assert 'NOT COMPLETE' in text
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

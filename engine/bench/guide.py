@@ -17,7 +17,7 @@ import yaml
 
 import export
 import weight
-from bench import how_made, making as making_file, split
+from bench import guide_drawings, how_made, making as making_file, split
 
 ROOT = Path(__file__).resolve().parents[2]
 PRINTERS = ROOT / 'knowledge' / 'expert' / 'gold_production' / 'printers.csv'
@@ -233,7 +233,9 @@ def _view_picture(items):
     return _draw([(m, GOLD if cast else OTHER) for _, _, m, cast in items], 1200)[0]
 
 
-PICTURES = {'s11_invest': lambda items: investment_picture()}      # step id -> picture; the others are still to be drawn
+# step id -> picture; steps pictured from the piece itself (plate, joins) are not here
+PICTURES = {'s11_invest': lambda items: investment_picture(),
+            **{step: (lambda items, step=step: guide_drawings.picture(step)) for step in guide_drawings.PANELS}}
 
 
 # ------------------------------------------------------------------------------------------------------- the guide
@@ -390,6 +392,12 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='stand
     missing += [f'join {n}: {got.plain(j["put"])} and {got.plain(j["into"])} do not meet in the model' for n, j, p in joins if not p[2]]
     missing += [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES and not shown.get(s['id'])
                 and not (s['id'] == 's02_place_on_plate' and plates)]
+
+    ids = {s['id']: s for s in steps}
+    if 's08_sprues_and_tree' in ids:
+        missing.append('where the gates and feeders go on each part: the code does not set them yet')
+    if (weigh := ids.get('s09_weigh_wax_and_gold')) and not any(piece.order.karat in str(f['for']) for f in weigh['figures']):
+        missing.append(f'grams of {piece.order.karat} gold for each gram of wax: no source gives it')
 
     body = ParagraphStyle('body', fontName='Helvetica', fontSize=11, leading=14)
     head = ParagraphStyle('head', parent=body, fontName='Helvetica-Bold', fontSize=16, leading=20, spaceAfter=6, keepWithNext=1)
