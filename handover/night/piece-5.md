@@ -79,5 +79,5 @@ Ask the lead before starting. Its photo has no recorded licence: never commit it
 
 ## Tests
 Owl, signed state: image_sources, undefined_names, sign_record, gem_fit: bad 0. test_handed_over_folder: passed 1 January, before the owl's last changes and before
-claude/night-casting was merged; not repeated. test_handed_over: not run (the lead: a shorter one comes). test_handed_over_folder_2: not finished when this was written
+claude/night-casting was merged; not repeated. test_handed_over: not run (the lead: a shorter one comes). test_handed_over_folder_2: NOT proven: stopped by my own limit of 20 minutes on 2 January while still running, no failure shown up to there. Give it 40 minutes.
 Ring: none beside the quick check, which refuses it (its NEXT.md).
