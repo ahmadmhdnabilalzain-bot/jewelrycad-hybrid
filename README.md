@@ -6,7 +6,7 @@ by an agent working alone. No limit of hours; the customer is quoted by the minu
 **Start with [HANDOVER.md](HANDOVER.md):** the current branch, the standing rules, the score and what runs now. Then
 [agent/README.md](agent/README.md), how a piece is built, and [the plan of record](analysis/proof_plan/README.md).
 
-## What works, and what does not (2026-12-23)
+## What works, and what does not (2027-01-02)
 
 | Works | Does not yet |
 |---|---|

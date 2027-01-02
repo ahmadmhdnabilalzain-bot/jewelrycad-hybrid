@@ -586,3 +586,11 @@ private repository since 09:32 UTC.
 > So you can carry on from the handover. Actually, I'm not gonna use my other account, I'm just continuing here. [...] You can open as many subsessions as you need, of course, after you read the handover [...] I won't be able to check your progress or give you approvals or whatever, so I'm depending on you. I just want to wake up and see like really a massive progress in this, and you can do whatever you need with REMPod or whatever you want to spend, as long as it's reasonable and logical. [...] I'm giving you approval on whatever. What matters for me is that we accomplish a major step in this project, because I'm planning to launch soon.
 
 (30 December) Ledger #121. The night's work follows section 5 of the handover.
+
+## 2026-12-31 to 2027-01-02
+
+The messages of these days stand with quotes in [FOUNDER_INSTRUCTIONS.md](../FOUNDER_INSTRUCTIONS.md), rows #121 to #133. The full text, word for word, is in the private repository, `lead_handover/CHAT.md`, for the lead only.
+
+> Start wrapping up all sub sessions. I will continue from another account so i need a full handover in the repo in details and a prompt to paste so i continue seamlessly
+
+(2 January) Ledger #133. What came of it: `HANDOVER.md` and `handover/PROMPT.md`.
