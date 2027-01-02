@@ -135,6 +135,47 @@ def test_the_setter_adds_no_gold_and_every_stone_is_held():
     assert not any(r['retained'] for r in rows), 'a stone cannot go in'
 
 
+def test_each_peg_is_one_body_turned_and_lies_over_its_stone():
+    """Cast leaning out, set upright: the same gold, never in the stone, and 0.14 mm of it over the edge where it lies on the crown."""
+    import manifold3d as m3d
+    m = module()
+    for st, shut, gem in zip(m.stations(), m.stations(True), m.stones(m.stations())):
+        stone, middle, up = seats.trimesh_to_manifold(export.gem_mesh(gem)), np.array(gem.position), np.array(gem.direction)
+        side = np.cross([0, 1., 0], up)
+        way = m3d.Manifold.cylinder(3, m.STONE / 2, m.STONE / 2, 128).transform(np.c_[side, [0, 1., 0], up, middle])
+        for cast, peg in zip(st.retainers, shut.retainers):
+            cast, peg = m._placed(cast), m._placed(peg)
+            assert (cast ^ way).volume() < 1e-4, 'the stone cannot come in'
+            assert abs(cast.volume() - peg.volume()) < .002 and (peg ^ stone).volume() < .001
+            over = np.asarray((peg ^ way).to_mesh().vert_properties)[:, :3] - middle
+            high = over @ up
+            on = (high > .03) & (high < m.STONE / 2 * np.tan(np.radians(seats.GEM['crown_deg'])) * .2 + .033)     # where it meets the crown
+            assert m.STONE / 2 - np.linalg.norm(over[on] - high[on, None] * up, axis=1).min() > m.LAP
+        tip = export.gem_mesh(gem).vertices
+        assert np.hypot(tip[:, 0], tip[:, 2]).min() > m.ORDERED / 2 + .1              # the stone's tip stays inside the band
+
+
+def test_the_ground_between_the_ornaments_is_clean():
+    """No low web, pad or stud on the channel's floor, and no hair slit in a wall: read on the casting itself."""
+    import rays
+    from scipy import ndimage
+    m = module()
+    for light in (False, True):
+        metal, _ = m.castings(light)
+        a, v = np.meshgrid(np.arange(0, 2 * np.pi, .02 / m.R), np.arange(.03 - m.RAIL_FROM, m.RAIL_FROM - .03, .02), indexing='ij')
+        down = -np.stack([np.sin(a), 0 * a, np.cos(a)], -1).reshape(-1, 3)
+        far, _ = rays.first_hit(metal, -down * (m.R + 3) + np.c_[0 * a.ravel(), v.ravel(), 0 * a.ravel()], down)
+        high = (3 - far).reshape(a.shape)
+        low = ndimage.binary_opening((high > .02) & (high < .15), np.ones((3, 3)))       # 0.06 mm wide and more: no mere wall
+        assert low.sum() * 4e-4 < .02, (light, low.sum() * 4e-4)
+        np.random.seed(1)
+        at, face = trimesh.sample.sample_surface(metal, 600000)
+        out, up = metal.face_normals[face], np.hypot(at[:, 0], at[:, 2]) - m.R
+        on = (up > .01) & (up < .15)                                                  # low on a wall: no crease between two ridges
+        far, _ = rays.first_hit(metal, at[on] + out[on] * 2e-4, out[on])
+        assert (far < .05).sum() < 25, (light, at[on][far < .05][:9].round(2))
+
+
 def test_both_versions_are_as_fine_as_the_quality_gate_asks():
     for light in (False, True):
         metal, gems = module().castings(light)
