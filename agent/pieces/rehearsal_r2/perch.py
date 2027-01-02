@@ -43,22 +43,27 @@ TAIL_CLEAR, TOE_CLEAR = .24, .04                    # and this far (with 0.06 mo
 SHORTEST_CELL = .6                                  # mm; a shorter one is left gold
 HATCH_PITCH, HATCH_W, HATCH_DEPTH = .45, .2, .15
 
-# ---- legs: (u, v, z, radius mm); toes: (u, v) lying over the perch's front, the last point the claw's tip
-LEGS = [[(714, 1510, .1, 1.0), (714, 1575, .7, .90), (714, 1618, 1.15, .80), (709, 1650, 1.55, .80), (692, 1678, 1.75, .92)],
-        [(852, 1510, .1, 1.0), (845, 1578, .7, .98), (843, 1620, 1.15, .88), (843, 1655, 1.55, .88), (845, 1682, 1.75, .92)]]
-FEET = [((664, 1684), (684, 1677), (704, 1688)), ((824, 1693), (846, 1684), (868, 1698))]        # the arch each leg widens into, above both toes
-FOOT_R, FOOT_Z = .62, 1.95
-FRONT_TOES = [[(672, 1682), (652, 1688), (642, 1712), (635, 1738), (632, 1778)],
-              [(694, 1682), (709, 1694), (709, 1716), (704, 1748), (699, 1783)],
-              [(836, 1688), (820, 1697), (813, 1716), (806, 1742), (802, 1776)],
-              [(858, 1690), (876, 1702), (881, 1728), (883, 1760), (882, 1793)]]
-TOE_D = [1.15, 1.02, .90, .86]                        # the foot to the claw's root: slim, in one line
-CLAW_D = [.86, .66, .40]                            # a step narrower than the toe; only the tip is under 0.5
-TOE_SUNK = .80                                      # share of a toe's radius that stands out of the perch's middle
-CLAW_ARCH, CLAW_TIP = .34, .04                       # mm the claw's middle and tip stand off the perch's skin
-PALMS, PALM_Z, PALM_R = [(681, 1706, 15), (850, 1710, 18)], 1.35, .70       # (u, v, half width px) behind the toes, depth and radius mm
-HIND_TOES = [(676, 1688), (846, 1692)]
-HIND_D = [1.2, 1.04, .9, .6]
+# ---- each foot is one hand, read on the photo: the leg runs into a broad palm, two thick toes grow out of it with a filled web
+# between them down to the perch; each toe has a knuckle and a flattened claw that tapers to a blunt tip
+LEGS = [[(714, 1510, .1, 1.0), (714, 1575, .7, .90), (711, 1618, 1.10, .78), (706, 1650, 1.40, .76), (697, 1680, 1.55, .82)],
+        [(852, 1510, .1, 1.0), (845, 1578, .7, .98), (843, 1620, 1.10, .84), (843, 1655, 1.40, .80), (843, 1684, 1.55, .84)]]
+# palm and web: (u, v, z, half height, half depth mm) from one toe's root to the other's
+PALMS = [[(655, 1692, 1.55, .50, .62), (680, 1689, 1.72, .58, .62), (707, 1692, 1.55, .50, .62)],
+         [(823, 1697, 1.55, .50, .62), (846, 1693, 1.72, .58, .62), (872, 1702, 1.55, .52, .62)]]
+WEBS = [[(655, 1703, 1.30, .48, .72), (704, 1705, 1.30, .48, .70)], [(824, 1713, 1.30, .58, .70), (874, 1717, 1.30, .58, .70)]]
+# toe, root to joint: (u, v, mm the middle stands off the perch's skin, half across, half deep); then the claw, joint to tip
+TOES = [([(660, 1686, .30, .42, .48), (648, 1692, .42, .50, .54), (642, 1710, .30, .50, .54), (637, 1731, .26, .40, .48)],
+         [(637, 1733, .24, .46, .42), (635, 1744, .20, .44, .38), (634, 1762, .12, .30, .28), (633, 1775, .06, .23, .20)]),
+        ([(702, 1686, .30, .42, .48), (709, 1693, .42, .48, .54), (709, 1714, .30, .46, .54), (706, 1738, .26, .40, .48)],
+         [(705, 1741, .24, .46, .42), (704, 1752, .20, .42, .38), (702, 1768, .12, .29, .28), (699, 1781, .06, .19, .20)]),
+        ([(828, 1692, .30, .42, .48), (820, 1698, .42, .46, .54), (816, 1713, .30, .45, .54), (811, 1730, .26, .38, .48)],
+         [(810, 1732, .24, .43, .42), (807, 1745, .20, .41, .38), (805, 1759, .12, .29, .28), (803, 1771, .06, .19, .20)]),
+        ([(868, 1694, .30, .44, .48), (880, 1702, .42, .54, .54), (883, 1719, .30, .48, .54), (883, 1741, .26, .40, .48)],
+         [(883, 1744, .24, .46, .42), (883, 1757, .20, .43, .38), (882, 1774, .12, .29, .28), (881, 1789, .06, .23, .20)])]
+TOE_Z = 1.95                                         # a toe's middle stands no further back than this above the perch
+HIND_TOES = [(680, .22), (850, .22)]                  # hidden in the photo: u, and mm its middle stands off the perch's skin
+HIND_TURN = [5, 35, 65, 90, 108]                     # degrees from the perch's crest to the back
+HIND_HALF = [(.55, .50), (.50, .46), (.42, .40), (.33, .28), (.20, .18)]
 
 # ---- tail: outline read on the photo, a smoothly rounded slab behind the perch (feather cells are added by others)
 _TAIL_CORNERS = [(690, 1545), (815, 1545), (822, 1650), (820, 1760), (810, 1812), (790, 1842), (765, 1857),
@@ -108,42 +113,30 @@ def perch_front(u: float, v: float) -> float:
     return PERCH_Z + float(np.sqrt(max(PERCH_R ** 2 - d ** 2, 0.0)))
 
 
-def toe_lines(points) -> list:
-    """(points mm, diameters) of one front toe: the toe, then its claw hooking down onto the perch."""
-    def on_perch(u, v, off):
-        return mm(u, v, max(perch_front(u, v) + off, 2.15 if v < 1735 else 0))
-    toe = [on_perch(u, v, d / 2 * TOE_SUNK) for (u, v), d in zip(points, TOE_D)]
-    (u0, v0), (u1, v1) = points[-2:]
-    claw = [toe[-1], on_perch((u0 + u1) / 2, (v0 + v1) / 2, CLAW_ARCH), on_perch(u1, v1, CLAW_TIP)]
-    return [(toe, TOE_D), (claw, CLAW_D)]
+def toe_limb(rows) -> Limb:
+    """One toe or claw, a little flat in front, following the perch's skin."""
+    points = [mm(u, v, max(perch_front(u, v) + off, TOE_Z)) for u, v, off, *_ in rows]
+    return Limb(points, [(a, b) for *_, a, b in rows], side=(1, 0, 0), power=2.4)
 
 
-def foot_lines() -> list:
-    return [[mm(u, v, FOOT_Z - (.25 if k != 1 else 0)) for k, (u, v) in enumerate(arch)] for arch in FEET]
+def hand_field(g: Grid, palm, web, toes, hind) -> np.ndarray:
+    """Palm, web and toes melted together; the claws stand off their joints with a crisp step."""
+    across = lambda rows: g.field(Limb([mm(u, v, z) for u, v, z, *_ in rows], [(a, b) for *_, a, b in rows], side=(0, 1, 0)))
+    out = blend(across(palm), across(web), .55)
+    out = blend(out, g.field(hind_toe(*hind)), .25)
+    for toe, _ in toes:
+        out = blend(out, g.field(toe_limb(toe)), .14)
+    for _, claw in toes:
+        out = blend(out, g.field(toe_limb(claw)), .03)
+    return out
 
 
-def hind_line(u: float, v: float) -> tuple:
-    """Hidden in the photo: from the foot back over the top of the rod and down behind it."""
+def hind_toe(u: float, off: float) -> Limb:
+    """Hidden in the photo: from the palm back over the top of the rod and down behind it, in one even bend."""
     us, vs = np.array(PERCH_LINE).T
-    mid = np.interp(u, us, vs)
-    top = mid - PERCH_R * PX_PER_MM
-    return [mm(u, v, 1.9), mm(u + 4, top, 1.0), mm(u + 6, top + 14, -.3), mm(u + 8, mid, -.7)], HIND_D
-
-
-def toe_wires(grow: float = 0.0) -> m3d.Manifold:
-    """All toes and claws as one solid; grow (mm on the radius) makes the space the enamel cells keep clear of."""
-    lines = [line for points in FRONT_TOES for line in toe_lines(points)] + [hind_line(*at) for at in HIND_TOES]
-    wires = [tapered_wire(p, np.add(d, 2 * grow), floor=MIN_FLOOR_MM, step=.03) for p, d in lines]
-    wires += [tapered_wire(p, 2 * (FOOT_R + grow), floor=MIN_FLOOR_MM, step=.03) for p in foot_lines()]
-    return m3d.Manifold.batch_boolean([seats.trimesh_to_manifold(w) for w in wires], m3d.OpType.Add)
-
-
-def toes_field(g: Grid) -> np.ndarray:
-    """The toes, claws and feet as a distance: what the enamel cells keep clear of."""
-    lines = [line for points in FRONT_TOES for line in toe_lines(points)]
-    lines += [(p, [2 * FOOT_R] * len(p)) for p in foot_lines()]
-    lines += [hind_line(*at) for at in HIND_TOES]
-    return np.minimum.reduce([g.field(Limb(p, np.array(d) / 2, side=(1, 0, 0))) for p, d in lines])
+    mid, turn = mm(u, np.interp(u, us, vs), PERCH_Z), np.radians(HIND_TURN)
+    r = PERCH_R + np.linspace(off, .05, len(turn))
+    return Limb(mid + np.c_[np.zeros(len(turn)), r * np.cos(turn), -r * np.sin(turn)], HIND_HALF, side=(1, 0, 0), power=2.4)
 
 
 def leg(points) -> Limb:
@@ -252,9 +245,8 @@ def tail_fields(g: Grid):
 
 
 def legs_field(g: Grid):
-    """Legs and, behind the front toes, each foot's palm: in the photo the gold between them is closed down to the perch."""
-    palms = [Limb([mm(u - w, v, PALM_Z), mm(u, v, PALM_Z), mm(u + w, v, PALM_Z)], [PALM_R] * 3, side=(0, 0, 1)) for u, v, w in PALMS]
-    return np.minimum.reduce([*(g.field(leg(points)) for points in LEGS), *(g.field(p) for p in palms)])
+    hands = [hand_field(g, *parts) for parts in zip(PALMS, WEBS, (TOES[:2], TOES[2:]), HIND_TOES)]
+    return np.minimum.reduce([blend(g.field(leg(points)), hand, .35) for points, hand in zip(LEGS, hands)])
 
 
 def mount_shadow(g: Grid) -> np.ndarray:
@@ -384,15 +376,15 @@ def build() -> frame.Parts:
     slab, flat = tail_fields(g)
 
     # a fillet between perch and tail: two round forms that touch leave a crevice no investment fills
-    metal = blend(blend(rod, slab, .25), legs, .2).astype(np.float32)
+    metal = blend(blend(rod, slab, .25), legs, .08).astype(np.float32)
     metal = np.minimum(metal, eye)
-    cast = seats.trimesh_to_manifold(_without_pinholes(skin(metal, g.lo, g.step))) - bore() + toe_wires()
+    cast = seats.trimesh_to_manifold(_without_pinholes(skin(metal, g.lo, g.step))) - bore()
 
     parts = frame.Parts()
     parts.metal = [one_body(seats.manifold_to_trimesh(cast))]
 
-    clear = toe_wires(grow=.08) + vents(grow=VENT_RIM)
-    others = least(np.minimum.reduce([legs, eye, slab - TAIL_CLEAR, toes_field(g) - TOE_CLEAR]))
+    clear = vents(grow=VENT_RIM)
+    others = least(np.minimum.reduce([legs - TOE_CLEAR, eye, slab - TAIL_CLEAR]))
     along = np.maximum(cell_ends, stripe)
     perch_cut = cell(raw, along, others, .12)
     perch_fill = cell(raw, along, others, -FILL_UNDER)

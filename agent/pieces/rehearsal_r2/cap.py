@@ -60,6 +60,7 @@ EARS = {'left': [(196, 1452), (186, 1498), (150, 1545), (126, 1590), (119, 1632)
                    (878, 1572), (880, 1510), (850, 1440)],
         'right': [(960, 1420), (940, 1470), (926, 1530), (934, 1590), (956, 1638), (996, 1686), (1046, 1716), (1108, 1727), (1172, 1718),
                   (1230, 1690), (1272, 1640), (1290, 1580), (1284, 1516), (1256, 1462), (1212, 1426), (1176, 1404), (1150, 1370)]}
+GUSSET = [(768, 404, .44), (768, 412, .42), (769, 418, .34)]   # shown px, half width mm: in the photo the twig, the left and the middle ear are one piece of gold here
 EAR_HALF_Z, EAR_ROLL = 0.44, 0.22
 SOFT, CRISP = 0.28, 0.14                                  # mm of blend: where forms grow out of each other, and where one lies on another
 
@@ -198,6 +199,7 @@ def clay() -> list:
             cut = Half(tuple(at(*end)), (*out, 0.0), twig.box + np.array([[-.5], [.5]]))
             ground.append(Stroke((Stroke(twig), Stroke(cut, 'keep', 0.24)), blend=SOFT))
     ground += [Stroke(ear(n), blend=CRISP) for n in EYES]
+    ground.append(Stroke(Limb([mm(u, v) for u, v, _ in GUSSET], [(w, EAR_HALF_Z - .06) for *_, w in GUSSET], side=(1, 0, 0)), blend=CRISP))
     for side in (1, -1):
         (x, y, z), half = PETAL_ROOM
         room = Ball(tuple(at(x, y, side * z)), half)
