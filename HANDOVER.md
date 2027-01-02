@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 01:50 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 04:06 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -67,6 +67,8 @@ Tested here on exactly that code, all green: the quick checks, pool gaps, knowle
 
 **GitHub CI.** Run [53208228601](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53208228601), on the code BEFORE package 4: 76 of 80 shards green; shards 20, 21, 35 and 61 red, each explained in the comment of #548 and mended in package 4.
 Run [53227260389](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53227260389), on package 4, was started on 2 January at 01:06 UTC and needs 3 hours or more (GitHub queues it): **read it first** (section 9 says how to start another). `test_kinds_way_in_c` took 1768 s beside other jobs and its limit is 1500 alone: watch it.
+
+**Shard 46 of that run is red and mended:** `agent/pieces/scrollband/test_parts.py` ran over 1500 seconds (992 in the run before, 92 in the timings file). No check failed: the ring was cut eleven times and one check split hundreds of thousands of specks. Each weight is now cut once and the specks are counted in another way, same requirements. `claude/night-piece-8` adds two tests to that file: when merging keep `castings()`, `volumes()` and its new tests.
 
 ### Package 5: still to merge, in this order
 
@@ -153,7 +155,7 @@ Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/
 | Piece | Branch, commit | State | Next |
 |---|---|---|---|
 | Gulf kada met446732 | night-piece-3, `b33cf4f7` | signed, 56.65 and 50.45 g. judge-3 and judge-5 on this commit: same piece yes, luxury not yet, both weights. Clasp and hinge sound | joint list in its `NEXT.md`: scales and punch marks on the crown swapped (they are upside down); openings smooth inside and a little wider; the comma at the muzzle a round boss; horn half as wide; light 0.39 to 0.5; clasp tube to 0.55. Then sign, close both cards, one fresh judge |
-| Gulf armlet met451447 | night-piece-3, tip (**may have moved**) | about 316 and 302 g; the signing ran on alone until about 03:10 UTC and pushes itself. `sign_off.json` may still be the OLD form `653c786a` | read or redo the signing; pictures; judge-5's card 31d7f239 |
+| Gulf armlet met451447 | night-piece-3, `db91d0f9` (**may have moved**) | about 316 and 302 g, not signed. All four standard castings and all four light ones pass. The signing was killed for memory twice, the second time alone at 13.7 GB just after the standard castings; a third try was running at 02:10 UTC. The build gives a slightly different mesh each time, so finished checks are not reused `sign_off.json` is still the OLD form `653c786a` | make the build give the same mesh twice (a signature counts only then); if the tip has no result: cut the memory of the signing first, or sign on a larger machine (Runpod is allowed); then pictures and judge-5's card 31d7f239 |
 | Owl brooch met238030 | night-piece-5, `0f2c4b2e` | signed, 23.115 and 20.953 g. **judge-2 on exactly this commit, signed again by the judge: same piece yes, luxury yes, both weights; nothing must change.** 10 of 10 casters, 3 of 10 wax printers; wall 0.405 against 0.40: nothing there may get thinner | **nearest to finished:** one fresh judge (the full card), test_handed_over and test_handed_over_folder_2 (40 minutes), then record it. Optional: the plain ring behind the eye shells scalloped, ear grains less even, white band of the eye thinner (colour only). Nobody has bent the setting lip yet: trial on a spare stone first |
 | Ring with two heads met450957 | night-piece-5, `21ffe820` | not signed, 26.93 and 25.74 g, form accepted by the lead | cap folds deeper, chin narrower, two fields fuller; surface turns 14.0 and 13.7 degrees against 5 in the plate, cause first (suspect `SIMPLIFY_MM`); then sign |
 | N7 | night-piece-5 | not begun; questions in `handover/night/piece-5.md` | as its page says |

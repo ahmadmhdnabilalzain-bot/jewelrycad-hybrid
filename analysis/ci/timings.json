@@ -44,7 +44,7 @@
   "agent/pieces/glbr0031/test_parts.py": 7,
   "agent/pieces/met446732/test_parts.py": 4,
   "agent/pieces/rehearsal_r4/test_closure.py": 17,
-  "agent/pieces/scrollband/test_parts.py": 92,
+  "agent/pieces/scrollband/test_parts.py": 700,
   "engine/bench/part_library/test_border.py": 139,
   "engine/bench/part_library/test_cells.py": 14,
   "engine/bench/part_library/test_filigree.py": 80,

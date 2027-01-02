@@ -4,6 +4,7 @@
 """
 import sys
 from dataclasses import replace
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,12 @@ def module():
     return live._load(HERE / 'build.py')
 
 
+@cache
+def castings(light: bool):
+    """One ring takes minutes to cut: each weight is built once for the tests that only read it."""
+    return module().castings(light)
+
+
 def keys(m) -> dict:
     return {p.name: live.digest(p.make, p.args, p.material, p.smooth, root=HERE) for p in m.parts(None)}
 
@@ -29,7 +36,7 @@ def test_the_parts_together_are_the_piece():
     m = module()
     made = {p.name: p.make(*p.args) for p in m.parts(None)}
     assert list(made) == ['band', 'rails', 'wing', 'fleur', 'stations', 'stones']
-    whole, stones = m.castings()
+    whole, stones = castings(False)
     assert made['stones'] == stones
     cam = m.camera_of(None)
     one = look.silhouette(cam, whole)
@@ -48,7 +55,7 @@ def test_a_change_of_the_wing_rebuilds_the_wing_alone():
 
 def test_the_band_is_the_ordered_size_with_a_comfort_fit():
     m = module()
-    whole, _ = m.castings()
+    whole, _ = castings(False)
     centre = m.turn()[:3, :3] @ [0, 1, 0]                                   # the finger's axis
     on = trimesh.sample.sample_surface(whole, 400_000, seed=0)[0]          # the band's facets have no corner mid-width
     v = on @ centre
@@ -62,7 +69,7 @@ def test_the_band_is_the_ordered_size_with_a_comfort_fit():
 
 def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_floor_and_the_size():
     m = module()
-    whole, light = m.castings()[0], m.castings(light=True)[0]
+    whole, light = castings(False)[0], castings(True)[0]
     assert whole.volume - light.volume > 5, (whole.volume, light.volume)           # one soft hollow: what the judge asks for saves less
     outside = [x.vertices[np.linalg.norm((x.vertices @ m.turn()[:3, :3])[:, [0, 2]], axis=1) > m.R - 0.01] for x in (whole, light)]
     assert abs(len(outside[0]) - len(outside[1])) < 0.02 * len(outside[0])         # nothing of it is on the side that is seen
@@ -73,9 +80,20 @@ def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_flo
     assert left[:, ~rail].min() > 0.82, left[:, ~rail].min()                       # the engine's floor for a shank is 0.80
 
 
+def volumes(solid) -> np.ndarray:
+    """mm3 of each loose body. The two faces lie on each other outside the hollow and leave 100,000s of specks: decompose()
+    takes minutes on them, this a second."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    mesh = solid.to_mesh64()
+    at, tri = mesh.vert_properties[:, :3], mesh.tri_verts.astype(np.int64)
+    n, body = connected_components(coo_matrix((np.ones(2 * len(tri)), (tri[:, [0, 1]].ravel(), tri[:, [1, 2]].ravel())), (len(at), len(at))), False)
+    return np.bincount(body[tri[:, 0]], np.einsum('ij,ij->i', at[tri[:, 0]], np.cross(at[tri[:, 1]], at[tri[:, 2]])) / 6, n)
+
+
 def test_the_hollow_is_one_and_soft():
     m = module()
-    assert len([x for x in (m.finger_face(True) - m.finger_face()).decompose() if x.volume() > 1e-3]) == 1
+    assert (volumes(m.finger_face(True) - m.finger_face(False)) > 1e-3).sum() == 1
     deg, v = np.linspace(-60, 60, 241), np.linspace(-m.RAIL_FROM, m.RAIL_FROM, 121)
     deep = m.hollow(np.radians(deg), v)
     along, across = np.gradient(deep, np.radians(.5) * m.R, v[1] - v[0])
@@ -119,13 +137,13 @@ def test_the_photo_does_not_see_that_the_lighter_one_lost_gold():
     from bench.piece import Piece
     m = module()
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=m.ORDERED, design='scrollband')
-    whole, light = (Piece(*m.castings(x), order, m.camera_of(None), []) for x in (False, True))
+    whole, light = (Piece(*castings(x), order, m.camera_of(None), []) for x in (False, True))
     assert not (seen := shown_loss.find(whole, light)), shown_loss.words(seen)
 
 
 def test_the_setter_adds_no_gold_and_every_stone_is_held():
     m = module()
-    cast, gems = m.castings()
+    cast, gems = castings(False)
     shut = m.pressed(cast, gems)
     assert abs(shut.volume - cast.volume) < 0.05, shut.volume - cast.volume
     assert len(seats.trimesh_to_manifold(shut).decompose()) == 1, 'crumbs beside the set ring'
@@ -137,13 +155,13 @@ def test_the_setter_adds_no_gold_and_every_stone_is_held():
 
 def test_both_versions_are_as_fine_as_the_quality_gate_asks():
     for light in (False, True):
-        metal, gems = module().castings(light)
+        metal, gems = castings(light)
         seen = quality.detail_check(metal, stones=gems)
         assert seen['pass'], (light, seen['failing'])
 
 
 def test_no_two_sheets_meet_along_a_bare_edge():
-    whole, _ = module().castings()
+    whole, _ = castings(False)
     assert whole.is_watertight
     bare = export.pinch_edges(whole)
     assert np.linalg.norm(np.diff(bare, axis=1), axis=2).sum() < 0.05, bare      # mm: specks of the weld, no edge
