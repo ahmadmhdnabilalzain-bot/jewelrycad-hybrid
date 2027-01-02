@@ -52,8 +52,10 @@
 - ff24ff92: end stones that reach into the clasp get a seat there (test_box_clasp_signoff, red since 31d67615, green).
 - Both signed before the last lead merge (6ddcea03), whose judge changed; tests rerun after it, not the sign-offs.
 - The hinged bangle still casts its tongue at every karat (box_clasp made=False); two casting files, 0.1 fit.
+## Split seams and test times, 2 January (merged tree 63fc1efc)
+- bench.split.seam: a part that turns 15 deg either way about its pin meets no metal = "free to turn: set by eye";
+  facing from the casting's mesh.metadata['faces'], else "not stated". Open: a square post (fits 4 ways) reads located.
+- Line test split in three (577, 273, 806 s alone). box clasp sign-off 803 s, test_split 832 s, split_rest 6 s: green.
 ## Thin bands on old builder outputs (scan, not looked at in a render)
-- Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
-- Mostly covered by metal round it: rg173 end_b (size 4 partly bare), H6 seats (0.31-0.49), rg190 (0.36-0.45),
-  rg230 (size 12 an exposed speck of 0.22, hole 0.00 mm3).
-- RED on the lead tip (d93f8ea2) itself, same message: cad/test_bangle_signoff (a5e79bae, marked NOT YET TESTED).
+- Small real skin: rg173 end_a, rg188 culet, H2 culet. Mostly covered: rg173 end_b, H6 seats, rg190, rg230 (speck 0.22).
+- cad/test_bangle_signoff was red on the lead tip d93f8ea2 itself; the lead says reds mended it since.
