@@ -14,6 +14,7 @@ from pathlib import Path
 
 import manifold3d as m3
 import numpy as np
+import trimesh
 from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
@@ -22,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export
 import seats
-from bench import checklist, look, valleys, wires
+from bench import checklist, facets, look, valleys, wires
 from bench.piece import Piece
 from read_photo import CAMERA, CURVES, GALLERY, LEAF_GRAINS, SHIFT
 
@@ -41,6 +42,7 @@ BUD_AT, BUD_AXIS = np.array([8.28, 0, 8.03]), np.array([np.sin(np.radians(50)), 
 DUST = 1e-4                        # joins only points the STL cannot tell apart: they read as open edges there
 FADE = (41, 7, 0.0)                 # the inner rail's depth: full under the head, then shallower
 GAP = 0.15                         # no gap narrower than this stays open, and no bridge over one is thinner. rule: 0.13, twice a wax printer's pixel
+SLURRY = 0.14                      # the ball that rounds the spaces between grains. rule: 0.13, twice a wax printer's pixel
 VALLEY = 0.16                      # rule: every printer but one resolves a gap of 0.13 (machines.too_fine): narrower ones are closed to a round floor
 WALL = 0.50                        # rule: a worn wall (casting_rules.csv cast.wall.abs_min). Every sheet that nobody sees is at least this
 ROWS = SET_BACK + WALL + .04           # how far out the rows reach where they stand free: 0.5 through, as every worn wall
@@ -219,6 +221,61 @@ def packed(centres, radii, spots, sizes) -> tuple:
             q.append(r)
             room = np.minimum(room, np.linalg.norm(spots - c[-1], axis=1) - 2 * r)
     return np.array(c), np.array(q)
+
+
+def slurry(parts: list, h: float = .015, across: float = SLURRY) -> m3.Manifold:
+    """The parts as one body whose crevices are closed as ONE field: out by half `across` and back in by the same, over the whole form at
+    once, as a caster's slurry rounds it. Balls stay drawn balls; between them lie soft even dimples. Plugs set one by one leave splinters."""
+    man = m3.Manifold.batch_boolean(parts, m3.OpType.Add)
+    mesh = seats.manifold_to_trimesh(man)
+    reach = across / 2 + valleys.BAND * h
+    lo = mesh.bounds[0] - reach - 3 * h
+    shape = tuple(np.ceil((mesh.bounds[1] + reach + 3 * h - lo) / h).astype(int))
+    f = valleys.field(mesh.triangles.view(np.ndarray), lo, h, shape, reach)
+    f = valleys.gaussian_filter(valleys._offset_back(f, across / 2, lo, h), valleys.SOFT) + np.float32(.003)           # just under the drawn skin, where nothing was to close
+    v, t = valleys._skin(f, 0., lo, h)
+    return man + seats.trimesh_to_manifold(facets.even(trimesh.Trimesh(v, t, process=False), valleys.Form(f, lo, h), rounds=3))
+
+
+def hexagonal(top: np.ndarray, pitch: float, angle: float, phase: float, inset: float, end: float) -> tuple:
+    """Places for grains of one size on a curved sheet, each the same way from its six neighbours, and the sheet's normals there. Begun
+    as a flat honeycomb; on the sheet they push and pull each other to the pitch, and one comes in wherever a whole one finds room."""
+    S = top.reshape(-1, 3)
+    M = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
+    M = (M * np.sign((M * radial(top)).sum(-1))[..., None]).reshape(-1, 3)
+    fine = cKDTree(S)
+    rims = [(cKDTree(path(q, .02)), k) for q, k in ((top[:, 0], inset), (top[:, -1], inset), (top[-1], end))]
+    room = lambda p: np.min([q.query(p)[0] - k for q, k in rims], 0)
+    free = S[room(S) > 0]
+
+    def on(p):
+        i = fine.query(p)[1]
+        return p - ((p - S[i]) * M[i]).sum(1)[:, None] * M[i], M[i]
+    mid, w = S.mean(0), unit(M.mean(0))
+    e = unit(np.cross(w, [0, 1, 0]))
+    e = np.stack([np.cos(angle) * e + np.sin(angle) * np.cross(w, e), -np.sin(angle) * e + np.cos(angle) * np.cross(w, e)])
+    i, j = (v.ravel() for v in np.meshgrid(np.arange(-12, 13), np.arange(-12, 13)))
+    q = np.stack([i + .5 * (j % 2) + phase, (j + phase) * np.sqrt(3) / 2], 1) * pitch
+    d, k = cKDTree((S - mid) @ e.T).query(q)
+    p = S[k[d < .12]]
+    for turn in range(500):
+        tree = cKDTree(p)
+        pair = tree.query_pairs(1.28 * pitch, output_type='ndarray')
+        v = p[pair[:, 1]] - p[pair[:, 0]]
+        L = np.maximum(np.linalg.norm(v, axis=1), 1e-6)
+        push = ((L - pitch) * np.where(L < pitch, .5, .12) / L)[:, None] * v
+        move = np.zeros_like(p)
+        np.add.at(move, pair[:, 0], push)
+        np.add.at(move, pair[:, 1], -push)
+        p, n = on(p + .5 * move)
+        if turn % 50 == 49:
+            keep = room(p) > -.015
+            for _, b in sorted(tree.query_pairs(.75 * pitch)):
+                keep[b] = False
+            p, n = p[keep], n[keep]
+            while turn < 450 and (d := cKDTree(p).query(free)[0]).max() >= .80 * pitch:
+                p, n = on(np.vstack([p, free[d.argmax()]]))
+    return p, n
 
 
 def bean(c, axes, half, n: int = 96) -> m3.Manifold:
@@ -441,6 +498,7 @@ def petal_frame(az):
     return np.array([[np.sin(az), -np.cos(az), 0], [np.cos(az), np.sin(az), 0], [0, 0, 1.]])
 
 
+SINK = 0.08
 GRAIN_ROW = [(4.30, 12.63, .14), (4.66, 12.72, .155), (5.02, 12.80, .165), (5.45, 12.72, .18), (5.87, 12.51, .195), (6.29, 12.18, .215)]
 
 
@@ -452,14 +510,14 @@ def outer_petal(az) -> list:
     R, S = np.r_[R, R[-2::-1]], np.r_[S, -S[-2::-1]]
     line = polar(R, az, prof(R), S)
     parts = [cord(line, rs=.105, off=.10, core=.13, lead=.62, floor=.095), tube(line - [0, 0, .15], .20)]                 # hidden: the rope lies on a wire of 0.40
-    parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
+    parts += [ball(polar(np.float64(r), az, np.float64(h) - SINK), q) for r, h, q in GRAIN_ROW]          # below the ropes, so that a groove stays on both sides
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.4 by 0.5, with round sides
-    side, up = .20 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, WALL / 2 * np.sin(a)
-    parts.append(skin(np.stack([polar(x, az, prof(x) + .08 - WALL / 2 + u, np.full(60, q)) for q, u in zip(side, up)], 1)))
+    side, up = .215 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, WALL / 2 * np.sin(a)
+    parts.append(skin(np.stack([polar(x, az, prof(x) + .08 - SINK - WALL / 2 + u, np.full(60, q)) for q, u in zip(side, up)], 1)))
     parts.append(ball(polar(np.float64(6.80), az, np.float64(11.66)), .20))
     x = np.linspace(3.95, 5.30, 24)                       # towards the crown no daylight fits between rope and grains: a sheet there, not a tangle of fillings
-    bed = np.stack([polar(x, az, prof(x) + .02, j * np.interp(x, R[:7], S[:7])) for j in (-1, 0, 1)], 1)
+    bed = np.stack([polar(x, az, prof(x) - .10, j * np.interp(x, R[:7], S[:7])) for j in (-1, 0, 1)], 1)
     parts.append(plate(bed, np.array([0, 0, -WALL]), rows=True))
     return parts
 
@@ -518,31 +576,34 @@ def flat_ring(r0: float, r1: float, z0: float, z1: float) -> m3.Manifold:
 
 # photo: 1 + 6 + 12 + 18 grains of 0.5, touching. Three that touch hide a pit no printer opens, and what fills it drowns them to a third:
 # so every grain is a little smaller than the photo's and touches the next, more than half of it out of its sheet; a neck (see `beads`) fills what stays too fine
-SEED = 0.285
+SEED = 0.275
 STAND = 0.04
-LEAF_STAND = 0.01                                         # the leaf's are smaller: higher up, the necks between them hang in the air like a net
-LEAF_COUNT = 42                                           # photo: 52, 0.02 apart; so many stay round and apart
+SEED_STAND = 0.13                                         # so high that the sheet under the grains lies in their shadow
+LEAF_GRAIN, LEAF_PITCH, LEAF_STAND = 0.185, 0.41, 0.05       # photo: 52 seen, touching. 0.04 apart at their waists, so that the slurry's dimples go as deep as the photo's shadows
 SEED_RINGS = [(0, 1, 0), (.53, 6, 0), (1.07, 12, 0), (1.43, 14, 12.7)]          # photo: fitted to 1 px to the grains' middles; any other number is 1.5 to 6 px off
 
 
 def flower(light: bool = False) -> list:
     d = np.radians(15)
-    parts = [q for k in range(24) for q in outer_petal((k + .5) * d) + crown_leaf(k * d) + inner_petal(k * d, k % 2 == 0)]
+    petal = slurry(outer_petal(0.), across=.17)                                     # one, closed as one field, a little wider than `closed` below, which then adds nothing; the other 23 are its turned copies
+    parts = [petal.rotate((0, 0, (k + .5) * 15)) for k in range(24)] + [q for k in range(24) for q in crown_leaf(k * d)]
+    head = [q for k in range(24) for q in inner_petal(k * d, k % 2 == 0)]
     dome = CubicSpline([0.02, .53, 1.03, 1.45, 1.70], [15.29, 15.20, 14.93, 14.51, 14.17])          # the sheet under the grains
-    c = [np.array([0, 0, dome(0.) + STAND])]
+    c = [np.array([0, 0, dome(0.) + SEED_STAND])]
     for R, n, ph in SEED_RINGS[1:]:
         for k in range(n):
             az = np.radians(ph) + 2 * np.pi * k / n
-            c.append(polar(np.float64(R), az, dome(R)) + STAND * unit(polar(-dome(R, 1), az, np.float64(1.))))
-    parts += beads(c, SEED)
+            c.append(polar(np.float64(R), az, dome(R)) + SEED_STAND * unit(polar(-dome(R, 1), az, np.float64(1.))))
+    head += [ball(p, SEED) for p in c]
     # hidden: the seed head is a hollow dome, 0.4 thick, open below for the casting investment and a brush
     x = np.linspace(0.02, 1.70, 34)
     y = dome(x)
     t = np.linspace(0, 2 * np.pi, 180, endpoint=False)
     prof = np.r_[np.stack([x, y], 1), np.stack([.94 * x[::-1], y[::-1] - DOME_T[light]], 1)]
     turn = np.stack([np.stack([a * np.cos(t), a * np.sin(t), np.full(180, b)], 1) for a, b in prof])
-    parts.append(skin(turn))
-    parts.append(flat_ring(1.40, 2.10, 13.63, 14.14))        # hidden: closes the pits between the seeds and the leaves' roots
+    head.append(skin(turn))
+    head.append(flat_ring(1.40, 2.10, 13.63, 14.14))        # hidden: closes the pits between the seeds and the leaves' roots
+    parts.append(slurry(head, .018, .17))
     parts.append(flat_ring(3.26, 3.68, 12.78, 13.28))      # photo: the ring that carries both rows of leaves
     parts.append(flat_ring(3.80, 4.34, 11.98, 12.58))        # photo: the ring under the posts
     return parts
@@ -644,33 +705,10 @@ def leaf(light: bool = False) -> list:
     for q, r in ((np.vstack([U[:-1], S[:1]]), .20), (np.vstack([Lw[:-1], S[-1:]]), .20)):            # photo: no wire shows round the blunt end; the lower one is the thicker, no slit stays under the lowest grains
         parts += [tube(q + (r - .15) * radial(q), r), tube(q - .17 * radial(q), .20)]
     parts.append(tube(S - .12 * radial(S), .20))
-    # photo: every grain it shows, each where it stands and as large; what faces away is packed the same way
-    m = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
-    m *= np.sign((m * n[:, None]).sum(-1))[..., None]
-    under_, m = (top + LEAF_STAND * m)[2:-1, 1:-1].reshape(-1, 3), m[2:-1, 1:-1].reshape(-1, 3)
-    seen = m @ CAMERA.towards_viewer > .05
-    px, depth = CAMERA.project(under_ + SHIFT)
-    grains = np.array(LEAF_GRAINS)
-    # Its 52 stand 0.02 apart: nothing casts that open. Fewer and round: begun from the photo's places, then each in the middle of
-    # its own share of the cushion, so that they stand as evenly as the photo's and leave no bare patch
-    edge = cKDTree(np.vstack([a, b])).query(under_)[0]
-    share = (np.linalg.norm(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)), axis=-1))[2:-1, 1:-1].ravel() * (edge > .06)
-    even = under_[np.random.default_rng(0).choice(len(under_), 30000, p=share / share.sum())]                   # as many to every square millimetre
-    at = np.flatnonzero(seen)[cKDTree(px[seen]).query(grains[:, :2])[1]]
-    c = list(under_[at[:1]])
-    for _ in range(LEAF_COUNT - 1):                         # the ones furthest from each other first
-        d = cKDTree(c).query(under_[at])[0]
-        c.append(under_[at[np.argmax(d)]] if d.max() > .3 else even[np.argmax(cKDTree(c).query(even)[0])])
-    c, fine = np.array(c), cKDTree(under_)
-    for _ in range(300):
-        own = cKDTree(c).query(even)[1]
-        d, near = fine.query(np.array([even[own == k].mean(0) for k in range(len(c))]), k=4)
-        c = (under_[near] / (d + .01)[..., None]).sum(1) / (1 / (d + .01)).sum(1)[:, None]
-    clear = np.linalg.norm(c[:, None] - c[None], axis=-1) + 9 * np.eye(len(c))
-    r = np.clip(.515 * clear.min(1), .17, .225)                     # they touch, as the photo's do: a soft waist between two, no thread
-    c, r = packed(c, r, under_[edge > .10], (.20, .17))           # and one wherever a whole one still fits
-    print(f'leaf: {len(c)} grains, the photo shows {len(grains)}; apart {np.percentile(clear.min(1), [0, 50, 100]).round(2)}, radius {np.percentile(r, [0, 50, 100]).round(3)}', flush=True)
-    return parts + beads(c, r)
+    # photo: 52 grains of one size, in rows. The honeycomb's turn and start: the ones that leave no bare place and show 52
+    c, n = hexagonal(top[6:], LEAF_PITCH, np.pi / 6, .5, .08, .02)
+    print(f'leaf: {len(c)} grains, {int((n @ CAMERA.towards_viewer > .05).sum())} seen; the photo shows {len(LEAF_GRAINS)}', flush=True)
+    return [slurry(parts + [ball(p, LEAF_GRAIN) for p in c + LEAF_STAND * n])]
 
 
 SPOKES = 10
