@@ -457,7 +457,7 @@ def mount() -> tuple[trimesh.Trimesh, object]:
     return forms.solid(work, STEP), work
 
 
-FINS = [(5.55, -13.52, -0.18, 0.40), (1.60, -17.10, 0.49, 0.35)]      # a leaf's edge stood here as a film of 0.1 to 0.2 mm
+FINS = [(5.55, -13.52, -0.18, 0.40), (1.60, -17.10, 0.49, 0.35), (6.65, -0.85, -2.79, 0.38)]      # a leaf's edge stood here as a film of 0.1 to 0.2 mm
 CREASE, CREASE_R = (1.25, -16.52, 0.81), 0.7           # between belly and leg: a cell there left a film of 0.017 mm behind it
 CELL_FLOOR, CELL_LEFT = 0.27, 0.6                       # gold under a cell over the head pearl, and the least share of a cell that may be left
 RING_BARE = 0.45                                        # mm round a ring's wire where no feather grows
@@ -472,7 +472,7 @@ def cell_spares() -> list:
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
     rings = []                                          # the rings themselves stay plain wire, as in the photo; the wall behind them is chased
-    wire = m3d.CrossSection.circle(RING_WIRE / 2 + RING_BARE, 48).translate([(RING_OUTER - RING_WIRE) / 2, 0]).revolve(ROUND)
+    wire = m3d.CrossSection.circle(RING_WIRE / 2 + RING_BARE, ROUND).translate([(RING_OUTER - RING_WIRE) / 2, 0]).revolve(ROUND)
     for at in RINGS_PX:
         x, y, z = mm(*at, RING_Z).tolist()
         out = 1.0 if at[0] > HEAD_CENTRE[0] else -1.0

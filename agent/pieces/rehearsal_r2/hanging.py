@@ -122,9 +122,9 @@ def band_link(grow: float = 0.0) -> m3d.Manifold:
     """One bought chain link, its hole along Z and its run along Y: a flat band, rounded outside. grow: mm all round."""
     r = BAND_LINK[0] / 2 - BAND[0] - grow
     thick, wide = (q + 2 * grow for q in BAND)
-    t = np.linspace(-np.pi / 2, np.pi / 2, 25)
+    t = np.linspace(-np.pi / 2, np.pi / 2, 49 if grow else 25)            # the room is milled into cast gold: no facet of 5 degrees
     dome = np.c_[r + 0.6 * thick + 0.4 * thick * np.cos(t), wide / 2 * np.sin(t)]
-    ring = m3d.Manifold.revolve(m3d.CrossSection([np.vstack([[r, -wide / 2], dome, [r, wide / 2]])]), SEG)
+    ring = m3d.Manifold.revolve(m3d.CrossSection([np.vstack([[r, -wide / 2], dome, [r, wide / 2]])]), 2 * SEG if grow else SEG)
     return ring.scale([1, BAND_LINK[1] / BAND_LINK[0], 1])
 
 
