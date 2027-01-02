@@ -17,6 +17,8 @@ Pictures (photo beside ours, same camera): `analysis/night/griffin/`.
 
 Do not copy the gold's wear, pits or cracks.
 
+**Trial casting of this very form, light version only, in a work folder and not a fresh checkout:** thickness, clearance, print, weight pass; 13 masses want a feeder, none severe; hangs 4.64 degrees; no blind well. **One nick is open and the sign-off would refuse it: .047 mm deep, .83 across, at (-1.68, -5.35, -6.73) mm, by the left corner of the mouth:** look again once the lips are done. 18k was not cast with rings and ear as they are now.
+
 ## Order of the work
 1. Lips, neck, brow edges, one form at a time, each picture beside the photo.
 2. Crops of lips (front), eye, ear, both ruffs beside the photo to the lead: `GOLD=1 $P seen.py $W/detail.npz out.jpg F:1560,1680,2600,2330:1 '|' L:1480,770,2270,1420:1.5`

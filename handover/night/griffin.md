@@ -49,6 +49,4 @@ The gold's strokes are more broken; its eye rings are hammered, ours even. The c
 - After any change of code run `sculpt.py W ease` before `closed` (it says so); after any form, `detail.py W` in full.
 
 ## Next
-1. Two fresh judges on the signed 18k pair. 22k only if the lead wants it: the commands are in the README.
-2. When the cards are in, one round of metal with everything, in a fresh checkout: ruffs, bar, hanging measured on the files. Also the rear lobe's comb cuts end 9 px short of the outline.
-3. Later: a fitting, shrinkage, sprues. Method: `agent/skills/animal_heads.md`, points 10 to 15.
+**`analysis/opus_sculptor_griffin/NEXT.md`: the joint list of judges 5 and 7 point by point, what is open (lips, neck loops, brow edges, one nick), commands, durations, traps.** Later: a fitting, shrinkage, sprues. Method: `agent/skills/animal_heads.md`, points 10 to 15.
