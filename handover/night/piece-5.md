@@ -1,6 +1,8 @@
 # piece-5: met450957, met238030, N7 (r3 to r7 set aside)
 
 ## State
+**Start with NEXT.md in `agent/pieces/met238030/` and `agent/pieces/met450957/`.** N7 was not started: the lead's questions on its two spring arms stand below.
+
 - **met238030**: SIGNED in both weights (1afb18d1), nothing failing: 23.115 g, light 20.953 g (9.4 % less, all from the inside). From wax patterns only: 3 of 10
   printers, 10 of 10 casting machines. Bowl 0.68 / 0.55 mm, thinnest 0.54; shells 0.40, at small places 0.32. Stones held from behind by a cast lip 0.42, turned in cold,
   not tried on metal. Papers and pictures in `agent/pieces/met238030/judge/` are of the signed files. Not judged on this build.
@@ -67,3 +69,12 @@ which is no proof: the photo has no source.
 
 ## Next
 met450957 from the beasts' heads on; then as the lead answers.
+
+## N7: not started; the lead's questions, to be answered with numbers
+Ask the lead before starting. Its photo has no recorded licence: never commit it or a picture that contains it.
+1. Spring arms 0.5 thick in slots with 0.1 clearance at [32.3, +-2.2, 2.5] and [32.3, -2.7, -3.1]: 0.1 beside an arm cast in place fills with metal (floor 0.30). How is the slot made, and does the sheet say so?
+2. In wax a 0.5 arm held at one end breaks: 0.6 to 0.8 within the spring rule, or a fitted sheet part?
+   Plan: hard sheet arms fitted after casting. `bangle_hinge.latch`: ARM_T 0.5, PLAY 0.12 a side, press 0.41, free length 8.55, strain 0.42 % (the limit for hard 18k). At 0.7 thick an arm must be 10.1 long.
+3. Seats into which a setter can put the stones (the sign-off refused all 4); then sign, docstring, NOTES, page.
+
+## Tests

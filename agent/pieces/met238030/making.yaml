@@ -1,0 +1,54 @@
+version: 1
+make: 1
+mirrored: false
+title: owl's head brooch with two agate eyes
+names:
+  piece: the owl's head, cast in one
+  joint: the pin's hinge
+  joint rivet: the rivet of the hinge
+  catch: the safety catch
+  catch ring: the turning ring of the catch
+  pin stem: the pin
+joins:
+  - {put: joint, into: piece, how: solder, grade: hard, where: "the cast pad at the rim, on the left as the owl looks at you"}
+  - put: catch
+    into: piece
+    how: solder
+    grade: hard
+    where: the cast pad at the rim on the other side
+    set_by_eye: "hinge and catch in one line, the slot of the catch open away from the piece; keep solder out of the turning ring"
+  - {put: pin stem, into: joint, how: rivet, where: "the eye of the pin between the two cheeks, after annealing, so that the pin stays hard"}
+  - {put: joint rivet, into: joint, how: rivet, where: "through both cheeks and the eye of the pin; spread the ends only until the pin still swings freely"}
+drawings:
+  joint: {bought: "pin hinge with two cheeks for a 0.8 mm rivet and a 0.9 mm pin, 18k yellow gold, to solder; about 1.9 x 2.1 mm on the pad and 2.5 high. No maker's size was on hand: measure the bought one against its pad before casting"}
+  catch: {bought: "safety catch with turning ring for a 0.9 mm pin, 18k yellow gold, to solder; about 1.8 x 2.5 mm on the pad and 2.7 high. No maker's size was on hand: measure the bought one against its pad before casting"}
+  catch ring: {bought: "comes inside the safety catch, with its thumb-piece"}
+  pin stem: {bought: "brooch pin with a riveting eye for a 0.8 mm rivet, 18k yellow gold, 0.9 mm thick, hard; 39.2 mm from the end of the hinge to the tip, buy it longer, shorten and point it"}
+  joint rivet:
+    stock: {form: wire, metal: 18k yellow gold, size_mm: 0.8, temper: half hard}
+    cut_mm: 3.5
+    path: [[0.0, 0.0], [3.2, 0.0]]
+    how:
+      - "Cut it 3.5 mm long and file both ends flat."
+      - "Put it through hinge and pin; spread both ends to small heads, 3.2 mm over both."
+finish:
+  polish: ["nothing by wheel: ropes, grains and the shells round the eyes would lose their edges"]
+  burnish_and_brush:
+    - "sheets of the feathers: etch or fine blast them matt first"
+    - "only the tops of ropes, plain wires, shells and grains: brush or hand burnish"
+    - "the walls of the shells and the wire round the nostrils are thin: a light hand only"
+  before_joining:
+    - "clean and brighten the inside of the head before hinge and catch go on"
+    - "anneal and quench the head after soldering and before the pin and the stones go in: it softens the two lips behind the eyes"
+close:
+  how: "press the pin into the slot of the catch and turn the ring over it with its thumb-piece; to open, turn the ring back and let the pin spring out"
+warnings:
+  - "Wax pattern only. Resin printers close the fine slits between the ropes."
+  - "The beak is one heavy mass: it needs its own feeder, set from inside."
+  - "No torch, no laser and no solder once the stones are in."
+  - "The lips behind the stones stretch about 24 % when they are bent. That is calculated, not tried: make a trial with a spare stone."
+  - "Agate is porous: keep the blackening off it."
+tell_customer:
+  - "From behind, the two stones show inside the open back; the old brooch has a closed back."
+  - "Cast, not filigree made by hand."
+  - "For firm cloth: it is near the heaviest a pin of this kind should carry."
