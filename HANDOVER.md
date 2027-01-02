@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 01:31 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 01:43 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -74,9 +74,10 @@ Merge each into a detached worktree, run what it touches (section 9), push only 
 
 | # | Branch | Take | What it brings | Conflicts and cautions |
 |---|---|---|---|---|
-| 1 | `claude/night-reds` | see "the wall measure" in section 4 | the wall measure no longer counts a neighbour casting's metal | touches the measure all checks use: run every test of walls |
-| 2 | `claude/night-merge-b` | `3dcc458e` (tip `63fc1efc`) | the guide says whether a part sits located or "free to turn: set by eye" | `test_split` 878 s here, GitHub about 330; a square post that fits four ways still reads "located" |
-| 3 | `claude/night-how-made` | `4b375fdf` | the working guide, every step with a drawing; `bench/making.py`, `test_making` | `analysis/ci/timings.json`: keep both. Its last runs of test_how_made, test_sign_off_written and test_split were not reported: run them |
+| 1 | `claude/night-reds` | draft `289ff8cd`, see "the wall measure" in section 4 | the wall measure no longer counts a neighbour casting's metal | touches the measure all checks use: run every test of walls |
+| 2 | `claude/night-merge-b` | `871de59d` | the guide says whether a part sits located or "free to turn: set by eye" | **ready: merged with package 4 and green** (test_split 832 s here, _rest, box_clasp_signoff, bracelet_line_tongue). Not in yet only so that the running CI stays on one code. A square post that fits four ways still reads "located" |
+| 2b | `claude/night-casting` | `90015cc9` | the quick check runs the sign-off's wall, blind, narrow and feather checks too, names every failing place, and checks the light build: faults show before the long signing | no value changed. Run test_sign_off_complete, test_split, test_wall_said, test_thin_patch on the merged code; details in `handover/night/casting.md`. Open: met238030's second look at the light weight takes 165 to 190 s (limit 20) |
+| 3 | `claude/night-how-made` | `7a6e2cb4` | the working guide, every step with a drawing; `bench/making.py`, `test_making`; start at `agent/HOW_MADE_NEXT.md` there | `analysis/ci/timings.json`: keep both. Before the merge run test_handed_over_folder, test_handed_over_folder_2, test_jeweller_c, cad/test_bangle_signoff and test_bench_brief: not run on this code; the rest is green |
 | 4 | `claude/night-piece-3` | tip, for the kada `b33cf4f7` | kada signed; armlet unsigned | take `met451447` only when signed; run test_sign_off_complete |
 | 5 | `claude/night-piece-5` | `0f2c4b2e` | owl signed | the ring and N7 on it are unfinished: take the owl and tools only |
 | 6 | `claude/night-griffin` | `97cd5bc5`, `8378ae8c` | notes | the clay after them is unfinished |
@@ -96,7 +97,11 @@ Left as they are, only records: `night-ai-reader`, `night-ai-reader-2`, `night-f
 **Holes in the checks, to close before the final rebuild of all pieces:**
 
 - **The wall measure counts a neighbour's metal.** `engine/castability.local_thickness`, called on several castings with a small play between them, sums the metal of both: a wall of 0.8 read 1.9. So walls beside a play were judged too thick.
-  Each casting has to be measured alone, also in `skin_samples`, `thickness_field` and `without_paper`. Done when a 0.8 plate beside another body reads under 1.0 at gaps of 0.05, 0.10, 0.20 and 0.30. **Then every signed piece of several parts must be checked again.** The order is with the `reds` session; its result was not in when this was written: look at the tip of `claude/night-reds`.
+  Each casting has to be measured alone, also in `skin_samples`, `thickness_field` and `without_paper`. Done when a 0.8 plate beside another body reads under 1.0 at gaps of 0.05, 0.10, 0.20 and 0.30. **Then every signed piece of several parts must be checked again.** **Draft of the mend: `claude/night-reds`, `289ff8cd` (WIP, on top of package 4; 20 lines in `engine/castability.py`, one new test).** `local_thickness` takes a label of the body per sample, and a ball counts only for its own body. Proof on a plate of 0.8 beside a thick block, play none/0.05/0.10/0.20/0.30: before 0.828/2.408/2.408/2.408/0.829, now 0.828/0.827/0.836/0.829/0.829. The lead has read the change, not run it. Still to do before the merge:
+1. every test of walls, castability, split and sign-off (see the test lines below);
+2. one question: where a caller hands in parts of ONE casting as several overlapping bodies, each part is now measured alone; check that no caller does;
+3. `cage.py` calls the measure without labels;
+4. then sign every recorded piece of several parts again: kada, owl, griffin, bracelets. A wall that passed only by its neighbour's metal will be refused, and that is right.
 - **Feeders are counted for the whole piece** in the quick check where they belong to one casting.
 - **A square or hexagonal post** that fits several ways reads "located" in the working guide.
 - **Working guide:** where gates and feeders go is not marked on the parts; grams of 21k gold per gram of wax has no source; total time and a picture "polish / leave alone" are missing; brand names of machines and cleaners still stand in the steps (give them neutral names in `knowledge/expert/workshop_process/steps.yaml`);
@@ -142,7 +147,7 @@ Left as they are, only records: `night-ai-reader`, `night-ai-reader-2`, `night-f
 
 ## 6. The pieces and their branches
 
-Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/<piece>/` on its branch with open points, figures, commands and minutes. **Signed STL and 3DM files are not in git** (`data/proof`): sign again to have them, it makes the same file.
+Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/<piece>/` on its branch with open points, figures, commands and minutes. **Signed STL and 3DM files are not in git** (`data/proof`): sign again to have them, it makes the same file. **Most source photos are not in git either**: address and checksum are in each `photo.yaml`; fetch them first.
 
 | Piece | Branch, commit | State | Next |
 |---|---|---|---|
@@ -156,8 +161,8 @@ Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/
 | Ruby bangle rehearsal_r5 | night-piece-2, `85eb0a3a` | not signed and **not castable as it stands**: the front casting wants 22 feeders, limit 16 (the old form 11), by one of the last changes. Standard 92.82 g, before the lead's six points 90.4; walls, closures, setting pass; the light one not built in this form | find the hot spots (suspects: closed beds under the stones, floors under the heads), core from behind out of sight; `full_check.py` on both weights, over an hour each, 10 GB, alone; sign; pictures and grams to the founder; two judges |
 | rehearsal_r4, r6 | night-piece-2 | r4: last changes never built or tested; r6 not begun; both in r5's NEXT.md | as written there |
 | Sunflower | night-piece-6, `afd2a962` | not signed. Whole ring built once: one tight body, 7.068 g, no loose part. Refused: a hollow wall of 0.21 to 0.25 over 1.0 mm2 (0.50 asked), place not found | build alone (28 min, 10.8 GB) with all checks, find and thicken that wall; slots and the V cut inside; crops to the lead; `sign_off.json` is of an old form |
-| Gulf earring met451068 | night-piece-7 | not signed. Hook decided: its own straight 1.0 mm wire, wound with 15 turns of a twisted 0.37 mm wire (1.74 wide), set 2 mm deep in the ball's neck, wall over 0.5, ring 13.8 across; not cast | the joint list of three judges (cards), then sign |
-| Seal met453205 | night-piece-7, shape of `e4dc2600`, 28.69 g | complete but not signed: nobody has read the Arabic. Sheet with 16 questions is done; number 16 is a gap of 0.1 mm to be looked at | a reader of old Arabic (section 12), then sign |
+| Gulf earring met451068 | night-piece-7, `3419d9ec`; signed `1ce4348b` (14.61 and 14.05 g) | the signed shape is castable but three judges want changes. The new shape is drawn in `agent/pieces/met451068/wip/shape.py`, unsigned: every casting alone passes drain, hollow walls, holes, feather edges in both weights; about 13.9 and 13.5 g an ear with hook. Hook decided: 1.0 mm wire wound with 15 turns of twisted 0.37 mm wire | 11 points with their state in its `NEXT.md`: finish 2, 7, 8, look at the slits of 1, measure 11 and the walls, join all castings once, adapt `build.py` and `making.yaml`, crops, sign, old points closed, one fresh judge |
+| Seal met453205 | night-piece-7, `3419d9ec`, 28.69 g | complete but not signed: nobody has read the Arabic of the seal, and the Arabic of the 16 questions was written by a session and is unchecked too. Number 16 is a gap of 0.1 mm | a reader of old Arabic (section 12), then sign as its `NEXT.md` says |
 | Ring rehearsal_r1 | night-piece-8 | finished and recorded | none |
 | Scrollband ring | night-piece-8, `eeb6e1ae` (metal of `ae7719d0`) | form accepted by the lead on 2 January, 9.642 and 9.552 g, all piece tests and gates green; not signed | the long leaf's free tip to a point (`WING['leaf']` in `carving.py`); sign both; new sheet with the sapphire lines; two judges; close the cards of a03d5b64. Photo has no licence |
 | Earrings rehearsal_r3 | night-piece-8, `eeb6e1ae` | outline drawn in, 12.156 and 10.816 g the pair, gates green; not signed | the lead looks at the outline; lobes of 3, 5 and 6 mm; loose on its post it still tips too far (the order says so); sign, two judges |
