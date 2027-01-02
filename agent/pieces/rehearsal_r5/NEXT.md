@@ -3,6 +3,13 @@
 Branch `claude/night-piece-2`. `sign_off.json` is the record of an OLDER form; it proves nothing about this one. NOTES.md is older than
 this page where they differ (stones, end bars, beds).
 
+## FIRST: the front casting is refused
+Full check, standard, part `arc` alone: 19 masses need their own feeder, 20 to 22 hot spots over 4 grid poses, the limit is 16. The old form had
+11. So one of this round's changes did it; WHICH is not measured. Suspects: closed beds under 18 rubies and 10 white stones (their light holes are
+gone), the floors under the heads. Look where the hot spots lie (`castability.check_flow`, its list `hot`) before changing anything. Likely cure, not tried:
+core from behind, out of sight; never by taking from the seen side. All else of the arc passes: pegs 0, walls, edges, 9 printers, a casting route, facets 2.64, no nicks.
+The arms have the same changes: expect the same there. Their light versions stood at 14 and 15 already.
+
 ## The six points of the lead's look (museum views _1, _4, _5)
 | point | state | where, figures |
 |---|---|---|
@@ -37,7 +44,7 @@ Right-hand end bar and flowers are counted as their left twins.
 - tool change `check.py` (ends cast in files of their own), f7907ad0: five test files exit 0
 
 ## Not proven (open before signing)
-- standard: feeders (limit 16 a casting), printers, casting route, facets and nicks of each casting alone: the full check was stopped there at 01:30
+- standard: feeders, printers, casting route, facets and nicks of the ten castings other than the arc: the full check was stopped at 01:25
 - light: everything, and what it loses to the eye beside the standard one
 - true walls (`engine/castability.py` true_walls, 0.25 mm) on both written files, and `final_check.check_drain`
 - The way out of the heads for wax, investment and polish: each hollow is one space, open to the slot, to the rail and to its twin; by the form, no drain check read yet
