@@ -112,6 +112,7 @@ def end_bar(side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold]:
     head = coil + (inward * FLOWER_IN, 0, COIL_D / 2 - 0.2)                          # its petals sunk into the rings
     boss = body.cylinder_z(*hub[:2], BOSS_R, BOSS_Z[0], BOSS_Z[1])
     eye_ = _ball(back, 1.5).trim_by_plane((0, 0, 1), back[2] - EYE_FLAT).trim_by_plane((0, 0, -1), -back[2] - EYE_FLAT)     # a knife edge round its hole else
+    boss = boss + body.cylinder_z(*hub[:2], 1.05, BOSS_Z[1] - .2, BOSS_Z[1] + .75)      # under the flower: in a valley between two rings the gold over the screw hole was .42
     parts = [boss, eye_, *_coil(coil, inward), *_flower(head),
             _bar(coil + (inward * FLOWER_IN, 0, 0), head, 1.4), _bar(mid - CROSS_HALF * u, mid + CROSS_HALF * u, 1.2)]
     ends = (mid + CROSS_HALF * u, mid - CROSS_HALF * u)

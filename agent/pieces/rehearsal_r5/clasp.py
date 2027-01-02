@@ -12,7 +12,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 from bench import closures
-from body import RUBY_OUTLINE, cabochon_cut
+from body import RUBY_OUTLINE, cabochon_cut, filled, segments
 from bench.solids import joined as _union
 from joints.base import Motion
 
@@ -96,7 +96,7 @@ def _box(x, y, z) -> m3d.Manifold:
 
 
 def _ball(p, r: float) -> m3d.Manifold:
-    return m3d.Manifold.sphere(r, BALL_SEG).translate(tuple(p))
+    return m3d.Manifold.sphere(r, segments(2 * r)).translate(tuple(p))
 
 
 def _bar(a, b, d: float) -> m3d.Manifold:
@@ -239,7 +239,7 @@ def _tongue_bar() -> m3d.Manifold:
     body.append(outline ^ _box((-wide, wide), (tip + .5, tip + 1.2), (LEAF_Z[0], LEAF_Z[1] + LEAF)))      # the fold, 0.7 thick: 0.4 was no castable wall
     # the window the box's step stands in: through the lower leaf, open at the side
     window = _box((-wide - .1, -STEP_X[0] + .15), (SHUT_Y - STEP_Y[1] - .1, SHUT_Y - STEP_Y[0] + .1), (LEAF_Z[0] - 1, LEAF_Z[0] + LEAF))
-    return _union(body) - window
+    return filled(_union(body) - window)                         # the union left two slivers without volume
 
 
 def _stones() -> list:

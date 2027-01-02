@@ -32,6 +32,7 @@ SILL_UP = .45                 # how much higher than the feet touch: the bar bet
 BLUR = .02                   # over the grid at the end: .036 rolled the ridges too
 VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
 THIN_FROM = (1.6, -1.6)       # along, up: where a light head's wall begins to thin, over 1.2 mm
+HEEL = .85                   # how far the foot's edge towards the rail is sloped off
 PLEATS = 12                  # round an ear; 0.5 mm apart where it is widest
 SLOT = (1.36, 1.05, 5.1, .45)           # the one opening at the wrist: its middle (the rail's own slot), half width, where its round end lies, how far its rim is rounded
 SLOT_LIP = (1.0, .9)         # the floor is this thick at the slot's rim and thins out over so much
@@ -298,6 +299,8 @@ def clay(plain: bool = False) -> Clay:
     _flank(c)
     if not plain:
         _trims(c)
+    a, u, _ = np.moveaxis(c.p, -1, 0)                                                    # its foot stands .45 lower than the rail: no edge on the wrist
+    c.f = _smax(c.f, (HEEL - (a - LOW[0]) - (u - WRIST)) / 2 ** .5, .3)
     c.f = np.maximum(c.f, -(c.p[..., 2] + HALF_W + .15))                                 # it meets its twin in one plane
     return c
 

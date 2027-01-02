@@ -503,7 +503,8 @@ def bud(centre, radius: float, count: int = 8) -> list[m3d.Manifold]:
         a = 2 * math.pi * k / count
         rib = [ball(c + (radius * f * math.cos(a), radius * f * math.sin(a), z), w) for f, z, w in ((.22, .85, .9), (.62, .55, 1.05), (.92, .0, 1.1))]
         out += [m3d.Manifold.batch_hull(rib[:2]), m3d.Manifold.batch_hull(rib[1:])]
-    return [*out, ball(c + (0, 0, 1.25), .95)]
+    core = m3d.Manifold.cylinder(1.3, .8 * radius, .3 * radius, 96).translate(tuple(c + (0, 0, -.4)))          # without it the ribs shut in a hollow
+    return [*out, core, ball(c + (0, 0, 1.25), .95)]
 
 
 def petals(centre, radius: float, count: int = 8) -> list[m3d.Manifold]:
@@ -532,7 +533,7 @@ def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Ma
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
     face = KNUCKLE_Z + .34                                   # cast in one go with nothing touching: 0.3
     wire_ = cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, PIN_TOP)
-    front = union([cylinder_z(x, y, 1.56, face, FLOWER_Z), *bud((x, y, FLOWER_Z), 1.6)])
+    front = union([cylinder_z(x, y, 1.56, face, FLOWER_Z - .25), *bud((x, y, FLOWER_Z), 1.6)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))
     round_ = lambda r, k: (x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
     back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *(cylinder_z(*round_(1.65, k), .6, -FLOWER_Z, -face) for k in range(8))])
