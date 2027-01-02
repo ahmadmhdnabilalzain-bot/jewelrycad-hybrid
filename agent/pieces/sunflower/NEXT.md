@@ -26,13 +26,21 @@ Seen and not mended: a few dark pits at the seed head's foot; the petal's tip gr
 slots' upper end. Pictures (single groups, coarse, own renders): `handover/night/piece-6_sunflower_try_*.jpg`.
 
 ## Whole ring
-Of THIS shape: the first whole build runs while this is written; no result yet. Nothing about the whole ring is proven.
+THIS shape (build.py of 7669644a, unchanged since), standard weight, built once: one watertight body, nothing loose, 454.5 mm3, **7.068 g** in 18k,
+6.2 M faces, no open edge, no stray peg, no notch left. 1654 s with other jobs beside it, **peak memory 10.8 GB even with `CHUNK` 40**: so the
+smaller chunk did not bring the whole build under 10 GB. Band checks: size, closed and
+width pass; thickness 0.91 and 0.80 warn; **`wall.declared` FAILS: a hollow wall of 0.25 mm over 1.0 mm2** (thinnest 0.21; limit 0.50). The place
+is NOT found yet. It passed without the flower, leaves and buds at cd674490, so look first at what came after: the sheets under the new petals,
+seed head, buds and strips. Mend it by making that sheet thicker, not by a declaration. The sign-off refuses the ring until then.
+NOT known for it: printers, casters, wax, walls under 0.25, cuts. Light weight not built.
+Pictures from this file: `handover/night/piece-6_sunflower_whole_{front,petals}.jpg`. Beside the photo the slots are open and the same piece is
+read; still different: seed head lower in contrast, grid inside coarser, last ovals by the shank small, leaves and bud stand closer together.
 Last whole build that was fully checked (0e3d35b3, an older shape): 6.663 g, every band check passes, 10 of 10 casters, 6 printers usable, wax NO
 (311 mm2 under 0.40), a V cut of 0.133 at (0.89, -0.15, -9.69), 1.3 mm2 under 0.25 on 22 places.
 
 ## Next, in this order
-1. Whole build and all checks (command below), alone on the machine. Look at the crops beside the photo.
-2. Mend what it shows; then the V cut at the bottom inside (0.20 or more asked) and every slot under 0.20: open it or fill it with a round floor.
+1. The same whole build again with all checks (command below), alone on the machine: the built file is not in git. Look at the crops beside the photo.
+2. Find and mend the hollow wall of 0.25 (`wall.declared`), then what else it shows; then the V cut at the bottom inside (0.20 or more asked) and every slot under 0.20: open it or fill it with a round floor.
 3. Crops (front, lattice, seed, leaf, petals) from the final file and the wax proof to the lead. WAIT for the word.
 4. Merge the newest `claude/eloquent-mccarthy-i5h0l3`; sign both weights; say the light one's saving honestly (`LIGHTER` holds the old figure).
 5. Customer's sheet: one plain line with the reason (wax needs 0.40) for each change: oval wire, 10 spokes, 7 rows, slots half as long, 16 grains
@@ -51,10 +59,11 @@ licence line: never commit it or a picture that shows it. Take ONLY that picture
     setsid nohup bash agent/pieces/sunflower/measure/full.sh NAME &    # the whole ring, all checks, crops; ends with $SUN_W/w/NAME.done
     .venv/bin/python -u tools/sign_record.py sign sunflower=$SUN_W/photos/f1.jpg
 
-`part2.py` takes 0.5 to 4 min a group. Of the full run the build is about 20 to 30 min, the checks 30 min more.
+`part2.py` takes 0.5 to 4 min a group. Of the full run the build is about 20 to 30 min, the checks 30 min more. A picture of the whole ring beside the checks was killed
+for want of memory.
 
 ## Traps
-- Memory: `valleys.fillings` took 9.9 GB with `CHUNK` 110. 2f549734 sets 40; a trial group gave the same volume and face count. Two heavy jobs at
+- Memory: `valleys.fillings` took 9.9 GB with `CHUNK` 110. 2f549734 sets 40 (same volume and face count on a trial group), yet the whole build still peaks at 10.8 GB. Two heavy jobs at
   once were killed for want of memory: one at a time.
 - ef24d064 (`valleys.py`: a stretch without metal stopped the filling; with a test) is new and goes to the lead with 2f549734.
 - Checks that turned red before: band thickness at 133 degrees (`SET_BACK`, `LOW`), undeclared wall under 0.45 (`SET_BACK`): run `bandq.py` after
