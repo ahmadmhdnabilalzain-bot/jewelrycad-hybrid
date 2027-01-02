@@ -8,15 +8,17 @@ Photo: Cleveland Museum of Art 1920.251, CC0. `change.jpg`: photo and build, lef
 2. The hollow beside the disc is one smooth funnel that ends in a fine ridge at the upper right. The plain wire stands free of it.
 3. The domes of the inner edges are wider, lower, slightly uneven and nearly touch; the ridge line between them is round.
 4. Rope rim: 46 fat, uneven ribs in place of 54 thin teeth, each run softly into the next (a bare crease cost four printers).
+   The photo's second fine groove in each turn is left out: a rib is 0.44 wide, so a groove of 0.4 leaves 0.02 on each side, one of 0.2
+   leaves lips of 0.12; both fill in or break away in the casting.
 5. Light: the 2.05 mm way out lies on top of the bulb behind the ridge, where the hoop, the disc and the arm hide it; 0.90 of gold round it,
    clear of domes (1.7) and grains (2.3).
 6. Hang (`worn.py`): the post's root moved to the next dome of the far row. In a lobe of 3, 4, 5 or 6 mm, with a nut or a support back, the
    pair looks down 6.6 degrees standard, 7.5 light (limit 10; before: 11 and 12). Loose on the bare post it still fails: 11.7 and 12.6 down,
    9.5 and 8.9 to the side. The order says both. The post stands 31 degrees from the back face, not 90. **Not tried on an ear.**
-7. Measured, **not signed yet**: 12.752 g standard, 11.129 g light the pair (1.62 g or 12.7 % less); printers 9 of 10 in both (Form 3 refuses:
-   a V of 0.12 between two grains); one body an earring, no thin wall, bare edge or fin; the light version's loss shows from no free side.
-8. Still differs, worst first: our gold is mirror bright, the photo's worn and pitted; the granulated end is up to 6 px (of 900) fuller at the
-   lower right; the photo's grains are a little finer and crowd closer; its domes are dented, one has a hole.
+7. Measured after the outline was pulled in (2 January), **not signed yet**: 12.156 g standard, 10.816 g light the pair (1.34 g or 11.0 % less);
+   one body an earring, no thin wall, bare edge or fin; hang 7.3 and 8.2 degrees in a 4 mm lobe. Printers 9 of 10 in both. Next: `NEXT.md`.
+8. Still differs, worst first: our gold is mirror bright, the photo's worn and pitted; the granulated end is still a little
+   full along its lower edge; the photo's grains are a little finer and crowd closer; its domes are dented, one has a hole.
 
 ## Round 5 (31 December): rebuilt on the museum's large photo (earlier shape)
 1. Both earrings solved again as two views of one shape (2 px on the 900 px photo). The hoop narrows from 2.56 to 1.95 mm

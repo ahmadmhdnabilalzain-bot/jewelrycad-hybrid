@@ -1,4 +1,4 @@
-# piece-8: ring008 and scrollband signed in both weights; rehearsal_r3 redrawn, its old signature no longer fits
+# piece-8: ring008 signed in both weights; scrollband and rehearsal_r3 redrawn, NOT signed: see `NEXT.md` in each piece folder
 Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. MENDED. `bench/break_through.py::read` took every pure black pixel for an opening, because some cut-outs (rg230) paint theirs
@@ -12,7 +12,7 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 5. Razor fins passed the sign-off. Done: `bench/razor_fins.py` tells each bare edge over 0.1 mm high (two faces meeting with no metal
    behind them). On scrollband's draft of 31 December it names six of 0.40 mm, on today's none; fins with a width are refused
    already (`thin_walls`, under 0.12). Flat needle triangles weld into bare edges too and are left out. Told, never refused.
-6. r3 droops. NOW 6.6 / 7.5 degrees in a lobe (root moved one dome on); what follows is the shape before. `worn.py` turned it about the post's root and knew no ear. `bench/lobe.py` has a 4 mm lobe, both
+6. r3 droops. NOW 7.3 / 8.2 degrees in a lobe (root moved one dome on); what follows is the shape before. `worn.py` turned it about the post's root and knew no ear. `bench/lobe.py` has a 4 mm lobe, both
    turning points, the back (lobe thickness, give and play are our choices; no measured source found): 10.8 degrees standard, 12.1
    light, the same with a 5 mm nut and a 10 mm support back. 10.2 / 11.8 of it is the hoop turning on its own leaning post, as on
    an axle. Limit 10: the photo's look is kept, the order tells the customer. The post is 13 mm now: 11 was 2 mm short, and 13 is
@@ -28,7 +28,7 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 | Piece | Standard | Light | State |
 |---|---|---|---|
 | ring008 | 2.036 g | 1.984 g (-0.05 g, 2.6 %) | signed both on the lead's go; printers 10/10; not judged in this shape |
-| scrollband | 9.690 g | 9.599 g (-0.09 g, 0.9 %) | signed both; printers 6/10 in both; not judged in this shape |
-| rehearsal_r3, the pair | 12.752 g, not signed | 11.129 g (-1.62 g, 12.7 %), not signed | redrawn on the judge's six points, waits for the lead's look; printers 9/10; `sign_off.json` is the shape before |
+| scrollband | 9.642 g, not signed | 9.552 g (-0.09 g, 0.9 %), not signed | redrawn, tests and gate green, printers 6/10 in both; helpers in `piece-8/` |
+| rehearsal_r3, the pair | 12.156 g, not signed | 10.816 g (-1.34 g, 11.0 %), not signed | the lead's two touches done, WIP; printers 9/10; `sign_off.json` is the shape before |
 
 No protected brand's design was seen in the three photos.

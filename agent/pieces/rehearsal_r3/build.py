@@ -35,6 +35,7 @@ HOOP_A, HOOP_B = 5.93, 6.14            # half axes of the tube's middle line: ac
 TUBE_R, TUBE_W = (0.88, 0.96), (2.66, 1.945)   # half section of the tube at theta 0 and at 180: through the wall of the
 #                                        hoop, along the ring axis. The hoop narrows away from the granulated end
 FORWARD = 0.30                         # mm the tube stands further front at theta 0 than from the top on: the photo's front edge there
+SLIM, SLIM_TO = 0.54, 50                 # mm the far flank is drawn in where the hoop runs into the granulated end, and to what theta
 SECTION_POWER = 1.72                   # 2 = ellipse; this one is a lens with a round edge
 HOOP_SPAN = (-48.0, 221.0)             # theta: from the granulated end round to the back of the disc
 DISC_AT = np.array([-3.30, 1.282, -6.20])      # middle of the disc
@@ -42,7 +43,7 @@ DISC_AHEAD = np.array([0.9829, 0.1337, 0.1268])  # square to it, towards the gra
 WIRE_AT, RIM_AT = 2.80, 3.22           # radius of the plain wire and of the toothed rim round it
 SIZE_X, SIZE_Z = 14.0, 17.0            # the order: over all
 # The granulated end: (theta or None, share of the way to the disc) carries the hoop's middle line over to the disc's.
-BULB_HALF = ((1.00, 2.30), (1.75, 2.42), (2.30, 2.50), (2.50, 2.58), (2.74, 2.74))   # half section: up-down, along the axis
+BULB_HALF = ((1.00, 2.08), (1.62, 2.22), (2.12, 2.36), (2.40, 2.52), (2.70, 2.70))   # half section: up-down, along the axis
 
 # --- ornament (each mark read on the photo's left earring: x, y, height in px of the 900 px photo) --------------------
 FRONT = ((332.5, 418.7, 24), (336.7, 391.2, 25), (340.8, 360.3, 26), (340.3, 331.2, 28), (329.2, 302, 27), (317.5, 276.2, 27),
@@ -103,15 +104,21 @@ def _ease(x, a: float, b: float):
     return s * s * (3 - 2 * s)
 
 
+def slim(deg):
+    """Half of what the far flank is drawn in by: the front edge stays."""
+    return SLIM / 2 * (1 - _ease(np.asarray(deg, float), 0, SLIM_TO))
+
+
 def middle(deg):
     t = np.radians(deg)
-    return np.stack([HOOP_A * np.cos(t), -FORWARD * (1 - _ease(np.asarray(deg, float), 15, 100)), HOOP_B * np.sin(t)], -1)
+    return np.stack([HOOP_A * np.cos(t), -FORWARD * (1 - _ease(np.asarray(deg, float), 15, 100)) - slim(deg), HOOP_B * np.sin(t)], -1)
 
 
 def section(deg):
     """(through the wall, along the ring axis): the tube's half section at theta."""
     s = np.clip(np.asarray(deg, float) / 180, 0, 1)
-    return tuple(np.interp(s, (0, 1), ends) for ends in (TUBE_R, TUBE_W))
+    thick, wide = (np.interp(s, (0, 1), ends) for ends in (TUBE_R, TUBE_W))
+    return thick, wide - slim(deg)
 
 
 def frame(deg, phi):
@@ -450,7 +457,11 @@ def build(photo, light: bool = False) -> Piece:
             f'{WORN_LEAN[light][1]}, turned some 10 to the side, where the hole in the lobe is loose or stretched, because their '
             'weight hangs in front of a hidden post, as the photo\'s look asks. Supply 2 large support backs, plain discs of about 10 mm, 18k '
             'yellow, bought: they spread the pull on the lobe, they do not take the lean away.')
-    remarks = (fit, worn, 'The two earrings are identical, not a mirrored pair: so the photo shows them.')
+    low, high = (d * (1 - part.SUNK) for d in (min(GRANULE_D), max(GRANULE_D)))
+    grains = (f'The grains on the lower end are a cast texture, not separate balls: {min(GRANULE_D):g} to {max(GRANULE_D):g} mm across, sunk into the '
+              f'gold and standing {low:.2f} to {high:.2f} mm proud. Polish that end with a soft brush only: a felt wheel or a long tumble wears their '
+              'tops flat, and what is polished off does not come back. Clean the polish out of the hollows between them.')
+    remarks = (fit, worn, grains, 'The two earrings are identical, not a mirrored pair: so the photo shows them.')
     return Piece(pair, [], order, cams['L'], [], posts, poses=poses(cams, shift), remarks=remarks)
 
 
